@@ -1,0 +1,55 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap desktop rescap">
+
+  <Identity
+    Name="dah.apps.GlassLedge"
+    Publisher="CN=2ECBB341-0C61-4E7A-A655-648FB35C8AEA"
+    Version="0.9.0.0" />
+
+  <Properties>
+    <DisplayName>GlassLedge</DisplayName>
+    <PublisherDisplayName>dah.apps</PublisherDisplayName>
+    <Logo>Images\use-StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.0.0" MaxVersionTested="10.0.0.0" />
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.14393.0" MaxVersionTested="10.0.14393.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="x-generate"/>
+  </Resources>
+
+  <Applications>
+    <Application Id="App"
+      Executable="$targetnametoken$.exe"
+      EntryPoint="$targetentrypoint$">
+      <uap:VisualElements
+        DisplayName="GlassLedge"
+        BackgroundColor="transparent"
+        Square150x150Logo="Images\use-Square150x150Logo.png"
+        Square44x44Logo="Images\use-Square44x44Logo.png" Description="GlassLedge puts the folders you use most right on your Windows 11 desktop, as glass widgets.">
+        <uap:DefaultTile Wide310x150Logo="Images\use-Wide310x150Logo.png" />
+        <uap:SplashScreen Image="Images\use-SplashScreen.png" />
+      </uap:VisualElements>
+
+      <Extensions>
+        <!-- Start with Windows is off until the user turns it on (Settings > Apps > Startup). -->
+        <desktop:Extension Category="windows.startupTask" Executable="$targetnametoken$.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="GlassLedgeStartup" Enabled="false" DisplayName="GlassLedge" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>
