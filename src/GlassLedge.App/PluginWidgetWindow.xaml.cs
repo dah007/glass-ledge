@@ -63,16 +63,12 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
         _cardRemoved = IsChromeless;
 
         Title = manifest.Name;
-        var size = manifest.Size ?? new PluginSize(320, 40);
-        BodyHost.Width = size.Width;
-        BodyHost.Height = size.Height;
-        var chromeInset = _cardRemoved ? 0 : GlassInset;
-        Width = size.Width + chromeInset;
-        Height = size.Height + chromeInset;
+        ApplySize();
         BodyHost.Child = body;
 
         KeepOnScreen();
         ApplyChrome();
+        SizeMenuItem.Visibility = Manifest.Sizes is not null ? Visibility.Visible : Visibility.Collapsed;
         ApplyColor(SavedColor);
         ApplyGloss();
     }
@@ -138,6 +134,22 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
             SystemParameters.VirtualScreenWidth,
             SystemParameters.VirtualScreenHeight);
         (Left, Top) = WindowPlacement.EnsureVisible(Settings.Left, Settings.Top, Width, Height, desktop);
+    }
+
+    /// <summary>
+    /// Sizes the window from the manifest's <c>sizes</c> tiers (keyed by the context's current
+    /// <see cref="PluginWidgetContext.Size"/>) when the plugin declares them, or its single fixed
+    /// <c>size</c> otherwise — exactly as before this capability existed.
+    /// </summary>
+    private void ApplySize()
+    {
+        var size = Manifest.Sizes is { } sizes ? sizes[_context.Size ?? WidgetSize.Medium]
+            : Manifest.Size ?? new PluginSize(320, 40);
+        BodyHost.Width = size.Width;
+        BodyHost.Height = size.Height;
+        var chromeInset = _cardRemoved ? 0 : GlassInset;
+        Width = size.Width + chromeInset;
+        Height = size.Height + chromeInset;
     }
 
     /// <summary>Shows the widget again after "Hide all", back on the desktop layer.</summary>
@@ -237,6 +249,22 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
     {
         Settings.GlossEnabled = !Settings.GlossEnabled;
         ApplyGloss();
+        _host.SaveSettings();
+    }
+
+    private void Size_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem { Tag: string tag } || !Enum.TryParse<WidgetSize>(tag, out var size))
+        {
+            return;
+        }
+
+        Settings.Size = size;
+        _context.UpdateSize(size); // before ApplySize(), which reads _context.Size to pick the tier
+        ApplySize();
+        KeepOnScreen(); // a bigger size may push the widget past the screen edge, same as FolderWindow
+        Settings.Left = Left;
+        Settings.Top = Top;
         _host.SaveSettings();
     }
 
@@ -376,6 +404,10 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
     {
         RestackSoon();
         GlossItem.IsChecked = Settings.GlossEnabled;
+        SizeSmallItem.IsChecked = _context.Size == WidgetSize.Small;
+        SizeMediumItem.IsChecked = _context.Size == WidgetSize.Medium;
+        SizeLargeItem.IsChecked = _context.Size == WidgetSize.Large;
+        SizeExtraLargeItem.IsChecked = _context.Size == WidgetSize.ExtraLarge;
         PluginMenu.Fill(AddPluginMenu, _host);
         LayerMenu.Fill(LayerItem, _host, this);
     }

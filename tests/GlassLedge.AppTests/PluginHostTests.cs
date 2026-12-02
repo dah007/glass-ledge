@@ -45,6 +45,48 @@ public sealed class PluginHostTests
     }
 
     [Fact]
+    public void Size_IsNullWhenTheManifestDeclaresNoSizes()
+    {
+        var manifest = new PluginManifest("p", "P", "1", null, null, 1, "P.dll", "A.B", null);
+        var context = new PluginWidgetContext("p", Guid.NewGuid(), manifest, new PluginWidgetSettings());
+
+        Assert.Null(context.Size);
+    }
+
+    [Fact]
+    public void Size_DefaultsToMediumWhenTheManifestDeclaresSizesAndNoneWasSavedYet()
+    {
+        var sizes = new Dictionary<WidgetSize, PluginSize> { [WidgetSize.Medium] = new(600, 230) };
+        var manifest = new PluginManifest("p", "P", "1", null, null, 1, "P.dll", "A.B", null, Sizes: sizes);
+        var context = new PluginWidgetContext("p", Guid.NewGuid(), manifest, new PluginWidgetSettings());
+
+        Assert.Equal(WidgetSize.Medium, context.Size);
+    }
+
+    [Fact]
+    public void Size_UsesTheSavedChoiceWhenOneExists()
+    {
+        var sizes = new Dictionary<WidgetSize, PluginSize> { [WidgetSize.Large] = new(800, 310) };
+        var manifest = new PluginManifest("p", "P", "1", null, null, 1, "P.dll", "A.B", null, Sizes: sizes);
+        var context = new PluginWidgetContext("p", Guid.NewGuid(), manifest, new PluginWidgetSettings { Size = WidgetSize.Large });
+
+        Assert.Equal(WidgetSize.Large, context.Size);
+    }
+
+    [Fact]
+    public void UpdateSize_ChangesSizeAndRaisesSizeChanged()
+    {
+        var context = new PluginWidgetContext("p", Guid.NewGuid());
+        var raised = 0;
+        context.SizeChanged += (_, _) => raised++;
+
+        context.UpdateSize(WidgetSize.Large);
+
+        Assert.Equal(WidgetSize.Large, context.Size);
+        Assert.Equal(1, raised);
+    }
+
+    [Fact]
     public void PluginLoader_ReportsAMissingEntryTypeInPlainWords()
     {
         using var temp = new TestSupport.TempDirectory();

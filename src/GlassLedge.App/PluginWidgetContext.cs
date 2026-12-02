@@ -1,17 +1,37 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using GlassLedge.Core.Models;
 using GlassLedge.PluginApi;
 
 namespace GlassLedge.App;
 
-/// <summary>GlassLedge's side of <see cref="IWidgetContext"/>: what one plugin widget is allowed to ask of the app.</summary>
-internal sealed class PluginWidgetContext(string pluginId, Guid widgetId) : IWidgetContext
+/// <summary>
+/// GlassLedge's side of <see cref="IWidgetContext"/>: what one plugin widget is allowed to ask of the app.
+/// <para>
+/// <see cref="Size"/> is resolved here, in the constructor, rather than later by
+/// <see cref="PluginWidgetWindow"/> — <c>PluginManager.Create</c> calls <c>IWidgetPlugin.CreateBody</c>
+/// before any <see cref="PluginWidgetWindow"/> exists, so this is the one point guaranteed to run first.
+/// </para>
+/// </summary>
+internal sealed class PluginWidgetContext : IWidgetContext
 {
-    public string PluginId { get; } = pluginId;
+    internal PluginWidgetContext(string pluginId, Guid widgetId,
+        PluginManifest? manifest = null, PluginWidgetSettings? settings = null)
+    {
+        PluginId = pluginId;
+        WidgetId = widgetId;
+        Size = manifest?.Sizes is not null ? settings?.Size ?? WidgetSize.Medium : null;
+    }
 
-    public Guid WidgetId { get; } = widgetId;
+    public string PluginId { get; }
+
+    public Guid WidgetId { get; }
+
+    public WidgetSize? Size { get; private set; }
 
     public event EventHandler? Closed;
+
+    public event EventHandler? SizeChanged;
 
     public bool TryOpenUri(Uri uri)
     {
@@ -42,6 +62,20 @@ internal sealed class PluginWidgetContext(string pluginId, Guid widgetId) : IWid
         catch (Exception)
         {
             // Plugin code ran in a handler; whatever it threw, the widget is closing regardless.
+        }
+    }
+
+    /// <summary>The person picked a new size from the right-click menu. Called only by PluginWidgetWindow.</summary>
+    internal void UpdateSize(WidgetSize? size)
+    {
+        Size = size;
+        try
+        {
+            SizeChanged?.Invoke(this, EventArgs.Empty);
+        }
+        catch (Exception)
+        {
+            // Same discipline as RaiseClosed: plugin code ran in a handler; its mistake doesn't break the host.
         }
     }
 }

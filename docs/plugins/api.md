@@ -29,8 +29,10 @@ What one widget may ask of GlassLedge.
 | --- | --- |
 | `string PluginId` | The id from `plugin.json`. |
 | `Guid WidgetId` | Identifies this widget; stable across restarts. Use it to key per-widget data. |
+| `WidgetSize? Size` | The widget's current size tier, or `null` if `plugin.json` has no `sizes` field. A plugin that doesn't declare `sizes` never needs to read this. |
 | `bool TryOpenUri(Uri uri)` | Opens a **web address** (`http` or `https` only) in the default browser. Returns false for any other kind of address or if the browser can't start. Use it instead of starting a process yourself. |
 | `event EventHandler? Closed` | Raised when the widget is removed or plugins are switched off. Stop timers and unsubscribe from events here. |
+| `event EventHandler? SizeChanged` | Raised when the person picks a different size from the right-click **Size** menu. Re-read `Size` when it fires. A plugin that doesn't declare `sizes` never sees this fire. |
 
 ## `PluginTheme`
 

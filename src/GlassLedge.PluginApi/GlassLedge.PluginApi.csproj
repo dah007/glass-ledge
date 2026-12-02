@@ -15,4 +15,13 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- IWidgetContext.Size is a GlassLedge.Core.Models.WidgetSize, so that type is part of the plugin
+         contract's surface too. Private=false for the same reason as PluginApi itself: compile against
+         it, don't copy it — GlassLedge supplies the real copy at runtime (see PluginLoader.PluginLoadContext). -->
+    <ProjectReference Include="..\GlassLedge.Core\GlassLedge.Core.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+  </ItemGroup>
+
 </Project>
