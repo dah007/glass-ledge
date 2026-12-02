@@ -21,8 +21,8 @@ namespace GlassLedge.App;
 /// </summary>
 internal partial class PluginWidgetWindow : Window, ILayeredWidget
 {
-    /// <summary>The card's border (2) and padding (10) on each side, around the plugin's contents.</summary>
-    private const double Chrome = 24;
+    /// <summary>The card's border (2) and padding (10) on each side, added only when the widget actually has a card.</summary>
+    private const double GlassInset = 24;
 
     private readonly App _host;
     private readonly PluginWidgetContext _context;
@@ -47,11 +47,13 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
         var size = manifest.Size ?? new PluginSize(320, 40);
         BodyHost.Width = size.Width;
         BodyHost.Height = size.Height;
-        Width = size.Width + Chrome;
-        Height = size.Height + Chrome;
+        var chromeInset = IsChromeless ? 0 : GlassInset;
+        Width = size.Width + chromeInset;
+        Height = size.Height + chromeInset;
         BodyHost.Child = body;
 
         KeepOnScreen();
+        ApplyChrome();
         ApplyColor(SavedColor);
         ApplyGloss();
     }
@@ -62,6 +64,13 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
 
     private uint? SavedColor =>
         ColorMath.TryParseHex(Settings.BackgroundColor, out var argb, out _) ? argb : null;
+
+    /// <summary>
+    /// True only for <see cref="PluginChrome.None"/> while Windows High Contrast is off; HC always wins.
+    /// Read live by <see cref="ApplyColor"/>/<see cref="ApplyGloss"/>, but only read once, at construction,
+    /// for the card's geometry — see <see cref="ApplyChrome"/>.
+    /// </summary>
+    private bool IsChromeless => Manifest.Chrome.IsChromeless(SystemParameters.HighContrast);
 
     private IntPtr Handle => new WindowInteropHelper(this).Handle;
 
@@ -119,10 +128,43 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
         _host.RestackWidgets();
     }
 
-    // ---- Colour and gloss: the same choices, and the same code path, as a folder widget ----
+    // ---- Chrome, colour and gloss: the same choices, and the same code path, as a folder widget,
+    // except for a chrome:none plugin outside High Contrast, which gets no card at all ----
+
+    /// <summary>
+    /// Decided once, at construction: a chrome:none widget gets no card outside High Contrast (Transparent
+    /// background, no border, no padding) and its Color/Glossy menu items hidden — both would be no-ops.
+    /// Under High Contrast it is left exactly as a glass widget: this method does nothing in that case.
+    /// </summary>
+    private void ApplyChrome()
+    {
+        if (Manifest.Chrome == PluginChrome.None)
+        {
+            ColorMenuItem.Visibility = Visibility.Collapsed;
+            GlossItem.Visibility = Visibility.Collapsed;
+        }
+
+        if (!IsChromeless)
+        {
+            return;
+        }
+
+        Card.Background = Brushes.Transparent;
+        Card.BorderThickness = new Thickness(0);
+        Card.Padding = new Thickness(0);
+    }
 
     private void ApplyColor(uint? argb)
     {
+        // A chrome:none widget outside High Contrast has no card to tint; give it a fixed white text
+        // colour instead (the "white for now" default every such plugin's PluginTheme.Text binding gets).
+        if (IsChromeless)
+        {
+            Resources[WidgetTheme.TextBrushKey] = WidgetTheme.ToBrush(0xFFFFFFFFu);
+            Resources[WidgetTheme.SecondaryTextBrushKey] = WidgetTheme.ToBrush(0xCCFFFFFFu);
+            return;
+        }
+
         // In High Contrast the system colours win, whatever colour was chosen.
         if (argb is { } color && !SystemParameters.HighContrast)
         {
@@ -137,7 +179,8 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
     }
 
     private void ApplyGloss() =>
-        Gloss.Visibility = Settings.GlossEnabled && !SystemParameters.HighContrast ? Visibility.Visible : Visibility.Collapsed;
+        Gloss.Visibility = Settings.GlossEnabled && !SystemParameters.HighContrast && Manifest.Chrome != PluginChrome.None
+            ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>Re-works out colour and gloss after the wallpaper or a Windows setting changed.</summary>
     internal void RefreshColor()

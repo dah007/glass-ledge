@@ -26,7 +26,7 @@
             <ContextMenu Opened="ContextMenu_Opened" Closed="ContextMenu_Closed"
                          Background="{DynamicResource BrandMenuBrush}"
                          BorderBrush="{DynamicResource BrandHairlineBrush}">
-                <MenuItem Header="Color…" Click="Color_Click" />
+                <MenuItem x:Name="ColorMenuItem" Header="Color…" Click="Color_Click" />
                 <MenuItem x:Name="GlossItem" Header="Glossy" IsCheckable="True" Click="Gloss_Click" />
                 <MenuItem x:Name="LayerItem" Header="Layer" />
                 <Separator />
