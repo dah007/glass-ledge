@@ -47,6 +47,7 @@ public static class PluginChromeExtensions
 /// <param name="EntryType">The full name of the class in <paramref name="Entry"/> that implements IWidgetPlugin.</param>
 /// <param name="Size">The widget's contents size; a default is used when missing.</param>
 /// <param name="Chrome">Whether the widget sits in the glass card, or draws directly on the desktop. Default <see cref="PluginChrome.Glass"/>.</param>
+/// <param name="Sizes">One box size per <see cref="WidgetSize"/> tier, turning on the widget's Size menu. Null (the default) means no Size menu; <see cref="Size"/> is used instead.</param>
 public sealed record PluginManifest(
     string Id,
     string Name,
@@ -57,4 +58,5 @@ public sealed record PluginManifest(
     string Entry,
     string EntryType,
     PluginSize? Size,
-    PluginChrome Chrome = PluginChrome.Glass);
+    PluginChrome Chrome = PluginChrome.Glass,
+    IReadOnlyDictionary<WidgetSize, PluginSize>? Sizes = null);
