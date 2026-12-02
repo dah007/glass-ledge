@@ -24,8 +24,26 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
     /// <summary>The card's border (2) and padding (10) on each side, added only when the widget actually has a card.</summary>
     private const double GlassInset = 24;
 
+    /// <summary>
+    /// Invisible, but not <see cref="Brushes.Transparent"/>: on a per-pixel-alpha window (<c>AllowsTransparency</c>),
+    /// Windows sends mouse input through an alpha-0 pixel to whatever is beneath it, so a fully transparent
+    /// card background would make dragging and right-clicking a chrome:none widget fall through to the
+    /// desktop almost everywhere except the text glyphs themselves. Alpha 1 of 255 is visually identical but
+    /// still hit-tested.
+    /// </summary>
+    private static readonly Brush HitTestableTransparent = CreateHitTestableTransparent();
+
     private readonly App _host;
     private readonly PluginWidgetContext _context;
+
+    /// <summary>
+    /// Whether this widget was built with no card at all. Decided once, from <see cref="IsChromeless"/> at
+    /// construction, and never re-read afterward — the card's geometry doesn't change for the life of this
+    /// window. Colour and gloss react to this fixed value together with the *current* High Contrast state
+    /// (see <see cref="PluginChromeExtensions.UsesFixedTextNow"/>), never to a live re-check of this property.
+    /// </summary>
+    private readonly bool _cardRemoved;
+
     private bool _typing;
     private bool _closedByHost;
     private IntPtr _previousForeground;
@@ -42,12 +60,13 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
         Manifest = manifest;
         _context = context;
         _host = host;
+        _cardRemoved = IsChromeless;
 
         Title = manifest.Name;
         var size = manifest.Size ?? new PluginSize(320, 40);
         BodyHost.Width = size.Width;
         BodyHost.Height = size.Height;
-        var chromeInset = IsChromeless ? 0 : GlassInset;
+        var chromeInset = _cardRemoved ? 0 : GlassInset;
         Width = size.Width + chromeInset;
         Height = size.Height + chromeInset;
         BodyHost.Child = body;
@@ -66,9 +85,9 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
         ColorMath.TryParseHex(Settings.BackgroundColor, out var argb, out _) ? argb : null;
 
     /// <summary>
-    /// True only for <see cref="PluginChrome.None"/> while Windows High Contrast is off; HC always wins.
-    /// Read live by <see cref="ApplyColor"/>/<see cref="ApplyGloss"/>, but only read once, at construction,
-    /// for the card's geometry — see <see cref="ApplyChrome"/>.
+    /// True only for <see cref="PluginChrome.None"/> while Windows High Contrast is off at the moment this
+    /// is read; HC always wins. Read exactly once, at construction, into <see cref="_cardRemoved"/> — see
+    /// that field's doc comment for why nothing downstream re-reads this property directly.
     /// </summary>
     private bool IsChromeless => Manifest.Chrome.IsChromeless(SystemParameters.HighContrast);
 
@@ -132,9 +151,10 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
     // except for a chrome:none plugin outside High Contrast, which gets no card at all ----
 
     /// <summary>
-    /// Decided once, at construction: a chrome:none widget gets no card outside High Contrast (Transparent
-    /// background, no border, no padding) and its Color/Glossy menu items hidden — both would be no-ops.
-    /// Under High Contrast it is left exactly as a glass widget: this method does nothing in that case.
+    /// Decided once, at construction. A chrome:none plugin's Color/Glossy menu items are hidden either
+    /// way — both are no-ops for it, in or out of High Contrast. The card itself (Transparent background,
+    /// no border, no padding) is removed only when built with no card at all (<see cref="_cardRemoved"/>);
+    /// built under High Contrast, the card is left exactly as a glass widget's.
     /// </summary>
     private void ApplyChrome()
     {
@@ -144,21 +164,30 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
             GlossItem.Visibility = Visibility.Collapsed;
         }
 
-        if (!IsChromeless)
+        if (!_cardRemoved)
         {
             return;
         }
 
-        Card.Background = Brushes.Transparent;
+        Card.Background = HitTestableTransparent;
         Card.BorderThickness = new Thickness(0);
         Card.Padding = new Thickness(0);
     }
 
+    private static Brush CreateHitTestableTransparent()
+    {
+        var brush = new SolidColorBrush(Color.FromArgb(1, 0, 0, 0));
+        brush.Freeze();
+        return brush;
+    }
+
     private void ApplyColor(uint? argb)
     {
-        // A chrome:none widget outside High Contrast has no card to tint; give it a fixed white text
-        // colour instead (the "white for now" default every such plugin's PluginTheme.Text binding gets).
-        if (IsChromeless)
+        // A widget built with no card keeps a fixed white text colour (the "white for now" default every
+        // such plugin's PluginTheme.Text binding gets) only while High Contrast stays off. Once HC turns
+        // on, fall through to the normal body below, which is already HC-aware — the card's own geometry
+        // stays fixed either way (see _cardRemoved's doc comment).
+        if (PluginChromeExtensions.UsesFixedTextNow(_cardRemoved, SystemParameters.HighContrast))
         {
             Resources[WidgetTheme.TextBrushKey] = WidgetTheme.ToBrush(0xFFFFFFFFu);
             Resources[WidgetTheme.SecondaryTextBrushKey] = WidgetTheme.ToBrush(0xCCFFFFFFu);
@@ -179,7 +208,7 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
     }
 
     private void ApplyGloss() =>
-        Gloss.Visibility = Settings.GlossEnabled && !SystemParameters.HighContrast && Manifest.Chrome != PluginChrome.None
+        Gloss.Visibility = Settings.GlossEnabled && !SystemParameters.HighContrast && !_cardRemoved
             ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>Re-works out colour and gloss after the wallpaper or a Windows setting changed.</summary>

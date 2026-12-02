@@ -22,6 +22,16 @@ public static class PluginChromeExtensions
     /// </summary>
     public static bool IsChromeless(this PluginChrome chrome, bool highContrast) =>
         chrome == PluginChrome.None && !highContrast;
+
+    /// <summary>
+    /// Whether a widget whose card was already decided at construction should still show its fixed
+    /// (non-system) text colour right now. A widget built with no card (<paramref name="cardRemovedAtConstruction"/>)
+    /// keeps that fixed colour only while High Contrast stays off; once HC turns on, the system's own
+    /// colours take over, even though the card's own geometry stays fixed. A widget built *with* a card
+    /// never uses a fixed colour, whatever High Contrast does later.
+    /// </summary>
+    public static bool UsesFixedTextNow(bool cardRemovedAtConstruction, bool highContrastNow) =>
+        cardRemovedAtConstruction && !highContrastNow;
 }
 
 /// <summary>

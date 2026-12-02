@@ -61,4 +61,17 @@ public sealed class ClockViewTests
             Assert.IsType<ClockView>(body);
         });
     }
+
+    [Theory]
+    [InlineData(0, 0, 60)]
+    [InlineData(45, 500, 14.5)]
+    [InlineData(59, 500, 0.5)]
+    public void TimeUntilNextMinute_IsTheGapToTheNextMinuteBoundary(int second, int millisecond, double expectedSeconds)
+    {
+        var now = new DateTime(2026, 1, 1, 10, 30, second, millisecond);
+
+        var delay = ClockView.TimeUntilNextMinute(now);
+
+        Assert.Equal(TimeSpan.FromSeconds(expectedSeconds), delay);
+    }
 }

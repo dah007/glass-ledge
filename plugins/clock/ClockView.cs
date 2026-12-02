@@ -36,8 +36,8 @@ internal sealed class ClockView : StackPanel
 
         Refresh();
 
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
-        _timer.Tick += (_, _) => Refresh();
+        _timer = new DispatcherTimer { Interval = TimeUntilNextMinute(DateTime.Now) };
+        _timer.Tick += (_, _) => Tick();
         _timer.Start();
         context.Closed += (_, _) => _timer.Stop();
     }
@@ -56,4 +56,20 @@ internal sealed class ClockView : StackPanel
         DateText.Text = now.ToString("d");
         AutomationProperties.SetName(this, $"Clock, {TimeText.Text}, {DateText.Text}");
     }
+
+    /// <summary>
+    /// Refreshes, then re-aims the timer at the next minute boundary. A fixed one-minute interval would
+    /// drift by however many seconds were left on the clock when the widget was created (and again after
+    /// any delay, such as the machine sleeping), showing the previous minute for up to 59 seconds. Re-aiming
+    /// on every tick keeps it aligned regardless of how it got here.
+    /// </summary>
+    private void Tick()
+    {
+        Refresh();
+        _timer.Interval = TimeUntilNextMinute(DateTime.Now);
+    }
+
+    /// <summary>The gap from <paramref name="now"/> to the next minute boundary.</summary>
+    internal static TimeSpan TimeUntilNextMinute(DateTime now) =>
+        TimeSpan.FromSeconds(60 - (now.Second + now.Millisecond / 1000.0));
 }

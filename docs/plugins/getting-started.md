@@ -4,7 +4,7 @@ This walks through making a plugin the way the Search box was made. You need the
 
 ## 1. Copy the example
 
-Copy `plugins/search-box` to `plugins/<your-id>`. The id is lower-case letters, digits and single hyphens (`clock`, `quick-notes`). The folder name **must equal the id**.
+Copy `plugins/search-box` to `plugins/<your-id>`. The id is lower-case letters, digits and single hyphens (`hello-time`, `quick-notes`). The folder name **must equal the id**.
 
 Rename the project file (`SearchBox.csproj` to `<YourName>.csproj`) and edit it:
 
@@ -16,14 +16,14 @@ Rename the project file (`SearchBox.csproj` to `<YourName>.csproj`) and edit it:
 
 ```json
 {
-  "id": "clock",
-  "name": "Clock",
+  "id": "hello-time",
+  "name": "Hello time",
   "version": "1.0.0",
   "description": "Shows the time.",
   "author": "you",
   "apiVersion": 1,
-  "entry": "Clock.dll",
-  "entryType": "Clock.ClockPlugin",
+  "entry": "HelloTime.dll",
+  "entryType": "HelloTime.HelloTimePlugin",
   "size": { "width": 200, "height": 60 }
 }
 ```
@@ -37,9 +37,9 @@ using System.Windows;
 using System.Windows.Controls;
 using GlassLedge.PluginApi;
 
-namespace Clock;
+namespace HelloTime;
 
-public sealed class ClockPlugin : IWidgetPlugin
+public sealed class HelloTimePlugin : IWidgetPlugin
 {
     public FrameworkElement CreateBody(IWidgetContext context)
     {
@@ -68,14 +68,14 @@ context.Closed += (_, _) => timer.Stop();
 ## 4. Build
 
 ```powershell
-dotnet build plugins/clock/Clock.csproj -c Debug
+dotnet build plugins/hello-time/HelloTime.csproj -c Debug
 ```
 
-The output folder (`plugins/clock/bin/Debug/net10.0-windows/`) now holds `Clock.dll`, `Clock.deps.json` and `plugin.json`. That folder's contents are the plugin.
+The output folder (`plugins/hello-time/bin/Debug/net10.0-windows/`) now holds `HelloTime.dll`, `HelloTime.deps.json` and `plugin.json`. That folder's contents are the plugin.
 
 ## 5. Try it
 
-Copy those files to `%APPDATA%\GlassLedge\plugins\clock\` (the folder name is the id), switch on **Preferences > Allow plugins**, then **Add plugin widget > Clock**. If it doesn't show up or fails to start, see [troubleshooting.md](troubleshooting.md).
+Copy those files to `%APPDATA%\GlassLedge\plugins\hello-time\` (the folder name is the id), switch on **Preferences > Allow plugins**, then **Add plugin widget > Hello time**. If it doesn't show up or fails to start, see [troubleshooting.md](troubleshooting.md).
 
 ## 6. Ship it with the app (optional)
 
@@ -84,11 +84,11 @@ For a plugin that belongs in the repository and the installer:
 1. Keep it in `plugins/<id>`, with the `StageForGlassLedge` target from the example (it copies the built files to `artifacts/plugins/<configuration>/<id>/`).
 2. Add one line to `src/GlassLedge.App/GlassLedge.App.csproj`, beside the Search box's:
    ```xml
-   <ProjectReference Include="..\..\plugins\clock\Clock.csproj" ReferenceOutputAssembly="false" />
+   <ProjectReference Include="..\..\plugins\hello-time\HelloTime.csproj" ReferenceOutputAssembly="false" />
    ```
 3. Add the project to `GlassLedge.slnx`, and tests in `tests/GlassLedge.Plugins.Tests`.
 
-The app build then copies it to `plugins\clock\` beside the exe, and the installer and Store package include it because they include the `plugins` folder.
+The app build then copies it to `plugins\hello-time\` beside the exe, and the installer and Store package include it because they include the `plugins` folder.
 
 ## 7. Test it
 
