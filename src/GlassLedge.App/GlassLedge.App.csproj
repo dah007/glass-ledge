@@ -50,6 +50,7 @@
   -->
   <ItemGroup>
     <ProjectReference Include="..\..\plugins\search-box\SearchBox.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\plugins\clock\Clock.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <PropertyGroup>

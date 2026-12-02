@@ -54,6 +54,8 @@ public sealed class ClockPlugin : IWidgetPlugin
 
 `CreateBody` is called once for every widget the person adds, on the UI thread. Return any WPF element. GlassLedge gives it the `size` from the manifest and puts it in the glass. Colours: use the names in `PluginTheme` ([theming.md](theming.md)).
 
+If your widget shouldn't sit in the glass card at all — just its own contents, directly on the desktop — see the [Clock plugin](../../plugins/clock) and the `chrome` field in [manifest.md](manifest.md).
+
 If your widget needs a timer or an event subscription, clean it up in `context.Closed`:
 
 ```csharp
