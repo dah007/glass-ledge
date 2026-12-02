@@ -21,7 +21,14 @@
   "entry": "Clock.dll",
   "entryType": "GlassLedge.Plugins.Clock.ClockPlugin",
 
-  // The size of the widget's contents. GlassLedge adds its own glass around this — except here: see "chrome".
+  // The widget's size tiers — turns on the right-click Size menu. "size" below is unused while this
+  // is present; kept only as a record of the fixed size Clock had before it became resizable.
+  "sizes": {
+    "small":      { "width": 300, "height": 110 },
+    "medium":     { "width": 600, "height": 230 },
+    "large":      { "width": 800, "height": 310 },
+    "extraLarge": { "width": 980, "height": 390 },
+  },
   "size": { "width": 220, "height": 70 },
 
   // No glass card at all, outside Windows High Contrast (which always wins). See docs/plugins/manifest.md.

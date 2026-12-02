@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
+using GlassLedge.Core.Models;
 using GlassLedge.PluginApi;
 
 namespace GlassLedge.Plugins.Clock;
@@ -26,20 +27,22 @@ internal sealed class ClockView : StackPanel
         VerticalAlignment = VerticalAlignment.Center;
         Effect = new DropShadowEffect { Color = Colors.Black, Opacity = 0.6, BlurRadius = 6, ShadowDepth = 1 };
 
-        TimeText = new TextBlock { FontSize = 24, HorizontalAlignment = HorizontalAlignment.Center };
+        TimeText = new TextBlock { HorizontalAlignment = HorizontalAlignment.Center };
         PluginTheme.Bind(TimeText, TextBlock.ForegroundProperty, PluginTheme.Text);
         Children.Add(TimeText);
 
-        DateText = new TextBlock { FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center };
+        DateText = new TextBlock { HorizontalAlignment = HorizontalAlignment.Center };
         PluginTheme.Bind(DateText, TextBlock.ForegroundProperty, PluginTheme.SecondaryText);
         Children.Add(DateText);
 
+        ApplyFontSizes(context.Size);
         Refresh();
 
         _timer = new DispatcherTimer { Interval = TimeUntilNextMinute(DateTime.Now) };
         _timer.Tick += (_, _) => Tick();
         _timer.Start();
         context.Closed += (_, _) => _timer.Stop();
+        context.SizeChanged += (_, _) => ApplyFontSizes(context.Size);
     }
 
     internal TextBlock TimeText { get; }
@@ -72,4 +75,22 @@ internal sealed class ClockView : StackPanel
     /// <summary>The gap from <paramref name="now"/> to the next minute boundary.</summary>
     internal static TimeSpan TimeUntilNextMinute(DateTime now) =>
         TimeSpan.FromSeconds(60 - (now.Second + now.Millisecond / 1000.0));
+
+    /// <summary>Sets the time/date font sizes for the given size tier, falling back to Medium when null.</summary>
+    private void ApplyFontSizes(WidgetSize? size)
+    {
+        var (time, date) = FontSizesFor(size ?? WidgetSize.Medium);
+        TimeText.FontSize = time;
+        DateText.FontSize = date;
+    }
+
+    /// <summary>The time/date font sizes for each widget size tier. Tune here, alongside plugin.json's "sizes".</summary>
+    internal static (double Time, double Date) FontSizesFor(WidgetSize size) => size switch
+    {
+        WidgetSize.Small => (60, 24),
+        WidgetSize.Medium => (120, 48),
+        WidgetSize.Large => (160, 64),
+        WidgetSize.ExtraLarge => (200, 80),
+        _ => throw new ArgumentOutOfRangeException(nameof(size), size, "Unknown widget size."),
+    };
 }

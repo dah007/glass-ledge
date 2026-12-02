@@ -56,6 +56,8 @@ public sealed class HelloTimePlugin : IWidgetPlugin
 
 If your widget shouldn't sit in the glass card at all — just its own contents, directly on the desktop — see the [Clock plugin](../../plugins/clock) and the `chrome` field in [manifest.md](manifest.md).
 
+If your widget should be resizable from a right-click **Size** menu, the same Small/Medium/Large/Extra large choice folder widgets have, see the same [Clock plugin](../../plugins/clock) and the `sizes` field in [manifest.md](manifest.md).
+
 If your widget needs a timer or an event subscription, clean it up in `context.Closed`:
 
 ```csharp
