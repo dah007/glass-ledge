@@ -143,7 +143,7 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
     /// </summary>
     private void ApplySize()
     {
-        var size = Manifest.Sizes is { } sizes ? sizes[_context.Size ?? WidgetSize.Medium]
+        var size = Manifest.Sizes is { } sizes ? sizes[_context.HostSize ?? WidgetSize.Medium]
             : Manifest.Size ?? new PluginSize(320, 40);
         BodyHost.Width = size.Width;
         BodyHost.Height = size.Height;
@@ -260,7 +260,7 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
         }
 
         Settings.Size = size;
-        _context.UpdateSize(size); // before ApplySize(), which reads _context.Size to pick the tier
+        _context.UpdateSize(size); // before ApplySize(), which reads _context.HostSize to pick the tier
         ApplySize();
         KeepOnScreen(); // a bigger size may push the widget past the screen edge, same as FolderWindow
         Settings.Left = Left;
@@ -404,10 +404,10 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
     {
         RestackSoon();
         GlossItem.IsChecked = Settings.GlossEnabled;
-        SizeSmallItem.IsChecked = _context.Size == WidgetSize.Small;
-        SizeMediumItem.IsChecked = _context.Size == WidgetSize.Medium;
-        SizeLargeItem.IsChecked = _context.Size == WidgetSize.Large;
-        SizeExtraLargeItem.IsChecked = _context.Size == WidgetSize.ExtraLarge;
+        SizeSmallItem.IsChecked = _context.HostSize == WidgetSize.Small;
+        SizeMediumItem.IsChecked = _context.HostSize == WidgetSize.Medium;
+        SizeLargeItem.IsChecked = _context.HostSize == WidgetSize.Large;
+        SizeExtraLargeItem.IsChecked = _context.HostSize == WidgetSize.ExtraLarge;
         PluginMenu.Fill(AddPluginMenu, _host);
         LayerMenu.Fill(LayerItem, _host, this);
     }

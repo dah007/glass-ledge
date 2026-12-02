@@ -1,6 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
-using GlassLedge.Core.Models;
+using CoreWidgetSize = GlassLedge.Core.Models.WidgetSize;
 using GlassLedge.PluginApi;
 
 namespace GlassLedge.App;
@@ -8,26 +8,38 @@ namespace GlassLedge.App;
 /// <summary>
 /// GlassLedge's side of <see cref="IWidgetContext"/>: what one plugin widget is allowed to ask of the app.
 /// <para>
-/// <see cref="Size"/> is resolved here, in the constructor, rather than later by
+/// <see cref="HostSize"/> is resolved here, in the constructor, rather than later by
 /// <see cref="PluginWidgetWindow"/> — <c>PluginManager.Create</c> calls <c>IWidgetPlugin.CreateBody</c>
 /// before any <see cref="PluginWidgetWindow"/> exists, so this is the one point guaranteed to run first.
+/// </para>
+/// <para>
+/// <see cref="HostSize"/> (GlassLedge's own <c>WidgetSize</c>, shared with folder widgets) and the public
+/// <see cref="Size"/> (the plugin contract's own <c>WidgetSize</c>, in <c>GlassLedge.PluginApi</c>) are
+/// deliberately different types, converted only here — see <see cref="ToApiSize"/> and
+/// <see cref="GlassLedge.PluginApi.WidgetSize"/>'s doc comment for why.
 /// </para>
 /// </summary>
 internal sealed class PluginWidgetContext : IWidgetContext
 {
     internal PluginWidgetContext(string pluginId, Guid widgetId,
-        PluginManifest? manifest = null, PluginWidgetSettings? settings = null)
+        GlassLedge.Core.Models.PluginManifest? manifest = null, GlassLedge.Core.Models.PluginWidgetSettings? settings = null)
     {
         PluginId = pluginId;
         WidgetId = widgetId;
-        Size = manifest?.Sizes is not null ? settings?.Size ?? WidgetSize.Medium : null;
+        HostSize = manifest?.Sizes is not null ? settings?.Size ?? CoreWidgetSize.Medium : null;
     }
 
     public string PluginId { get; }
 
     public Guid WidgetId { get; }
 
-    public WidgetSize? Size { get; private set; }
+    /// <summary>
+    /// The widget's size tier in GlassLedge's own type, for host code (<see cref="PluginWidgetWindow"/>) to
+    /// read. Plugins see <see cref="Size"/> instead, the plugin contract's own equivalent type.
+    /// </summary>
+    internal CoreWidgetSize? HostSize { get; private set; }
+
+    public WidgetSize? Size => HostSize is { } size ? ToApiSize(size) : null;
 
     public event EventHandler? Closed;
 
@@ -66,9 +78,9 @@ internal sealed class PluginWidgetContext : IWidgetContext
     }
 
     /// <summary>The person picked a new size from the right-click menu. Called only by PluginWidgetWindow.</summary>
-    internal void UpdateSize(WidgetSize? size)
+    internal void UpdateSize(CoreWidgetSize? size)
     {
-        Size = size;
+        HostSize = size;
         try
         {
             SizeChanged?.Invoke(this, EventArgs.Empty);
@@ -78,4 +90,17 @@ internal sealed class PluginWidgetContext : IWidgetContext
             // Same discipline as RaiseClosed: plugin code ran in a handler; its mistake doesn't break the host.
         }
     }
+
+    /// <summary>
+    /// Converts GlassLedge's own size tier to the plugin contract's equivalent. The two enums are always
+    /// kept in the same order with the same names, so this is just a direct, exhaustive mapping.
+    /// </summary>
+    internal static WidgetSize ToApiSize(CoreWidgetSize size) => size switch
+    {
+        CoreWidgetSize.Small => WidgetSize.Small,
+        CoreWidgetSize.Medium => WidgetSize.Medium,
+        CoreWidgetSize.Large => WidgetSize.Large,
+        CoreWidgetSize.ExtraLarge => WidgetSize.ExtraLarge,
+        _ => throw new ArgumentOutOfRangeException(nameof(size), size, "Unknown widget size."),
+    };
 }

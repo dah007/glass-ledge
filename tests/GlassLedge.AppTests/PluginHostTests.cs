@@ -2,7 +2,7 @@ using System.IO;
 using GlassLedge.App;
 using GlassLedge.Core.Models;
 using GlassLedge.Core.Services;
-using GlassLedge.PluginApi;
+using ApiWidgetSize = GlassLedge.PluginApi.WidgetSize;
 
 namespace GlassLedge.AppTests;
 
@@ -11,7 +11,7 @@ public sealed class PluginHostTests
     [Fact]
     public void TheApiVersionTheHostReadsIsTheOneThePluginContractDeclares()
     {
-        Assert.Equal(PluginApiInfo.Version, PluginManifestReader.SupportedApiVersion);
+        Assert.Equal(GlassLedge.PluginApi.PluginApiInfo.Version, PluginManifestReader.SupportedApiVersion);
     }
 
     [Theory]
@@ -60,7 +60,7 @@ public sealed class PluginHostTests
         var manifest = new PluginManifest("p", "P", "1", null, null, 1, "P.dll", "A.B", null, Sizes: sizes);
         var context = new PluginWidgetContext("p", Guid.NewGuid(), manifest, new PluginWidgetSettings());
 
-        Assert.Equal(WidgetSize.Medium, context.Size);
+        Assert.Equal(ApiWidgetSize.Medium, context.Size);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class PluginHostTests
         var manifest = new PluginManifest("p", "P", "1", null, null, 1, "P.dll", "A.B", null, Sizes: sizes);
         var context = new PluginWidgetContext("p", Guid.NewGuid(), manifest, new PluginWidgetSettings { Size = WidgetSize.Large });
 
-        Assert.Equal(WidgetSize.Large, context.Size);
+        Assert.Equal(ApiWidgetSize.Large, context.Size);
     }
 
     [Fact]
@@ -82,8 +82,18 @@ public sealed class PluginHostTests
 
         context.UpdateSize(WidgetSize.Large);
 
-        Assert.Equal(WidgetSize.Large, context.Size);
+        Assert.Equal(ApiWidgetSize.Large, context.Size);
         Assert.Equal(1, raised);
+    }
+
+    [Theory]
+    [InlineData(WidgetSize.Small, ApiWidgetSize.Small)]
+    [InlineData(WidgetSize.Medium, ApiWidgetSize.Medium)]
+    [InlineData(WidgetSize.Large, ApiWidgetSize.Large)]
+    [InlineData(WidgetSize.ExtraLarge, ApiWidgetSize.ExtraLarge)]
+    public void ToApiSize_MapsEachHostTierToItsPluginApiEquivalent(WidgetSize host, ApiWidgetSize expected)
+    {
+        Assert.Equal(expected, PluginWidgetContext.ToApiSize(host));
     }
 
     [Fact]

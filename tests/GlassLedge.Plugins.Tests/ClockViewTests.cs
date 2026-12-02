@@ -1,4 +1,4 @@
-using GlassLedge.Core.Models;
+using GlassLedge.PluginApi;
 using GlassLedge.Plugins.Clock;
 
 namespace GlassLedge.Plugins.Tests;

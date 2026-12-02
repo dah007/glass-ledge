@@ -1,4 +1,3 @@
-using GlassLedge.Core.Models;
 using GlassLedge.PluginApi;
 
 namespace GlassLedge.Plugins.Tests;

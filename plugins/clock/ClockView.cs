@@ -4,7 +4,6 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
-using GlassLedge.Core.Models;
 using GlassLedge.PluginApi;
 
 namespace GlassLedge.Plugins.Clock;

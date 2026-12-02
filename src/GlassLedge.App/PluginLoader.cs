@@ -1,7 +1,6 @@
 using System.IO;
 using System.Reflection;
 using System.Runtime.Loader;
-using GlassLedge.Core.Models;
 using GlassLedge.Core.Services;
 using GlassLedge.PluginApi;
 
@@ -52,22 +51,19 @@ internal static class PluginLoader
 
 /// <summary>
 /// A plugin's own place to load assemblies from. Its private dependencies (listed in its .deps.json) come
-/// from its own folder; everything else, including WPF, GlassLedge.PluginApi and GlassLedge.Core (part of
-/// the plugin contract's surface via <see cref="GlassLedge.PluginApi.IWidgetContext.Size"/>'s
-/// <see cref="WidgetSize"/> type), comes from GlassLedge itself, so the plugin and the app share one copy
-/// of each type.
+/// from its own folder; everything else, including WPF and GlassLedge.PluginApi, comes from GlassLedge
+/// itself, so the plugin and the app share one copy of each type.
 /// </summary>
 internal sealed class PluginLoadContext(string pluginPath) : AssemblyLoadContext(Path.GetFileNameWithoutExtension(pluginPath), isCollectible: false)
 {
     private static readonly string ApiAssemblyName = typeof(IWidgetPlugin).Assembly.GetName().Name!;
-    private static readonly string CoreAssemblyName = typeof(WidgetSize).Assembly.GetName().Name!;
 
     private readonly AssemblyDependencyResolver _resolver = new(pluginPath);
 
     protected override Assembly? Load(AssemblyName assemblyName)
     {
         // Never load a second copy of the plugin contract: the types would look the same but not match.
-        if (assemblyName.Name == ApiAssemblyName || assemblyName.Name == CoreAssemblyName)
+        if (assemblyName.Name == ApiAssemblyName)
         {
             return null;
         }
