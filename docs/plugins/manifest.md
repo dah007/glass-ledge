@@ -27,6 +27,9 @@ Each plugin folder has a `plugin.json`. GlassLedge reads it **before** running a
 | `entry` | yes | The built assembly: a `.dll` file name in the plugin's folder. No path, no `..`. The file must exist. |
 | `entryType` | yes | The full name (namespace and class) of the class in `entry` that implements `IWidgetPlugin`. It must have a public parameterless constructor. |
 | `size` | no | The widget's **contents** size in device-independent pixels, `{ "width": …, "height": … }`. Width 120 to 800, height 24 to 400. GlassLedge adds 24 pixels of glass on each axis. Default 320 x 40. |
+| `chrome` | no | `"glass"` (default) or `"none"`. `"none"` removes the tint, border and gloss outside Windows High Contrast, which always keeps the normal card regardless of this setting. |
+
+See the [Clock plugin](../../plugins/clock) for a `chrome: "none"` widget.
 
 GlassLedge checks every rule at once. A plugin that breaks any of them is skipped and doesn't appear in **Add plugin widget**; the app doesn't show the reason yet, so use [troubleshooting.md](troubleshooting.md)'s checklist to find it. The rules live in code at `src/GlassLedge.Core/Services/PluginManifestReader.cs`, and `PluginManifestReaderTests` covers each one.
 

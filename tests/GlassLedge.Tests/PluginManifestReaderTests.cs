@@ -1,3 +1,4 @@
+using GlassLedge.Core.Models;
 using GlassLedge.Core.Services;
 
 namespace GlassLedge.Tests;
@@ -20,6 +21,37 @@ public sealed class PluginManifestReaderTests
         Assert.Equal("search-box", result.Manifest!.Id);
         Assert.Equal("SearchBox.dll", result.Manifest.Entry);
         Assert.Null(result.Manifest.Size);
+    }
+
+    [Fact]
+    public void Parse_DefaultsChromeToGlass()
+    {
+        var result = PluginManifestReader.Parse(Valid);
+
+        Assert.True(result.IsValid);
+        Assert.Equal(PluginChrome.Glass, result.Manifest!.Chrome);
+    }
+
+    [Fact]
+    public void Parse_AcceptsChromeNone()
+    {
+        var json = Valid.Replace("\"entryType\": \"A.B.C\"", "\"entryType\": \"A.B.C\", \"chrome\": \"none\"");
+
+        var result = PluginManifestReader.Parse(json);
+
+        Assert.True(result.IsValid, string.Join(" ", result.Errors));
+        Assert.Equal(PluginChrome.None, result.Manifest!.Chrome);
+    }
+
+    [Fact]
+    public void Parse_RejectsAnInvalidChromeValue()
+    {
+        var json = Valid.Replace("\"entryType\": \"A.B.C\"", "\"entryType\": \"A.B.C\", \"chrome\": \"bogus\"");
+
+        var result = PluginManifestReader.Parse(json);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, error => error.Contains("\"chrome\""));
     }
 
     [Fact]

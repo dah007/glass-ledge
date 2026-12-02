@@ -92,6 +92,7 @@ public static partial class PluginManifestReader
             }
 
             var size = ReadSize(root, errors);
+            var chrome = ReadChrome(root, errors);
 
             if (errors.Count > 0)
             {
@@ -99,7 +100,7 @@ public static partial class PluginManifestReader
             }
 
             return new PluginManifestResult(
-                new PluginManifest(id!, name!, version!, description, author, apiVersion, entry!, entryType!, size),
+                new PluginManifest(id!, name!, version!, description, author, apiVersion, entry!, entryType!, size, chrome),
                 []);
         }
     }
@@ -162,6 +163,26 @@ public static partial class PluginManifestReader
         }
 
         return new PluginSize(width, height);
+    }
+
+    private static PluginChrome ReadChrome(JsonElement root, List<string> errors)
+    {
+        if (!root.TryGetProperty("chrome", out var element) || element.ValueKind == JsonValueKind.Null)
+        {
+            return PluginChrome.Glass;
+        }
+
+        if (element.ValueKind == JsonValueKind.String)
+        {
+            switch (element.GetString())
+            {
+                case "glass": return PluginChrome.Glass;
+                case "none": return PluginChrome.None;
+            }
+        }
+
+        errors.Add("\"chrome\" must be \"glass\" or \"none\".");
+        return PluginChrome.Glass;
     }
 
     private static bool IsPlainDllName(string entry) =>
