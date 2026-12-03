@@ -19,6 +19,8 @@ In code, `PluginTheme.Bind(element, property, key)` does the same as `SetResourc
 
 These are **dynamic** references: when the person picks a colour with **Color…**, when Windows switches light/dark, when Transparency effects change, or in High Contrast, the brushes are replaced and your controls repaint. Use `DynamicResource`, never `StaticResource`, and never copy a brush's colour into your own.
 
+A `chrome: "none"` plugin (see [manifest.md](manifest.md)) follows this rule too, with no extra code: GlassLedge puts a fixed white into `WidgetTextBrush`/`WidgetSecondaryTextBrush` for it outside High Contrast, and falls back to the normal High-Contrast-correct brushes when HC is on — exactly the mechanism above, just a different source for the colour.
+
 ## Where the styles live
 
 The Search box keeps its two styles (text box and button) as XAML in a string and parses them with `XamlReader` ([`SearchBoxStyles.cs`](../../plugins/search-box/SearchBoxStyles.cs)), then adds them to the body's `Resources`. Why not a `.xaml` file? WPF's compiled resource ("pack") addresses don't cross the boundary between a plugin's load context and the app, so a `ResourceDictionary` loaded by pack URI would fail. Parsing text, or building controls in code, works everywhere.

@@ -1,3 +1,4 @@
+using GlassLedge.Core.Models;
 using GlassLedge.Core.Services;
 
 namespace GlassLedge.Tests;
@@ -20,6 +21,118 @@ public sealed class PluginManifestReaderTests
         Assert.Equal("search-box", result.Manifest!.Id);
         Assert.Equal("SearchBox.dll", result.Manifest.Entry);
         Assert.Null(result.Manifest.Size);
+    }
+
+    [Fact]
+    public void Parse_DefaultsChromeToGlass()
+    {
+        var result = PluginManifestReader.Parse(Valid);
+
+        Assert.True(result.IsValid);
+        Assert.Equal(PluginChrome.Glass, result.Manifest!.Chrome);
+    }
+
+    [Fact]
+    public void Parse_AcceptsChromeNone()
+    {
+        var json = Valid.Replace("\"entryType\": \"A.B.C\"", "\"entryType\": \"A.B.C\", \"chrome\": \"none\"");
+
+        var result = PluginManifestReader.Parse(json);
+
+        Assert.True(result.IsValid, string.Join(" ", result.Errors));
+        Assert.Equal(PluginChrome.None, result.Manifest!.Chrome);
+    }
+
+    [Fact]
+    public void Parse_DefaultsSizesToNull()
+    {
+        var result = PluginManifestReader.Parse(Valid);
+
+        Assert.True(result.IsValid);
+        Assert.Null(result.Manifest!.Sizes);
+    }
+
+    [Fact]
+    public void Parse_AcceptsAllFourSizeTiers()
+    {
+        var json = Valid.Replace("\"entryType\": \"A.B.C\"", """
+            "entryType": "A.B.C",
+            "sizes": {
+              "small": { "width": 300, "height": 110 },
+              "medium": { "width": 600, "height": 230 },
+              "large": { "width": 800, "height": 310 },
+              "extraLarge": { "width": 980, "height": 390 }
+            }
+            """);
+
+        var result = PluginManifestReader.Parse(json);
+
+        Assert.True(result.IsValid, string.Join(" ", result.Errors));
+        Assert.Equal(new PluginSize(300, 110), result.Manifest!.Sizes![WidgetSize.Small]);
+        Assert.Equal(new PluginSize(600, 230), result.Manifest.Sizes[WidgetSize.Medium]);
+        Assert.Equal(new PluginSize(800, 310), result.Manifest.Sizes[WidgetSize.Large]);
+        Assert.Equal(new PluginSize(980, 390), result.Manifest.Sizes[WidgetSize.ExtraLarge]);
+    }
+
+    [Fact]
+    public void Parse_RejectsSizesMissingATier()
+    {
+        var json = Valid.Replace("\"entryType\": \"A.B.C\"", """
+            "entryType": "A.B.C",
+            "sizes": {
+              "small": { "width": 300, "height": 110 },
+              "medium": { "width": 600, "height": 230 },
+              "large": { "width": 800, "height": 310 }
+            }
+            """);
+
+        var result = PluginManifestReader.Parse(json);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, error => error.Contains("\"sizes\"") && error.Contains("extraLarge"));
+    }
+
+    [Fact]
+    public void Parse_RejectsASizesTierOutOfBounds()
+    {
+        var json = Valid.Replace("\"entryType\": \"A.B.C\"", """
+            "entryType": "A.B.C",
+            "sizes": {
+              "small": { "width": 300, "height": 110 },
+              "medium": { "width": 600, "height": 230 },
+              "large": { "width": 800, "height": 310 },
+              "extraLarge": { "width": 1200, "height": 390 }
+            }
+            """);
+
+        var result = PluginManifestReader.Parse(json);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, error => error.Contains("extraLarge") && error.Contains("width"));
+    }
+
+    [Fact]
+    public void Parse_AcceptsASingleSizeUpToTheRaisedCeiling()
+    {
+        var json = Valid.Replace("\"entryType\": \"A.B.C\"",
+            "\"entryType\": \"A.B.C\", \"size\": { \"width\": 980, \"height\": 390 }");
+
+        var result = PluginManifestReader.Parse(json);
+
+        Assert.True(result.IsValid, string.Join(" ", result.Errors));
+        Assert.Equal(1000, PluginManifestReader.MaxWidth);
+        Assert.Equal(420, PluginManifestReader.MaxHeight);
+    }
+
+    [Fact]
+    public void Parse_RejectsAnInvalidChromeValue()
+    {
+        var json = Valid.Replace("\"entryType\": \"A.B.C\"", "\"entryType\": \"A.B.C\", \"chrome\": \"bogus\"");
+
+        var result = PluginManifestReader.Parse(json);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, error => error.Contains("\"chrome\""));
     }
 
     [Fact]
@@ -90,9 +203,9 @@ public sealed class PluginManifestReaderTests
 
     [Theory]
     [InlineData(119, 40)]
-    [InlineData(801, 40)]
+    [InlineData(1001, 40)]
     [InlineData(320, 23)]
-    [InlineData(320, 401)]
+    [InlineData(320, 421)]
     public void Parse_RejectsSizesOutsideTheLimits(double width, double height)
     {
         var json = Valid.TrimEnd().TrimEnd('}') + $", \"size\": {{ \"width\": {width}, \"height\": {height} }} }}";

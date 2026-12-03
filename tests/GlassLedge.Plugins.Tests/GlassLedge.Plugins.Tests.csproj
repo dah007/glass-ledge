@@ -23,6 +23,7 @@
     <ProjectReference Include="..\..\src\GlassLedge.PluginApi\GlassLedge.PluginApi.csproj" />
     <ProjectReference Include="..\..\src\GlassLedge.Core\GlassLedge.Core.csproj" />
     <ProjectReference Include="..\..\plugins\search-box\SearchBox.csproj" />
+    <ProjectReference Include="..\..\plugins\clock\Clock.csproj" />
   </ItemGroup>
 
 </Project>

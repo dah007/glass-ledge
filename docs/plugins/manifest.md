@@ -26,7 +26,11 @@ Each plugin folder has a `plugin.json`. GlassLedge reads it **before** running a
 | `apiVersion` | yes | A whole number, 1 or more, and **not higher than the version this GlassLedge supports** (currently 1). A newer plugin is refused with a hint to update GlassLedge. |
 | `entry` | yes | The built assembly: a `.dll` file name in the plugin's folder. No path, no `..`. The file must exist. |
 | `entryType` | yes | The full name (namespace and class) of the class in `entry` that implements `IWidgetPlugin`. It must have a public parameterless constructor. |
-| `size` | no | The widget's **contents** size in device-independent pixels, `{ "width": …, "height": … }`. Width 120 to 800, height 24 to 400. GlassLedge adds 24 pixels of glass on each axis. Default 320 x 40. |
+| `size` | no | The widget's **contents** size in device-independent pixels, `{ "width": …, "height": … }`. Width 120 to 1000, height 24 to 420. GlassLedge adds 24 pixels of glass on each axis. Default 320 x 40. Unused if `sizes` is present. |
+| `sizes` | no | Turns on the widget's right-click **Size** menu (Small/Medium/Large/Extra large — the same choice folder widgets have). An object with `small`, `medium`, `large` and `extraLarge` keys, each a `size`-shaped `{ "width": …, "height": … }` and sharing `size`'s bounds. All four are required if `sizes` is present at all. |
+| `chrome` | no | `"glass"` (default) or `"none"`. `"none"` removes the tint, border and gloss outside Windows High Contrast, which always keeps the normal card regardless of this setting. |
+
+See the [Clock plugin](../../plugins/clock) for a `chrome: "none"` widget with a `sizes` menu.
 
 GlassLedge checks every rule at once. A plugin that breaks any of them is skipped and doesn't appear in **Add plugin widget**; the app doesn't show the reason yet, so use [troubleshooting.md](troubleshooting.md)'s checklist to find it. The rules live in code at `src/GlassLedge.Core/Services/PluginManifestReader.cs`, and `PluginManifestReaderTests` covers each one.
 
