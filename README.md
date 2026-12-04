@@ -1,6 +1,7 @@
 # GlassLedge
 
-**Your favorite folders, always on your desktop.** iOS-style folder widgets for Windows 11.
+**Your favorite folders, and more, always on your desktop.** iOS-style glass widgets for Windows 11: folder
+widgets, plus plugin widgets like a web **Search box** and a **Clock**, and you can write your own.
 
 <p align="center">
   <img src="screenshots/4-windows.png" alt="GlassLedge widgets on the desktop: a collapsed purple Downloads widget, a green Projects widget of folders, a Search box plugin widget, a large Apps widget full of Windows app icons, and a pink Art widget with a +14 overflow tile layered in front of Apps" width="790">
@@ -12,7 +13,10 @@ glossy glass card showing the contents of a folder you choose as a grid of icons
 Games, your Downloads, that project folder you open twenty times a day, and glance at it
 right from the desktop instead of digging through File Explorer.
 
-## What's new in 0.9.0
+Folders are just the start. **Plugins** put other things on the desktop, beginning with a web **Search box**
+and a **Clock**, and anyone can write one: GlassLedge draws the widget, the plugin supplies what's inside.
+
+## What's new in 0.9.1
 
 - **Clock** — a second built-in plugin: the time and date, right on the desktop with no glass card
   at all. Resizable like a folder widget, 120px by default. Turn on **Preferences… > Allow plugins**,
@@ -20,17 +24,18 @@ right from the desktop instead of digging through File Explorer.
 - **Resizable plugin widgets** — a plugin can now offer the same **Size** menu (Small / Medium /
   Large / Extra large) folder widgets already have. Clock is the first to use it.
 
-## What's new in 0.7.0
+## Earlier (0.7.0 – 0.8.0)
 
+- **Plugins** — widgets beyond folders, starting with a **Search box**. Off by default; turn on
+  **Preferences… > Allow plugins**. See [Plugins](#plugins) to write your own.
 - **Layering** — right-click > **Layer** to bring a widget to the front, send it to the back, or step it one
   place forward or backward when widgets overlap.
 - **Always on top** — pin a widget above every window, apps included, from the same **Layer** menu.
-- **Plugins** — widgets beyond folders, starting with a **Search box**. Off by default; turn on
-  **Preferences… > Allow plugins**.
 - **Preferences window** — start with Windows, allow plugins, and open folders in a pane right inside the
   widget instead of File Explorer.
 - **Better keyboard and screen reader support** — **Go to widget** from the tray, arrow-key navigation, and
   High Contrast support.
+- **A restyled installer** — the setup wizard now looks like the Preferences window.
 
 ## Features
 
@@ -99,11 +104,11 @@ right from the desktop instead of digging through File Explorer.
 
 ## Install
 
-Download `GlassLedge-Setup-<version>.exe` from the
+Download `GlassLedge-Setup-<version>.exe` (currently `GlassLedge-Setup-0.9.1.exe`) from the
 [latest release](https://github.com/dah007/glass-ledge/releases/latest) and run it.
 
 <p align="center">
-  <img src="screenshots/installer-startup.png" alt="The GlassLedge 0.8.0 installer's Startup page, with a Start with Windows option and the note: Open GlassLedge in the tray when you sign in to Windows" width="560">
+  <img src="screenshots/installer-startup.png" alt="The GlassLedge installer's Startup page, with a Start with Windows option and the note: Open GlassLedge in the tray when you sign in to Windows" width="560">
 </p>
 
 - Installs for the current user only — no admin prompt.

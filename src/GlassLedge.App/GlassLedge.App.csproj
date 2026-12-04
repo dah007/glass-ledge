@@ -9,7 +9,7 @@
     <RootNamespace>GlassLedge.App</RootNamespace>
     <AssemblyName>GlassLedge</AssemblyName>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Description>iOS-style folder widgets for the Windows desktop.</Description>
+    <Description>iOS-style folder and plugin widgets for the Windows desktop.</Description>
     <!-- Application.ThemeMode (Fluent theme that follows Windows light/dark + accent) is flagged experimental. -->
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
