@@ -5,6 +5,7 @@ Every GlassLedge plugin lives here, in its own folder: **`plugins/<plugin-id>/`*
 | Plugin | What it does |
 | --- | --- |
 | [`search-box`](search-box/README.md) | A text box and a Search button; opens the web search in your browser. **The reference example.** |
+| [`clock`](clock/README.md) | A transparent clock and date, with no glass card. |
 
 ## What a plugin folder holds
 

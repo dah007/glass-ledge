@@ -9,6 +9,8 @@ internal sealed class FakeWidgetContext : IWidgetContext
 
     public Guid WidgetId { get; } = Guid.NewGuid();
 
+    public WidgetSize? Size { get; set; }
+
     /// <summary>What the plugin asked to open, in order.</summary>
     public List<Uri> Opened { get; } = [];
 
@@ -17,6 +19,8 @@ internal sealed class FakeWidgetContext : IWidgetContext
 
     public event EventHandler? Closed;
 
+    public event EventHandler? SizeChanged;
+
     public bool TryOpenUri(Uri uri)
     {
         Opened.Add(uri);
@@ -24,4 +28,6 @@ internal sealed class FakeWidgetContext : IWidgetContext
     }
 
     public void RaiseClosed() => Closed?.Invoke(this, EventArgs.Empty);
+
+    public void RaiseSizeChanged() => SizeChanged?.Invoke(this, EventArgs.Empty);
 }

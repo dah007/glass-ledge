@@ -3,6 +3,37 @@ namespace GlassLedge.Core.Models;
 /// <summary>The size of a plugin widget's contents, in device-independent pixels. The glass is added around it.</summary>
 public sealed record PluginSize(double Width, double Height);
 
+/// <summary>Whether a plugin widget sits in GlassLedge's glass card, or draws directly on the desktop.</summary>
+public enum PluginChrome
+{
+    /// <summary>The normal card: tint, border, gloss. The default.</summary>
+    Glass,
+
+    /// <summary>No card at all outside Windows High Contrast, which always wins — see <see cref="PluginChromeExtensions.IsChromeless"/>.</summary>
+    None,
+}
+
+/// <summary>Where GlassLedge decides whether a <see cref="PluginChrome"/> choice actually removes the card.</summary>
+public static class PluginChromeExtensions
+{
+    /// <summary>
+    /// True only for <see cref="PluginChrome.None"/> while Windows High Contrast is off. High Contrast
+    /// always overrides a plugin's chrome choice, the same way it overrides every widget's custom colour.
+    /// </summary>
+    public static bool IsChromeless(this PluginChrome chrome, bool highContrast) =>
+        chrome == PluginChrome.None && !highContrast;
+
+    /// <summary>
+    /// Whether a widget whose card was already decided at construction should still show its fixed
+    /// (non-system) text colour right now. A widget built with no card (<paramref name="cardRemovedAtConstruction"/>)
+    /// keeps that fixed colour only while High Contrast stays off; once HC turns on, the system's own
+    /// colours take over, even though the card's own geometry stays fixed. A widget built *with* a card
+    /// never uses a fixed colour, whatever High Contrast does later.
+    /// </summary>
+    public static bool UsesFixedTextNow(bool cardRemovedAtConstruction, bool highContrastNow) =>
+        cardRemovedAtConstruction && !highContrastNow;
+}
+
 /// <summary>
 /// What a plugin's plugin.json says about it. Read before any plugin code runs. See docs/plugins/manifest.md.
 /// </summary>
@@ -15,6 +46,8 @@ public sealed record PluginSize(double Width, double Height);
 /// <param name="Entry">The assembly (a .dll file name, in the plugin's folder).</param>
 /// <param name="EntryType">The full name of the class in <paramref name="Entry"/> that implements IWidgetPlugin.</param>
 /// <param name="Size">The widget's contents size; a default is used when missing.</param>
+/// <param name="Chrome">Whether the widget sits in the glass card, or draws directly on the desktop. Default <see cref="PluginChrome.Glass"/>.</param>
+/// <param name="Sizes">One box size per <see cref="WidgetSize"/> tier, turning on the widget's Size menu. Null (the default) means no Size menu; <see cref="Size"/> is used instead.</param>
 public sealed record PluginManifest(
     string Id,
     string Name,
@@ -24,4 +57,6 @@ public sealed record PluginManifest(
     int ApiVersion,
     string Entry,
     string EntryType,
-    PluginSize? Size);
+    PluginSize? Size,
+    PluginChrome Chrome = PluginChrome.Glass,
+    IReadOnlyDictionary<WidgetSize, PluginSize>? Sizes = null);

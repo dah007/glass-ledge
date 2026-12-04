@@ -23,4 +23,7 @@ public sealed class PluginWidgetSettings
 
     /// <summary>Pinned above every window, including apps (Layer > Always on top).</summary>
     public bool AlwaysOnTop { get; set; }
+
+    /// <summary>The chosen widget size, for a plugin that declares "sizes" in plugin.json. Unused otherwise.</summary>
+    public WidgetSize? Size { get; set; }
 }

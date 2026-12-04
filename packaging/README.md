@@ -66,7 +66,7 @@ that kind of code, so tell the reviewers how they work. Paste this into **Notes 
 features change):
 
 ```text
-GlassLedge shows folders from the user's PC as widgets on the Windows desktop.
+GlassLedge shows folders from the user's PC as widgets on the Windows desktop, plus optional plugin widgets (below).
 
 Plugin widgets (optional, OFF by default)
 - GlassLedge can also show "plugin widgets". The package includes one plugin, the Search box, in the app's

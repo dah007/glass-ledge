@@ -16,6 +16,7 @@
   </Configurations>
   <Folder Name="/plugins/">
     <Project Path="plugins/search-box/SearchBox.csproj" />
+    <Project Path="plugins/clock/Clock.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/GlassLedge.Tests/GlassLedge.Tests.csproj" />

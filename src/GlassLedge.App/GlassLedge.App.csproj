@@ -9,7 +9,7 @@
     <RootNamespace>GlassLedge.App</RootNamespace>
     <AssemblyName>GlassLedge</AssemblyName>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Description>iOS-style folder widgets for the Windows desktop.</Description>
+    <Description>iOS-style folder and plugin widgets for the Windows desktop.</Description>
     <!-- Application.ThemeMode (Fluent theme that follows Windows light/dark + accent) is flagged experimental. -->
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
@@ -49,7 +49,12 @@
     plugin, add one ProjectReference line here.
   -->
   <ItemGroup>
-    <ProjectReference Include="..\..\plugins\search-box\SearchBox.csproj" ReferenceOutputAssembly="false" />
+    <!-- Private=false too: otherwise each plugin's own loose plugin.json (every plugin has one, same
+         filename) flows through MSBuild's own publish pipeline at the bare relative path "plugin.json" and
+         collides with every other plugin's. The targets below are the only thing that should place these
+         files, each under its own plugins\<id>\ folder. -->
+    <ProjectReference Include="..\..\plugins\search-box\SearchBox.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <ProjectReference Include="..\..\plugins\clock\Clock.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
 
   <PropertyGroup>

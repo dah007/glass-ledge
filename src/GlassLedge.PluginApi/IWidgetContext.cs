@@ -12,6 +12,9 @@ public interface IWidgetContext
     /// <summary>Identifies this widget. Stable across restarts, so it can key per-widget data.</summary>
     Guid WidgetId { get; }
 
+    /// <summary>The widget's current size tier, or null if its plugin doesn't declare "sizes" in plugin.json.</summary>
+    WidgetSize? Size { get; }
+
     /// <summary>
     /// Opens a web address (http or https only) in the person's default browser.
     /// </summary>
@@ -20,4 +23,7 @@ public interface IWidgetContext
 
     /// <summary>Raised when the widget is removed or plugins are turned off. Release anything you hold.</summary>
     event EventHandler? Closed;
+
+    /// <summary>Raised when the person changes the widget's size from the right-click menu.</summary>
+    event EventHandler? SizeChanged;
 }

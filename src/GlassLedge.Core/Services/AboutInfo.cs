@@ -5,7 +5,7 @@ public static class AboutInfo
 {
     public const string Author = "dah007";
 
-    public const string Tagline = "iOS-style folder widgets for the Windows desktop.";
+    public const string Tagline = "iOS-style folder and plugin widgets for the Windows desktop.";
 
     public static Uri GitHub { get; } = new("https://github.com/dah007");
 
