@@ -12,6 +12,14 @@ glossy glass card showing the contents of a folder you choose as a grid of icons
 Games, your Downloads, that project folder you open twenty times a day, and glance at it
 right from the desktop instead of digging through File Explorer.
 
+## What's new in 0.9.0
+
+- **Clock** — a second built-in plugin: the time and date, right on the desktop with no glass card
+  at all. Resizable like a folder widget, 120px by default. Turn on **Preferences… > Allow plugins**,
+  then **Add plugin widget > Clock**.
+- **Resizable plugin widgets** — a plugin can now offer the same **Size** menu (Small / Medium /
+  Large / Extra large) folder widgets already have. Clock is the first to use it.
+
 ## What's new in 0.7.0
 
 - **Layering** — right-click > **Layer** to bring a widget to the front, send it to the back, or step it one
@@ -79,7 +87,7 @@ right from the desktop instead of digging through File Explorer.
 - **Starts with Windows** — optional, chosen during install or later in **Preferences**.
 - **Never doubled up** — launching it again while it's running won't duplicate your widgets.
 - **Extend it with plugins** — add widgets that aren't folders, like the built-in **Search box**
-  (see [Plugins](#plugins)).
+  and **Clock** (see [Plugins](#plugins)).
 
 <p align="center">
   <img src="screenshots/trayicon.png" alt="The GlassLedge tray icon with its tooltip" height="90">
@@ -124,6 +132,7 @@ copied over automatically on first launch (the old settings folder is left untou
 | Give a widget its own color | Right-click > **Color…**: pick a hue, shade and opacity (or type a hex value, or click a preset). **Default** returns to the Windows light/dark color. Text turns black or white automatically to stay readable against the color and your wallpaper, and the border takes a shade of the color. |
 | Turn the glossy look on or off | Right-click > **Glossy** (on by default) |
 | Search the web from the desktop | Turn on **Preferences… > Allow plugins**, then right-click a widget or the tray icon > **Add plugin widget** > **Search box**. Type, then press **Search** or Enter; the results open in your browser. It takes **Color…** and **Glossy** like any widget |
+| See the time and date, right on the desktop | Turn on **Preferences… > Allow plugins**, then right-click a widget or the tray icon > **Add plugin widget** > **Clock**. It has no card behind it (so no **Color…** or **Glossy**), but right-click it for **Size** — the same Small/Medium/Large/Extra large choice folder widgets have; 120px by default |
 | Start with Windows, open folders in a pane (double-click a folder tile; Back and Up inside the pane), allow plugins | Right-click a widget or the tray icon > **Preferences…**, then **OK** (Cancel discards) |
 | See the version, or find the author's GitHub, LinkedIn and Buy Me a Coffee pages | Right-click a widget or the tray icon > **About** |
 | Change folder, size (Small / Medium / Large / Extra large), add, remove, exit | Right-click the widget |
@@ -158,20 +167,22 @@ In the color picker, Tab to the square or a bar and use the arrow keys (Shift or
 
 ## Plugins
 
-GlassLedge can show plugin widgets: GlassLedge draws the glass, the plugin supplies what is inside. The first plugin is the **Search box**, and it is also the worked example for writing your own.
+GlassLedge can show plugin widgets: GlassLedge draws the glass, the plugin supplies what is inside. Two ship with it: the **Search box** (the worked example for writing your own) and **Clock** (the example for a widget with no glass card at all, and for one that's resizable).
 
 <p align="center">
   <img src="screenshots/search-box.png" alt="The Search box plugin widget: a glass bar with a Search the web text box and a Search button" width="424">
+  &nbsp;&nbsp;
+  <img src="screenshots/clock.png" alt="The Clock plugin widget: the time and date in white text, directly on the desktop with no card behind it" width="424">
 </p>
 
 - **Use them:** Preferences > **Allow plugins** (off by default; a plugin is a program, so only add ones you trust), then **Add plugin widget**.
 - **Where they live:** every plugin is in [`plugins/<plugin-name>`](plugins/README.md) in this repository, ships to `plugins\` beside the app, and your own go in `%APPDATA%\GlassLedge\plugins`.
-- **Write one:** [docs/plugins/getting-started.md](docs/plugins/getting-started.md), then the [manifest](docs/plugins/manifest.md), [API](docs/plugins/api.md), [theming](docs/plugins/theming.md), [security](docs/plugins/security.md), [troubleshooting](docs/plugins/troubleshooting.md) and [architecture](docs/plugins/architecture.md) pages. Start from [`plugins/search-box`](plugins/search-box/README.md).
+- **Write one:** [docs/plugins/getting-started.md](docs/plugins/getting-started.md), then the [manifest](docs/plugins/manifest.md), [API](docs/plugins/api.md), [theming](docs/plugins/theming.md), [security](docs/plugins/security.md), [troubleshooting](docs/plugins/troubleshooting.md) and [architecture](docs/plugins/architecture.md) pages. Start from [`plugins/search-box`](plugins/search-box/README.md) for the usual case, or [`plugins/clock`](plugins/clock/README.md) for a widget that skips the glass card or wants the Size menu.
 
 ## Settings
 
 Saved as JSON at `%APPDATA%\GlassLedge\settings.json`: one entry per widget
-with its folder, position, size, collapsed state, custom name, color, glossy and always-on-top settings, one entry per plugin widget (plugin, position, color, glossy, always on top), the Preferences choices, the front-to-back order of the widgets, plus whether
+with its folder, position, size, collapsed state, custom name, color, glossy and always-on-top settings, one entry per plugin widget (plugin, position, color, glossy, always on top, and size for a plugin that offers the Size menu), the Preferences choices, the front-to-back order of the widgets, plus whether
 widgets are currently hidden. Uninstalling keeps this file.
 
 ## Development Guide

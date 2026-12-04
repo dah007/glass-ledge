@@ -154,7 +154,7 @@ internal sealed class PluginManager(App app)
                 _instances[plugin.Manifest.Id] = instance;
             }
 
-            var context = new PluginWidgetContext(plugin.Manifest.Id, saved.Id);
+            var context = new PluginWidgetContext(plugin.Manifest.Id, saved.Id, plugin.Manifest, saved);
             var body = instance.CreateBody(context);
             var window = new PluginWidgetWindow(saved, plugin.Manifest, body, context, app);
             _windows.Add(window);

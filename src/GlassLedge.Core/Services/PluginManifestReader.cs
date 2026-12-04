@@ -23,9 +23,9 @@ public static partial class PluginManifestReader
     public const string FileName = "plugin.json";
 
     public const double MinWidth = 120;
-    public const double MaxWidth = 800;
+    public const double MaxWidth = 1000;
     public const double MinHeight = 24;
-    public const double MaxHeight = 400;
+    public const double MaxHeight = 420;
 
     /// <summary>The size used when plugin.json has no "size".</summary>
     public static PluginSize DefaultSize { get; } = new(320, 40);
@@ -92,6 +92,8 @@ public static partial class PluginManifestReader
             }
 
             var size = ReadSize(root, errors);
+            var chrome = ReadChrome(root, errors);
+            var sizes = ReadSizes(root, errors);
 
             if (errors.Count > 0)
             {
@@ -99,7 +101,7 @@ public static partial class PluginManifestReader
             }
 
             return new PluginManifestResult(
-                new PluginManifest(id!, name!, version!, description, author, apiVersion, entry!, entryType!, size),
+                new PluginManifest(id!, name!, version!, description, author, apiVersion, entry!, entryType!, size, chrome, sizes),
                 []);
         }
     }
@@ -136,32 +138,92 @@ public static partial class PluginManifestReader
         return text;
     }
 
-    private static PluginSize? ReadSize(JsonElement root, List<string> errors)
+    private static PluginSize? ReadSizeObject(JsonElement element, string label, List<string> errors)
     {
-        if (!root.TryGetProperty("size", out var element) || element.ValueKind == JsonValueKind.Null)
-        {
-            return null;
-        }
-
         if (element.ValueKind != JsonValueKind.Object
             || !element.TryGetProperty("width", out var widthElement) || !widthElement.TryGetDouble(out var width)
             || !element.TryGetProperty("height", out var heightElement) || !heightElement.TryGetDouble(out var height))
         {
-            errors.Add("\"size\" must look like { \"width\": 320, \"height\": 40 }.");
+            errors.Add($"\"{label}\" must look like {{ \"width\": 320, \"height\": 40 }}.");
             return null;
         }
 
         if (width < MinWidth || width > MaxWidth)
         {
-            errors.Add($"\"size.width\" must be between {MinWidth} and {MaxWidth}.");
+            errors.Add($"\"{label}.width\" must be between {MinWidth} and {MaxWidth}.");
         }
 
         if (height < MinHeight || height > MaxHeight)
         {
-            errors.Add($"\"size.height\" must be between {MinHeight} and {MaxHeight}.");
+            errors.Add($"\"{label}.height\" must be between {MinHeight} and {MaxHeight}.");
         }
 
         return new PluginSize(width, height);
+    }
+
+    private static PluginSize? ReadSize(JsonElement root, List<string> errors) =>
+        root.TryGetProperty("size", out var element) && element.ValueKind != JsonValueKind.Null
+            ? ReadSizeObject(element, "size", errors)
+            : null;
+
+    private static readonly (string Key, WidgetSize Tier)[] SizeTiers =
+    [
+        ("small", WidgetSize.Small),
+        ("medium", WidgetSize.Medium),
+        ("large", WidgetSize.Large),
+        ("extraLarge", WidgetSize.ExtraLarge),
+    ];
+
+    private static IReadOnlyDictionary<WidgetSize, PluginSize>? ReadSizes(JsonElement root, List<string> errors)
+    {
+        if (!root.TryGetProperty("sizes", out var element) || element.ValueKind == JsonValueKind.Null)
+        {
+            return null;
+        }
+
+        if (element.ValueKind != JsonValueKind.Object)
+        {
+            errors.Add("\"sizes\" must be an object with \"small\", \"medium\", \"large\" and \"extraLarge\".");
+            return null;
+        }
+
+        var result = new Dictionary<WidgetSize, PluginSize>();
+        foreach (var (key, tier) in SizeTiers)
+        {
+            if (!element.TryGetProperty(key, out var tierElement))
+            {
+                errors.Add($"\"sizes\" is missing \"{key}\".");
+                continue;
+            }
+
+            var size = ReadSizeObject(tierElement, $"sizes.{key}", errors);
+            if (size is not null)
+            {
+                result[tier] = size;
+            }
+        }
+
+        return result;
+    }
+
+    private static PluginChrome ReadChrome(JsonElement root, List<string> errors)
+    {
+        if (!root.TryGetProperty("chrome", out var element) || element.ValueKind == JsonValueKind.Null)
+        {
+            return PluginChrome.Glass;
+        }
+
+        if (element.ValueKind == JsonValueKind.String)
+        {
+            switch (element.GetString())
+            {
+                case "glass": return PluginChrome.Glass;
+                case "none": return PluginChrome.None;
+            }
+        }
+
+        errors.Add("\"chrome\" must be \"glass\" or \"none\".");
+        return PluginChrome.Glass;
     }
 
     private static bool IsPlainDllName(string entry) =>

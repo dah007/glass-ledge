@@ -1,0 +1,36 @@
+// The plugin's manifest. GlassLedge reads this file (and only this file) to learn about the plugin
+// before running any of its code. Comments and trailing commas are allowed.
+// Every field is explained in docs/plugins/manifest.md.
+{
+  // Lower-case letters, digits and single hyphens. Must be the same as this folder's name.
+  "id": "clock",
+
+  // What GlassLedge's "Add plugin widget" menu calls it.
+  "name": "Clock",
+
+  // The plugin's own version.
+  "version": "1.0.0",
+
+  "description": "The time and date, right on the desktop.",
+  "author": "dah007",
+
+  // The plugin contract this plugin was written for. GlassLedge refuses newer ones than it knows.
+  "apiVersion": 1,
+
+  // The built assembly, in this folder, and the class in it that implements IWidgetPlugin.
+  "entry": "Clock.dll",
+  "entryType": "GlassLedge.Plugins.Clock.ClockPlugin",
+
+  // The widget's size tiers — turns on the right-click Size menu. "size" below is unused while this
+  // is present; kept only as a record of the fixed size Clock had before it became resizable.
+  "sizes": {
+    "small":      { "width": 300, "height": 110 },
+    "medium":     { "width": 600, "height": 230 },
+    "large":      { "width": 800, "height": 310 },
+    "extraLarge": { "width": 980, "height": 390 },
+  },
+  "size": { "width": 220, "height": 70 },
+
+  // No glass card at all, outside Windows High Contrast (which always wins). See docs/plugins/manifest.md.
+  "chrome": "none",
+}
