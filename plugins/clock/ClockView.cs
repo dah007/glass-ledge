@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
-using GlassLedge.PluginApi;
+using GlassLedge.PluginSdk;
 
 namespace GlassLedge.Plugins.Clock;
 
@@ -18,9 +18,9 @@ internal sealed class ClockView : StackPanel
 {
     private readonly DispatcherTimer _timer;
 
-    internal ClockView(IWidgetContext context)
+    internal ClockView(IWidgetSession session)
     {
-        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(session);
 
         HorizontalAlignment = HorizontalAlignment.Center;
         VerticalAlignment = VerticalAlignment.Center;
@@ -34,14 +34,14 @@ internal sealed class ClockView : StackPanel
         PluginTheme.Bind(DateText, TextBlock.ForegroundProperty, PluginTheme.SecondaryText);
         Children.Add(DateText);
 
-        ApplyFontSizes(context.Size);
+        ApplyFontSizes(session.Size);
         Refresh();
 
         _timer = new DispatcherTimer { Interval = TimeUntilNextMinute(DateTime.Now) };
         _timer.Tick += (_, _) => Tick();
         _timer.Start();
-        context.Closed += (_, _) => _timer.Stop();
-        context.SizeChanged += (_, _) => ApplyFontSizes(context.Size);
+        session.Closed += (_, _) => _timer.Stop();
+        session.SizeChanged += (_, _) => ApplyFontSizes(session.Size);
     }
 
     internal TextBlock TimeText { get; }

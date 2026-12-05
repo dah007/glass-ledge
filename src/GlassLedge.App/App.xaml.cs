@@ -42,7 +42,7 @@ public partial class App : Application
     internal void Notify(string message) => _tray?.ShowNotification(message);
 
     /// <summary>Folder widgets and plugin widgets together: everything that has a place in the stack.</summary>
-    internal IEnumerable<ILayeredWidget> LayeredWidgets => _widgets.Cast<ILayeredWidget>().Concat(Plugins.Windows);
+    internal IEnumerable<ILayeredWidget> LayeredWidgets => _widgets.Cast<ILayeredWidget>().Concat(Plugins.Widgets);
 
     /// <summary>Keeps the widgets in their saved front-to-back order.</summary>
     internal WidgetLayers Layers => _layers ??= new WidgetLayers(this);
@@ -106,7 +106,7 @@ public partial class App : Application
             AddWidget();
         }
 
-        if (_widgets.Count == 0 && Plugins.Windows.Count == 0)
+        if (_widgets.Count == 0 && Plugins.Widgets.Count == 0)
         {
             _tray.ShowNotification("Running in the notification area. Right-click the icon to add a widget.");
         }
@@ -119,6 +119,9 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+
+        // Plugin widgets are separate programs: close them, or they'd stay on the desktop without GlassLedge.
+        _plugins?.Shutdown();
         _tray?.Dispose();
         _singleInstanceMutex?.Dispose();
         base.OnExit(e);
@@ -287,7 +290,7 @@ public partial class App : Application
         {
             ShowAllWidgets();
         }
-        else if (_widgets.Count > 0 || Plugins.Windows.Count > 0)
+        else if (_widgets.Count > 0 || Plugins.Widgets.Count > 0)
         {
             HideAllWidgets();
         }

@@ -1,5 +1,7 @@
 # Troubleshooting plugins
 
+> **Being rewritten for API version 2.** Plugins are now separate programs that talk to GlassLedge over GraphQL; this page still describes version 1 (a .dll loaded into GlassLedge) in places. [graphql-api.md](graphql-api.md) and [graphql-schema.graphql](graphql-schema.graphql) are the source of truth.
+
 ## "Add plugin widget" says "Turn on plugins in Preferences…"
 
 **Allow plugins** is off. Preferences > Allow plugins > **OK**.

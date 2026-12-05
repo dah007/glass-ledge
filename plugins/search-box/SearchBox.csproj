@@ -3,22 +3,18 @@
   <!--
     GlassLedge plugin: Search box. This is the reference example; copy this folder to start your own.
     Everything a plugin project needs is on this page:
-
-      1. It is a class library (the default) that targets the same framework as GlassLedge, with WPF,
-         because a plugin builds its widget contents out of WPF controls.
-      2. EnableDynamicLoading marks it as a plugin: its dependencies are copied beside it, a .deps.json
-         is written, and the shared framework is left out.
-      3. It references GlassLedge.PluginApi for compiling only (Private=false). GlassLedge supplies the
-         real copy when it runs, so plugin and app agree on the same types. If the plugin brought its own
-         copy, the two would not match and the plugin would fail to load.
-      4. plugin.json is copied next to the built .dll; the folder holding both is the plugin.
-
+      1. It is a Windows program (WinExe) with WPF, targeting the same framework as GlassLedge. GlassLedge
+         starts one copy of it per widget and talks to it over its GraphQL plugin API (apiVersion 2).
+      2. It references GlassLedge.PluginSdk like any library: the SDK is copied beside the .exe. The SDK does
+         the GraphQL talking and supplies the glass window; see Program.cs for the one-line Main.
+      3. plugin.json is copied next to the built .exe; the folder holding both is the plugin.
+    A plugin written in another language skips the SDK and calls the same API itself (docs/plugins/graphql-api.md).
     Full guide: docs/plugins/getting-started.md
   -->
   <PropertyGroup>
+    <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
-    <EnableDynamicLoading>true</EnableDynamicLoading>
     <AssemblyName>SearchBox</AssemblyName>
     <RootNamespace>GlassLedge.Plugins.SearchBox</RootNamespace>
     <Description>A search box widget: type, press Search, and the web search opens in your browser.</Description>
@@ -26,9 +22,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\GlassLedge.PluginApi\GlassLedge.PluginApi.csproj">
-      <Private>false</Private>
-    </ProjectReference>
+    <ProjectReference Include="..\..\src\GlassLedge.PluginSdk\GlassLedge.PluginSdk.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -41,17 +35,18 @@
   </ItemGroup>
 
   <!--
-    Staging, for plugins that ship with GlassLedge: after building, copy this plugin's files to
-    artifacts/plugins/<configuration>/<plugin id>/. The app project picks the staged folders up and puts them
-    in its own plugins folder (see src/GlassLedge.App/GlassLedge.App.csproj). A plugin you build for yourself
-    doesn't need this target: just copy the build output folder into %APPDATA%\GlassLedge\plugins\<id>.
+    Staging, for plugins that ship with GlassLedge: after building, copy the whole build output (the .exe, its
+    .dll, runtimeconfig, the SDK and plugin.json) to artifacts/plugins/<configuration>/<plugin id>/. The app
+    project picks the staged folders up and puts them in its own plugins folder (see
+    src/GlassLedge.App/GlassLedge.App.csproj). A plugin you build for yourself doesn't need this target: copy
+    the build output folder into %APPDATA%\GlassLedge\plugins\<id>.
   -->
   <Target Name="StageForGlassLedge" AfterTargets="Build">
     <ItemGroup>
-      <_PluginFile Include="$(OutDir)SearchBox.dll;$(OutDir)SearchBox.deps.json;$(OutDir)SearchBox.xml;$(OutDir)plugin.json" />
+      <_PluginFile Include="$(OutDir)**\*" Exclude="$(OutDir)**\*.pdb" />
     </ItemGroup>
     <Copy SourceFiles="@(_PluginFile)"
-          DestinationFolder="$(MSBuildThisFileDirectory)..\..\artifacts\plugins\$(Configuration)\search-box\"
+          DestinationFiles="@(_PluginFile->'$(MSBuildThisFileDirectory)..\..\artifacts\plugins\$(Configuration)\search-box\%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true" />
   </Target>
 

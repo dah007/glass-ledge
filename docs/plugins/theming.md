@@ -1,5 +1,7 @@
 # Theming: matching the widget
 
+> **Being rewritten for API version 2.** Plugins are now separate programs that talk to GlassLedge over GraphQL; this page still describes version 1 (a .dll loaded into GlassLedge) in places. [graphql-api.md](graphql-api.md) and [graphql-schema.graphql](graphql-schema.graphql) are the source of truth.
+
 A plugin never draws the glass. It only needs its own controls (text boxes, buttons, labels) to look like they belong *on* the glass. The trick is to use the widget's colours **by name**, so they follow along automatically.
 
 ## The names

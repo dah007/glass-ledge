@@ -1,5 +1,7 @@
 # Build your first plugin
 
+> **Being rewritten for API version 2.** Plugins are now separate programs that talk to GlassLedge over GraphQL; this page still describes version 1 (a .dll loaded into GlassLedge) in places. [graphql-api.md](graphql-api.md) and [graphql-schema.graphql](graphql-schema.graphql) are the source of truth.
+
 This walks through making a plugin the way the Search box was made. You need the .NET 10 SDK and a clone of the repository. The finished example is in [`plugins/search-box`](../../plugins/search-box); keep it open beside this page.
 
 ## 1. Copy the example

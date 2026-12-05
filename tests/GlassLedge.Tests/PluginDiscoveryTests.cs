@@ -6,7 +6,7 @@ namespace GlassLedge.Tests;
 public sealed class PluginDiscoveryTests
 {
     private static string Manifest(string id) =>
-        $$"""{ "id": "{{id}}", "name": "{{id}}", "version": "1", "apiVersion": 1, "entry": "P.dll", "entryType": "P.P" }""";
+        $$"""{ "id": "{{id}}", "name": "{{id}}", "version": "1", "apiVersion": 2, "executable": "P.exe" }""";
 
     private static string MakePlugin(string root, string folder, string id, bool withDll = true)
     {
@@ -15,7 +15,7 @@ public sealed class PluginDiscoveryTests
         File.WriteAllText(Path.Combine(dir, "plugin.json"), Manifest(id));
         if (withDll)
         {
-            File.WriteAllText(Path.Combine(dir, "P.dll"), "");
+            File.WriteAllText(Path.Combine(dir, "P.exe"), "");
         }
 
         return dir;

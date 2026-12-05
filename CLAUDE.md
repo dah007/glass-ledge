@@ -17,13 +17,13 @@ this whiteboard: <https://claude.ai/artifact/QmmiFR7Hc9Z6jYxQ3gWqno>.
 
 | Project | Target | Purpose |
 | --- | --- | --- |
-| `src/GlassLedge.App` | WPF | Windows, tray icon, drag/layering, color picker, plugin host (`PluginManager`, `PluginLoader`, `PluginWidgetWindow`) |
-| `src/GlassLedge.Core` | lib | Settings, models, widget layout/theme/color logic — no WPF dependency, so it's the easiest place to unit test |
-| `src/GlassLedge.PluginApi` | WPF | The plugin contract (`IWidgetPlugin`, `IWidgetContext`). The *only* project a plugin references |
-| `plugins/<name>` | WPF | One folder per plugin; `search-box` is the reference example |
+| `src/GlassLedge.App` | WPF | Windows, tray icon, drag/layering, color picker, plugin host (`PluginManager`, `PluginWidget`, `PluginWidgetMenu`) and the GraphQL plugin API server (`Api/`) |
+| `src/GlassLedge.Core` | lib | Settings, models, widget layout/theme/color logic, plugin manifest/sizes/menu-merge/token rules — no WPF dependency, so it's the easiest place to unit test |
+| `src/GlassLedge.PluginSdk` | WPF | For .NET plugins: the GraphQL client, `IWidgetSession`, `GlassWidgetWindow`, `PluginApp.Run`. Plugins in other languages call the API directly |
+| `plugins/<name>` | WPF exe | One folder per plugin, each its own program; `search-box` is the reference example |
 | `tests/GlassLedge.Tests` | xUnit | Core unit tests |
-| `tests/GlassLedge.AppTests` | xUnit | App-layer unit tests (themes, color picker, plugin host) |
-| `tests/GlassLedge.Plugins.Tests` | xUnit | Plugin unit tests against a fake `IWidgetContext` |
+| `tests/GlassLedge.AppTests` | xUnit | App-layer unit tests (themes, color picker), plus the plugin API end to end (real server, fake app, real SDK client) and the schema snapshot |
+| `tests/GlassLedge.Plugins.Tests` | xUnit | Plugin unit tests against a fake `IWidgetSession` |
 | `tests/GlassLedge.Smoke`, `tests/GlassLedge.E2E` | xUnit | Launch/drive the real built app — need an interactive desktop, see below |
 
 ## Build, test, run
@@ -59,18 +59,20 @@ Match these — don't introduce a different style in new code:
 
 ## The plugin system (the part most likely to need care)
 
-- `PluginDiscovery` only ever reads `plugin.json` files — it must never execute plugin code.
-- `PluginLoader` gives each plugin its own `AssemblyLoadContext`, but deliberately never loads a
-  second copy of `GlassLedge.PluginApi` — the host and plugin must share one copy of that assembly
-  or type casts (`IWidgetPlugin`) fail across the load-context boundary. See
-  `PluginLoadContext.Load` in `src/GlassLedge.App/PluginLoader.cs` before touching this.
-- `IWidgetContext` (`src/GlassLedge.PluginApi/IWidgetContext.cs`) is the entire API surface a
-  plugin gets. Keep it small and deliberate — it's documented as a security boundary in
-  `docs/plugins/security.md`, since plugins are otherwise trusted, in-process code.
-- A broken plugin must never take the app down: `PluginManager.Create` wraps plugin construction
-  in try/catch and reports a tray notification instead of throwing.
-- Full plugin architecture docs live in `docs/plugins/` (`architecture.md`, `manifest.md`,
-  `security.md`, `api.md`).
+- **API version 2:** each plugin widget is a separate program (`executable` in plugin.json) that
+  GlassLedge starts with a per-widget token, and that talks back over GraphQL (Hot Chocolate on
+  Kestrel, 127.0.0.1 only). Version 1 (in-process .dll) is refused. Start with
+  `docs/plugins/graphql-api.md`; the schema is `docs/plugins/graphql-schema.graphql`.
+- `PluginDiscovery` only ever reads `plugin.json` files — it must never start a plugin program.
+- Every resolver acts as the caller from the token (`PluginApiSchema.CallerKey`); no mutation takes a
+  widget id. Keep it that way — it's what stops one plugin changing another's widget.
+- `PluginApiServer.Check` (path, `Host`, no `Origin`, known token) runs before GraphQL. Don't loosen it.
+- `registerWindow` must keep checking the window belongs to the widget's own process.
+- Resolvers run off the UI thread; `PluginManager` moves every `IPluginApiHost` call onto the dispatcher.
+- **Schema changes:** `PluginApiSchemaTests` fails until `docs/plugins/graphql-schema.graphql` matches.
+  Regenerate with `GLASSLEDGE_UPDATE_SCHEMA=1` and keep the SDK's `ApiTypes.cs` in step.
+- A broken plugin must never take the app down: launch failures, a program that never registers
+  its window (20 s), and unexpected exits all end in a tray notification, never an exception.
 
 ## Git / PR hygiene
 

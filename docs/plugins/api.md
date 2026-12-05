@@ -1,5 +1,7 @@
 # Plugin API reference
 
+> **Being rewritten for API version 2.** Plugins are now separate programs that talk to GlassLedge over GraphQL; this page still describes version 1 (a .dll loaded into GlassLedge) in places. [graphql-api.md](graphql-api.md) and [graphql-schema.graphql](graphql-schema.graphql) are the source of truth.
+
 Everything a plugin compiles against is in the `GlassLedge.PluginApi` project (`src/GlassLedge.PluginApi`). It is small on purpose. The code has full XML documentation, shown by your editor; this page is the overview.
 
 Reference it **without copying it**, so the app and the plugin share one copy of every type:

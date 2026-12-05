@@ -1,5 +1,7 @@
 # Security and trust
 
+> **Being rewritten for API version 2.** Plugins are now separate programs that talk to GlassLedge over GraphQL; this page still describes version 1 (a .dll loaded into GlassLedge) in places. [graphql-api.md](graphql-api.md) and [graphql-schema.graphql](graphql-schema.graphql) are the source of truth.
+
 **A plugin is a program.** It runs inside GlassLedge with the same rights as GlassLedge, and can do anything you can do: read files, use the network, start programs. GlassLedge doesn't sandbox it.
 
 That is why plugins are **off by default** and why the switch lives in Preferences with a warning.

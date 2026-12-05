@@ -1,5 +1,7 @@
 # How plugins work
 
+> **Being rewritten for API version 2.** Plugins are now separate programs that talk to GlassLedge over GraphQL; this page still describes version 1 (a .dll loaded into GlassLedge) in places. [graphql-api.md](graphql-api.md) and [graphql-schema.graphql](graphql-schema.graphql) are the source of truth.
+
 A fuller, host-vs-plugin flow diagram (lane by lane, from `plugin.json` on disk to a widget on screen) is on this whiteboard: <https://claude.ai/artifact/QmmiFR7Hc9Z6jYxQ3gWqno>.
 
 ```

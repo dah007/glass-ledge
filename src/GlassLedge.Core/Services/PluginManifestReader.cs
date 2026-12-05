@@ -11,13 +11,22 @@ public sealed record PluginManifestResult(PluginManifest? Manifest, IReadOnlyLis
 }
 
 /// <summary>
-/// Reads and checks plugin.json. Comments and trailing commas are allowed. Nothing here runs plugin code, so
+/// Reads and checks plugin.json. Comments and trailing commas are allowed. Nothing here starts the plugin, so
 /// it is safe to call for plugins that are switched off. All the rules are listed in docs/plugins/manifest.md.
 /// </summary>
 public static partial class PluginManifestReader
 {
-    /// <summary>The newest plugin contract this version of GlassLedge understands.</summary>
-    public const int SupportedApiVersion = 1;
+    /// <summary>
+    /// The plugin contract this version of GlassLedge understands: version 2, a separate program that talks
+    /// to GlassLedge over its GraphQL API (docs/plugins/graphql-api.md).
+    /// </summary>
+    public const int SupportedApiVersion = 2;
+
+    /// <summary>
+    /// The oldest contract still loaded. Version 1 (a .dll loaded into GlassLedge's own process) was dropped
+    /// when plugins became separate programs, so a version 1 plugin is refused with a plain explanation.
+    /// </summary>
+    public const int MinimumApiVersion = 2;
 
     /// <summary>The file a plugin folder must contain.</summary>
     public const string FileName = "plugin.json";
@@ -64,17 +73,16 @@ public static partial class PluginManifestReader
             var version = ReadString(root, "version", required: true, errors);
             var description = ReadString(root, "description", required: false, errors);
             var author = ReadString(root, "author", required: false, errors);
-            var entry = ReadString(root, "entry", required: true, errors);
-            var entryType = ReadString(root, "entryType", required: true, errors);
+            var executable = ReadString(root, "executable", required: true, errors);
 
             if (id is not null && !IdPattern().IsMatch(id))
             {
                 errors.Add("\"id\" may only use lower-case letters, digits and single hyphens (for example \"search-box\").");
             }
 
-            if (entry is not null && !IsPlainDllName(entry))
+            if (executable is not null && !IsPlainExeName(executable))
             {
-                errors.Add("\"entry\" must be the name of a .dll file in the plugin's folder, with no path.");
+                errors.Add("\"executable\" must be the name of an .exe file in the plugin's folder, with no path.");
             }
 
             var apiVersion = 0;
@@ -85,6 +93,10 @@ public static partial class PluginManifestReader
             else if (apiVersion < 1)
             {
                 errors.Add("\"apiVersion\" must be 1 or more.");
+            }
+            else if (apiVersion < MinimumApiVersion)
+            {
+                errors.Add($"This plugin was written for plugin API version {apiVersion}, which ran inside GlassLedge. GlassLedge now runs plugins as separate programs (API version {SupportedApiVersion}); ask the plugin's author for an update.");
             }
             else if (apiVersion > SupportedApiVersion)
             {
@@ -101,7 +113,7 @@ public static partial class PluginManifestReader
             }
 
             return new PluginManifestResult(
-                new PluginManifest(id!, name!, version!, description, author, apiVersion, entry!, entryType!, size, chrome, sizes),
+                new PluginManifest(id!, name!, version!, description, author, apiVersion, executable!, size, chrome, sizes),
                 []);
         }
     }
@@ -183,24 +195,31 @@ public static partial class PluginManifestReader
 
         if (element.ValueKind != JsonValueKind.Object)
         {
-            errors.Add("\"sizes\" must be an object with \"small\", \"medium\", \"large\" and \"extraLarge\".");
+            errors.Add("\"sizes\" must be an object with any of \"small\", \"medium\", \"large\" and \"extraLarge\".");
             return null;
         }
 
+        // Any subset of the tiers: a tier left out uses GlassLedge's own default (PluginSizes.DefaultTiers).
         var result = new Dictionary<WidgetSize, PluginSize>();
-        foreach (var (key, tier) in SizeTiers)
+        foreach (var property in element.EnumerateObject())
         {
-            if (!element.TryGetProperty(key, out var tierElement))
+            var match = Array.FindIndex(SizeTiers, tier => tier.Key == property.Name);
+            if (match < 0)
             {
-                errors.Add($"\"sizes\" is missing \"{key}\".");
+                errors.Add($"\"sizes\" has an unknown tier \"{property.Name}\". Use \"small\", \"medium\", \"large\" or \"extraLarge\".");
                 continue;
             }
 
-            var size = ReadSizeObject(tierElement, $"sizes.{key}", errors);
+            var size = ReadSizeObject(property.Value, $"sizes.{property.Name}", errors);
             if (size is not null)
             {
-                result[tier] = size;
+                result[SizeTiers[match].Tier] = size;
             }
+        }
+
+        if (result.Count == 0 && errors.Count == 0)
+        {
+            errors.Add("\"sizes\" must list at least one tier, or be left out.");
         }
 
         return result;
@@ -226,8 +245,8 @@ public static partial class PluginManifestReader
         return PluginChrome.Glass;
     }
 
-    private static bool IsPlainDllName(string entry) =>
-        entry.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)
-        && entry.IndexOfAny(['/', '\\', ':']) < 0
-        && !entry.Contains("..", StringComparison.Ordinal);
+    private static bool IsPlainExeName(string executable) =>
+        executable.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+        && executable.IndexOfAny(['/', '\\', ':']) < 0
+        && !executable.Contains("..", StringComparison.Ordinal);
 }

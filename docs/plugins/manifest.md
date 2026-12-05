@@ -1,5 +1,7 @@
 # plugin.json reference
 
+> **Being rewritten for API version 2.** Plugins are now separate programs that talk to GlassLedge over GraphQL; this page still describes version 1 (a .dll loaded into GlassLedge) in places. [graphql-api.md](graphql-api.md) and [graphql-schema.graphql](graphql-schema.graphql) are the source of truth.
+
 Each plugin folder has a `plugin.json`. GlassLedge reads it **before** running any plugin code, to list the plugin and decide whether it can be loaded. Comments (`//`, `/* */`) and trailing commas are allowed.
 
 ```json

@@ -4,6 +4,7 @@ A plugin adds a new kind of widget to the desktop. GlassLedge draws the glass; t
 
 | If you want to… | Read |
 | --- | --- |
+| **The GraphQL API (version 2): start here** | [graphql-api.md](graphql-api.md), schema in [graphql-schema.graphql](graphql-schema.graphql) |
 | Use plugins, or turn them on | [Using plugins](#using-plugins) below |
 | Build your first plugin | [getting-started.md](getting-started.md) |
 | Know every field in `plugin.json` | [manifest.md](manifest.md) |

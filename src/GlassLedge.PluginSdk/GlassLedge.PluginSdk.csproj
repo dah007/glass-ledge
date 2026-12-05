@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The GlassLedge plugin SDK, for plugins written in .NET with WPF. A plugin is its own program (apiVersion 2):
+    GlassLedge starts it, and it talks to GlassLedge over GraphQL (docs/plugins/graphql-api.md). This library
+    does the talking, and supplies GlassWidgetWindow, a ready-made window with GlassLedge's glass look.
+    A plugin written in another language skips this library and calls the same GraphQL API itself.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>GlassLedge.PluginSdk</RootNamespace>
+    <AssemblyName>GlassLedge.PluginSdk</AssemblyName>
+    <Description>Write GlassLedge plugin widgets in .NET: the GraphQL client and the glass widget window.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- The LibraryImport source generator (NativeMethods.cs) needs it. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="GlassLedge.Plugins.Tests" />
+  </ItemGroup>
+
+</Project>

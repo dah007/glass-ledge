@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
-using GlassLedge.PluginApi;
+using GlassLedge.PluginSdk;
 
 namespace GlassLedge.Plugins.SearchBox;
 
@@ -15,12 +15,12 @@ namespace GlassLedge.Plugins.SearchBox;
 /// </summary>
 internal sealed class SearchBoxView : Grid
 {
-    private readonly IWidgetContext _context;
+    private readonly IWidgetSession _session;
     private readonly TextBlock _hint;
 
-    internal SearchBoxView(IWidgetContext context)
+    internal SearchBoxView(IWidgetSession session)
     {
-        _context = context ?? throw new ArgumentNullException(nameof(context));
+        _session = session ?? throw new ArgumentNullException(nameof(session));
 
         // The look. Put the styles in this element's resources so they apply to its children only.
         Resources.MergedDictionaries.Add(SearchBoxStyles.Create());
@@ -61,7 +61,7 @@ internal sealed class SearchBoxView : Grid
             Style = (Style)FindResource(SearchBoxStyles.ButtonKey),
         };
         AutomationProperties.SetName(SearchButton, "Search");
-        SearchButton.Click += (_, _) => Search();
+        SearchButton.Click += async (_, _) => await SearchAsync();
         SetColumn(SearchButton, 1);
         Children.Add(SearchButton);
     }
@@ -71,7 +71,7 @@ internal sealed class SearchBoxView : Grid
     internal Button SearchButton { get; }
 
     /// <summary>Opens the web search for what is typed. With nothing typed it just moves the caret into the box.</summary>
-    internal void Search()
+    internal async Task SearchAsync()
     {
         var url = SearchUrl.For(QueryBox.Text);
         if (url is null)
@@ -80,8 +80,18 @@ internal sealed class SearchBoxView : Grid
             return;
         }
 
-        // The widget never starts a browser itself; it asks GlassLedge, which only opens web addresses.
-        if (_context.TryOpenUri(new Uri(url)))
+        // The widget asks GlassLedge (the API's openUri), which only opens web addresses.
+        bool opened;
+        try
+        {
+            opened = await _session.OpenUriAsync(new Uri(url));
+        }
+        catch (Exception ex) when (ex is GlassLedgeApiException or System.Net.Http.HttpRequestException)
+        {
+            opened = false;
+        }
+
+        if (opened)
         {
             QueryBox.Clear();
         }
@@ -95,12 +105,12 @@ internal sealed class SearchBoxView : Grid
         }
     }
 
-    private void OnQueryKeyDown(object sender, KeyEventArgs e)
+    private async void OnQueryKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter)
         {
             e.Handled = true;
-            Search();
+            await SearchAsync();
         }
     }
 

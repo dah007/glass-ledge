@@ -1,4 +1,4 @@
-using GlassLedge.PluginApi;
+using GlassLedge.PluginSdk;
 using GlassLedge.Plugins.Clock;
 
 namespace GlassLedge.Plugins.Tests;
@@ -10,7 +10,7 @@ public sealed class ClockViewTests
     {
         Sta.Run(() =>
         {
-            var view = new ClockView(new FakeWidgetContext());
+            var view = new ClockView(new FakeWidgetSession());
 
             view.Refresh();
 
@@ -24,7 +24,7 @@ public sealed class ClockViewTests
     {
         Sta.Run(() =>
         {
-            var context = new FakeWidgetContext();
+            var context = new FakeWidgetSession();
             var view = new ClockView(context);
 
             context.RaiseClosed();
@@ -38,8 +38,8 @@ public sealed class ClockViewTests
     {
         Sta.Run(() =>
         {
-            var contextA = new FakeWidgetContext();
-            var contextB = new FakeWidgetContext();
+            var contextA = new FakeWidgetSession();
+            var contextB = new FakeWidgetSession();
             var a = new ClockView(contextA);
             var b = new ClockView(contextB);
 
@@ -47,19 +47,6 @@ public sealed class ClockViewTests
 
             Assert.False(a.Timer.IsEnabled);
             Assert.True(b.Timer.IsEnabled);
-        });
-    }
-
-    [Fact]
-    public void ThePlugin_BuildsAClockView()
-    {
-        Sta.Run(() =>
-        {
-            var plugin = new ClockPlugin();
-
-            var body = plugin.CreateBody(new FakeWidgetContext());
-
-            Assert.IsType<ClockView>(body);
         });
     }
 
@@ -94,7 +81,7 @@ public sealed class ClockViewTests
     {
         Sta.Run(() =>
         {
-            var context = new FakeWidgetContext { Size = WidgetSize.Large };
+            var context = new FakeWidgetSession { Size = WidgetSize.Large };
 
             var view = new ClockView(context);
 
@@ -108,7 +95,7 @@ public sealed class ClockViewTests
     {
         Sta.Run(() =>
         {
-            var context = new FakeWidgetContext { Size = WidgetSize.Medium };
+            var context = new FakeWidgetSession { Size = WidgetSize.Medium };
             var view = new ClockView(context);
 
             context.Size = WidgetSize.ExtraLarge;
@@ -124,7 +111,7 @@ public sealed class ClockViewTests
     {
         Sta.Run(() =>
         {
-            var view = new ClockView(new FakeWidgetContext()); // Size defaults to null
+            var view = new ClockView(new FakeWidgetSession()); // Size defaults to null
 
             Assert.Equal(120, view.TimeText.FontSize);
             Assert.Equal(48, view.DateText.FontSize);
@@ -136,8 +123,8 @@ public sealed class ClockViewTests
     {
         Sta.Run(() =>
         {
-            var contextA = new FakeWidgetContext { Size = WidgetSize.Small };
-            var contextB = new FakeWidgetContext { Size = WidgetSize.ExtraLarge };
+            var contextA = new FakeWidgetSession { Size = WidgetSize.Small };
+            var contextB = new FakeWidgetSession { Size = WidgetSize.ExtraLarge };
             var a = new ClockView(contextA);
             var b = new ClockView(contextB);
 
