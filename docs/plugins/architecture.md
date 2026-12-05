@@ -1,5 +1,7 @@
 # How plugins work
 
+A fuller, host-vs-plugin flow diagram (lane by lane, from `plugin.json` on disk to a widget on screen) is on this whiteboard: <https://claude.ai/artifact/QmmiFR7Hc9Z6jYxQ3gWqno>.
+
 ```
 GlassLedge.exe
  ├─ PluginManager ── finds ──▶ plugins\<id>\plugin.json   (beside the exe)
