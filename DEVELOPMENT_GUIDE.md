@@ -24,6 +24,8 @@
 | `tests/GlassLedge.Smoke` | `net10.0` (xUnit) | Launches the real built app; checks it starts/exits without crashing |
 | `tests/GlassLedge.E2E` | `net10.0-windows` (xUnit, FlaUI) | Drives the real widget window and color picker via UI Automation |
 
+A diagram of the above — the main program's object tree from `App.xaml.cs` down to its windows and managers, and the plugin lifecycle (host ⇄ plugin) laid out lane by lane — is kept on this whiteboard: <https://claude.ai/artifact/QmmiFR7Hc9Z6jYxQ3gWqno>.
+
 ## Build, test, run
 
 ```powershell
