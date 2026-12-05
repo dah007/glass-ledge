@@ -17,10 +17,16 @@
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
 
-  <!-- Settings used by `dotnet publish` for the installer: self-contained, so users don't need .NET installed. -->
+  <!--
+    Settings used by `dotnet publish` for the installer: framework-dependent. GlassLedge uses the .NET Desktop
+    Runtime and ASP.NET Core Runtime installed on the machine, the same shared runtimes its .NET plugins use; the
+    installer downloads them from Microsoft when they're missing (installer/GlassLedge.iss). Started without them,
+    the .NET host shows a message with Microsoft's download link. The Store package overrides this with
+    self-contained (build/build-msix.ps1), because an MSIX package can't install .NET first.
+  -->
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <SelfContained>true</SelfContained>
+    <SelfContained>false</SelfContained>
     <PublishReadyToRun>true</PublishReadyToRun>
     <DebugType>none</DebugType>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
@@ -50,6 +56,10 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="HotChocolate.AspNetCore" Version="16.8.0" />
+    <!--
+      This also brings in ChilliCream.Nitro.App (Hot Chocolate's in-browser IDE, about 18 MB). The IDE is turned
+      off, but its files can't be left out: GraphQLServerOptions creates the IDE's options in its constructor.
+    -->
   </ItemGroup>
 
   <!--

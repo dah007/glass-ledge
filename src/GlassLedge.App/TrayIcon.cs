@@ -68,11 +68,28 @@ internal sealed class TrayIcon : IDisposable
             Visible = true,
         };
         _notifyIcon.MouseClick += OnMouseClick;
+        _notifyIcon.BalloonTipClicked += OnBalloonTipClicked;
+        _notifyIcon.BalloonTipClosed += (_, _) => _balloonClick = null;
     }
 
-    /// <summary>Shows a Windows notification next to the tray icon.</summary>
-    public void ShowNotification(string message) =>
-        _notifyIcon.ShowBalloonTip(5000, AppName, message, Forms.ToolTipIcon.Info);
+    /// <summary>
+    /// Shows a Windows notification next to the tray icon. <paramref name="onClick"/>, if given, runs when the
+    /// person clicks the notification; a later notification replaces it, as it replaces the balloon.
+    /// </summary>
+    public void ShowNotification(string message, Action? onClick = null)
+    {
+        _balloonClick = onClick;
+        _notifyIcon.ShowBalloonTip(5000, AppName, message, onClick is null ? Forms.ToolTipIcon.Info : Forms.ToolTipIcon.Warning);
+    }
+
+    private Action? _balloonClick;
+
+    private void OnBalloonTipClicked(object? sender, EventArgs e)
+    {
+        var click = _balloonClick;
+        _balloonClick = null;
+        click?.Invoke();
+    }
 
     public void Dispose()
     {

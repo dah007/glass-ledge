@@ -32,6 +32,7 @@ internal sealed class PluginManager(App app) : IPluginApiHost
 
     private readonly List<PluginWidget> _widgets = [];
     private readonly PluginSessions _sessions = new();
+    private readonly HashSet<string> _runtimeNotices = [];
     private PluginDiscoveryResult _discovery = new([], []);
     private Task<PluginApiServer>? _server;
 
@@ -193,11 +194,21 @@ internal sealed class PluginManager(App app) : IPluginApiHost
             return; // turned off while the server started
         }
 
+        // A .NET plugin needs its runtime installed (none ship with GlassLedge). Say which one, rather than let
+        // the program fail. A restored widget keeps its settings and starts next time once the runtime is there;
+        // a new one isn't added, so trying again doesn't pile up widgets that can't start.
+        var executable = Path.Combine(plugin.Folder, plugin.Manifest.Executable);
+        if (DotNetRuntimes.FirstMissingFor(executable, DotNetInstall.Roots()) is { } missing)
+        {
+            NotifyMissingRuntime(plugin.Manifest.Name, missing);
+            return;
+        }
+
         var widget = new PluginWidget(saved, plugin);
         widget.KeepOnScreen();
         widget.Token = _sessions.Issue(new PluginCaller(plugin.Manifest.Id, saved.Id));
 
-        var start = new ProcessStartInfo(Path.Combine(plugin.Folder, plugin.Manifest.Executable))
+        var start = new ProcessStartInfo(executable)
         {
             UseShellExecute = false,
             WorkingDirectory = plugin.Folder,
@@ -280,8 +291,34 @@ internal sealed class PluginManager(App app) : IPluginApiHost
         if (!expected && _widgets.Remove(widget))
         {
             // The widget keeps its settings, so it comes back the next time plugins start.
-            app.Notify($"The \"{widget.Manifest.Name}\" plugin stopped unexpectedly (exit code {code}).");
+            if (code == DotNetRuntimes.FrameworkMissingExitCode)
+            {
+                // The check before starting found nothing missing (an unusual install the host searches differently),
+                // but .NET still couldn't find a runtime. Point at the plugin's main one.
+                var framework = new DotNetFramework("Microsoft.WindowsDesktop.App", new Version(Environment.Version.Major, 0, 0));
+                NotifyMissingRuntime(widget.Manifest.Name, framework);
+            }
+            else
+            {
+                app.Notify($"The \"{widget.Manifest.Name}\" plugin stopped unexpectedly (exit code {code}).");
+            }
         }
+    }
+
+    /// <summary>
+    /// Tells the person a plugin needs a .NET runtime that isn't installed; clicking the notification downloads
+    /// Microsoft's installer. Once per runtime per run of GlassLedge, so several widgets don't repeat it.
+    /// </summary>
+    private void NotifyMissingRuntime(string pluginName, DotNetFramework framework)
+    {
+        if (!_runtimeNotices.Add(framework.DisplayName))
+        {
+            return;
+        }
+
+        app.Notify(
+            $"The \"{pluginName}\" plugin needs the {framework.DisplayName}, which isn't installed. Click here to download it from Microsoft, then turn plugins off and on again.",
+            () => DotNetInstall.Download(framework));
     }
 
     private void Forget(PluginWidget widget)

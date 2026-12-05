@@ -44,11 +44,11 @@ public sealed class PluginApiSchemaTests
             .BuildRequestExecutorAsync();
         var schema = executor.Schema;
 
-        Assert.True(schema.QueryType.Fields.Any(field => field.Name == "menu"));
-        Assert.True(schema.QueryType.Fields.Any(field => field.Name == "sizes"));
-        Assert.True(schema.QueryType.Fields.Any(field => field.Name == "position"));
-        Assert.True(schema.MutationType!.Fields.Any(field => field.Name == "mergeMenu"));
-        Assert.True(schema.SubscriptionType!.Fields.Any(field => field.Name == "widgetEvents"));
+        Assert.Contains(schema.QueryType.Fields, field => field.Name == "menu");
+        Assert.Contains(schema.QueryType.Fields, field => field.Name == "sizes");
+        Assert.Contains(schema.QueryType.Fields, field => field.Name == "position");
+        Assert.Contains(schema.MutationType!.Fields, field => field.Name == "mergeMenu");
+        Assert.Contains(schema.SubscriptionType!.Fields, field => field.Name == "widgetEvents");
     }
 
     private static string Normalize(string text) => text.Replace("\r\n", "\n").TrimEnd() + "\n";

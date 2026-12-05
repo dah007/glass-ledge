@@ -39,7 +39,7 @@ public partial class App : Application
     private PluginManager? _plugins;
 
     /// <summary>Shows a Windows notification next to the tray icon, if the tray exists yet.</summary>
-    internal void Notify(string message) => _tray?.ShowNotification(message);
+    internal void Notify(string message, Action? onClick = null) => _tray?.ShowNotification(message, onClick);
 
     /// <summary>Folder widgets and plugin widgets together: everything that has a place in the stack.</summary>
     internal IEnumerable<ILayeredWidget> LayeredWidgets => _widgets.Cast<ILayeredWidget>().Concat(Plugins.Widgets);

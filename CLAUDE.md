@@ -73,6 +73,21 @@ Match these — don't introduce a different style in new code:
   Regenerate with `GLASSLEDGE_UPDATE_SCHEMA=1` and keep the SDK's `ApiTypes.cs` in step.
 - A broken plugin must never take the app down: launch failures, a program that never registers
   its window (20 s), and unexpected exits all end in a tray notification, never an exception.
+- Hot Chocolate brings in `ChilliCream.Nitro.App` (its in-browser IDE, ~18 MB). The IDE is off, but
+  its files can't be excluded: `GraphQLServerOptions`' constructor loads it (tried; the API tests fail).
+
+## .NET runtime (installer vs. Store)
+
+- The installer build is **framework-dependent** (`SelfContained=false` in the app's Release config).
+  `installer/GlassLedge.iss` checks for the .NET Desktop and ASP.NET Core runtimes (`DotNetMajor`
+  define) and downloads, signature-checks and installs any that are missing. Keep `DotNetMajor` in
+  step with the `TargetFramework`. Test it with `ISCC /DRuntimeCheckOnly` (stops before installing).
+- The MSIX build stays **self-contained** (`build/build-msix.ps1` passes `--self-contained true`):
+  a Store package can't install .NET first.
+- Bundled plugins are framework-dependent and use the machine's Desktop Runtime. Before starting
+  any plugin, `PluginManager` uses `DotNetRuntimes.FirstMissingFor` (reads the plugin's
+  `.runtimeconfig.json`) and, if a runtime is missing, shows a click-to-download notification
+  instead of starting it. Don't make plugins self-contained (each would carry its own copy of .NET, tens of MB).
 
 ## Git / PR hygiene
 

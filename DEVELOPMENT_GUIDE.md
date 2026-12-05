@@ -13,13 +13,13 @@
 
 | Project | Target | Purpose |
 | --- | --- | --- |
-| `src/GlassLedge.App` | `net10.0-windows` (WPF) | Widget windows, desktop pinning, glossy glass, wallpaper color sampling, shell icons, tray icon, color picker, About dialog |
-| `src/GlassLedge.Core` | `net10.0` | Settings, widget sizes and layout, theme and adaptive glass palette, color math, folder listing |
-| `src/GlassLedge.PluginApi` | `net10.0-windows` | The plugin contract (`IWidgetPlugin`, `IWidgetContext`, `PluginTheme`). The only project a plugin references. See [docs/plugins](docs/plugins/README.md) |
-| `plugins/<name>` | `net10.0-windows` | One folder per plugin. `search-box` is the reference example. Built and staged by the app build |
+| `src/GlassLedge.App` | `net10.0-windows` (WPF) | Widget windows, desktop pinning, glossy glass, wallpaper color sampling, shell icons, tray icon, color picker, About dialog, the plugin host (`PluginManager`) and the GraphQL plugin API server (`Api/`) |
+| `src/GlassLedge.Core` | `net10.0` | Settings, widget sizes and layout, theme and adaptive glass palette, color math, folder listing, plugin manifest/sizes/menu/token rules and the .NET runtime check |
+| `src/GlassLedge.PluginSdk` | `net10.0-windows` | For .NET plugins: the GraphQL client, `IWidgetSession`, `GlassWidgetWindow`, `PluginApp.Run`, `PluginTheme`. Plugins in other languages call the API directly. See [docs/plugins](docs/plugins/README.md) |
+| `plugins/<name>` | `net10.0-windows` (WinExe) | One folder per plugin, each its own program (plugin API version 2). `search-box` is the reference example. Built and staged by the app build |
 | `tests/GlassLedge.Tests` | `net10.0` (xUnit) | Unit tests for Core |
-| `tests/GlassLedge.Plugins.Tests` | `net10.0-windows` (xUnit) | Tests for the plugins in `./plugins`, using a fake widget context |
-| `tests/GlassLedge.AppTests` | `net10.0-windows` (xUnit) | Unit tests for App-layer logic: widget and brand themes (including accessibility), color presets, the color picker's areas, tile view models, and the plugin host |
+| `tests/GlassLedge.Plugins.Tests` | `net10.0-windows` (xUnit) | Tests for the plugins in `./plugins`, against a fake `IWidgetSession` |
+| `tests/GlassLedge.AppTests` | `net10.0-windows` (xUnit) | Unit tests for App-layer logic: widget and brand themes (including accessibility), color presets, the color picker's areas, tile view models, and the plugin API end to end (real server, fake app, real SDK client) plus the schema snapshot |
 | `tests/GlassLedge.TestSupport` | `net10.0` | Shared helpers for Smoke/E2E: launching an isolated app instance, locating the built exe |
 | `tests/GlassLedge.Smoke` | `net10.0` (xUnit) | Launches the real built app; checks it starts/exits without crashing |
 | `tests/GlassLedge.E2E` | `net10.0-windows` (xUnit, FlaUI) | Drives the real widget window and color picker via UI Automation |
@@ -73,9 +73,29 @@ up to three times; a test that fails every time still fails the check.
 .\build\build-installer.ps1 -SkipTests       # skip the test step
 ```
 
-The script runs the Core unit tests (`tests\GlassLedge.Tests`, Release), publishes a self-contained `win-x64` build to
-`artifacts\publish\win-x64`, then compiles `installer\GlassLedge.iss`.
-Output: `artifacts\installer\GlassLedge-Setup-<version>.exe`.
+The script runs the Core unit tests (`tests\GlassLedge.Tests`, Release), publishes a framework-dependent `win-x64`
+build to `artifacts\publish\win-x64`, then compiles `installer\GlassLedge.iss`.
+Output: `artifacts\installer\GlassLedge-Setup-<version>.exe` (about 9 MB).
+
+GlassLedge and its plugins don't carry .NET; they share the machine's **.NET Desktop Runtime** and **ASP.NET Core
+Runtime** (the plugin API server is ASP.NET Core). The installer checks for both (any 10.x release, where the .NET
+host looks: the registered install location and `Program Files\dotnet`). For each one missing, it lists it on the
+Ready page, downloads Microsoft's installer from `https://aka.ms/dotnet/10.0/...` when you click Install, checks the
+download has a valid Authenticode signature from Microsoft Corporation, and runs it (Windows asks for administrator
+permission). If any step fails, Setup stops and says where to get .NET by hand. The .NET major version is the
+`DotNetMajor` define in `installer\GlassLedge.iss`; change it together with the `TargetFramework`.
+
+To test that logic without installing anything, compile with `/DRuntimeCheckOnly`: Setup checks and downloads as
+normal, logs what it found, then stops before installing. Add `/DDotNetMajor=12` to see the missing-runtime path:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" /DRuntimeCheckOnly /DDotNetMajor=12 /Fcheck installer\GlassLedge.iss
+artifacts\installer\check.exe /VERYSILENT /LOG=check.log
+```
+
+Run without the installer, the framework-dependent `GlassLedge.exe` relies on the .NET host: if a runtime is missing it
+shows a message with Microsoft's download link. Before starting a .NET plugin, GlassLedge reads the plugin's
+`.runtimeconfig.json` and, if a runtime it needs is missing, shows a notification that downloads it when clicked.
 
 The version lives in one place: `<Version>` in `Directory.Build.props`.
 
@@ -83,7 +103,9 @@ The version lives in one place: `<Version>` in `Directory.Build.props`.
 
 `build\build-msix.ps1` builds the MSIX package for the Store (needs the Windows 10/11 SDK), using the identity in
 `packaging\msix\store-identity.json`. The output is the unsigned package to upload; add `-TestSign` for a self-signed copy you
-can install locally. (While the identity still holds placeholders, it builds only a self-signed `-DEV` package.) The manifest, logos and the step-by-step publishing
+can install locally. (While the identity still holds placeholders, it builds only a self-signed `-DEV` package.) Unlike the installer,
+the package is self-contained, because an MSIX package can't install .NET first; the bundled plugins still need the .NET Desktop
+Runtime on the machine, and GlassLedge says so if it's missing. The manifest, logos and the step-by-step publishing
 notes are in [`packaging/`](packaging/README.md). `MsixPackagingTests` checks the manifest template and logos on every test run.
 
 ## Releasing

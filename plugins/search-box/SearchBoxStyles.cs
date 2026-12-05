@@ -6,10 +6,10 @@ namespace GlassLedge.Plugins.SearchBox;
 /// <summary>
 /// The look of the text box and button, as XAML kept in a string and parsed when the widget is built.
 /// <para>
-/// Why a string and not a <c>.xaml</c> file? GlassLedge loads each plugin into its own assembly context
-/// so plugins can't clash with each other, and WPF's compiled-resource ("pack") addresses don't resolve
-/// across that boundary. Parsing XAML text with <see cref="XamlReader"/> works everywhere, and building
-/// controls directly in code works too. See docs/plugins/theming.md.
+/// Why a string and not a <c>.xaml</c> file? Only so the whole look reads in one short file. The plugin is its
+/// own program (API version 2), so an ordinary <c>.xaml</c> resource dictionary works just as well; this
+/// predates that, from when plugins were loaded into GlassLedge and pack addresses didn't resolve. See
+/// docs/plugins/theming.md.
 /// </para>
 /// <para>
 /// Every colour is a <c>DynamicResource</c> on one of the names in <c>PluginTheme</c> (the same names are

@@ -5,13 +5,15 @@ back to GlassLedge over a GraphQL API: it asks for its position, size, colours a
 any of them change. The full schema is in [graphql-schema.graphql](graphql-schema.graphql). That file is
 generated from the code and checked by a test, so it always matches what GlassLedge serves.
 
-> **Status: prototype.** This replaces the version 1 API, where a plugin was a .dll loaded into GlassLedge's
-> own process. Version 1 plugins are refused with a message asking for an update. The other pages in this
-> folder still describe version 1 in places; this page and the schema are the source of truth.
+> This replaces the version 1 API, where a plugin was a .dll loaded into GlassLedge's own process. Version 1
+> plugins are refused with a message asking for an update.
 
 ## How a widget's program starts
 
 1. The person adds a plugin widget (or GlassLedge restores one at startup, when **Allow plugins** is on).
+   For a .NET program, GlassLedge first reads its `<executable>.runtimeconfig.json` and checks the runtimes it
+   names are installed; if one is missing, it says which in a notification (click to download) instead of
+   starting the program.
 2. GlassLedge makes a new secret token for that widget and starts the plugin's `executable` from plugin.json,
    with these environment variables:
 

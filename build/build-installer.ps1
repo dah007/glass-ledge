@@ -4,7 +4,8 @@
 
 .DESCRIPTION
     1. Runs the unit tests (Release).
-    2. Publishes the app self-contained for win-x64 to artifacts\publish\win-x64.
+    2. Publishes the app framework-dependent for win-x64 to artifacts\publish\win-x64. The installer checks for
+       the .NET Desktop Runtime and ASP.NET Core Runtime and downloads them from Microsoft when they're missing.
     3. Compiles installer\GlassLedge.iss with Inno Setup into artifacts\installer.
 
     Requires the .NET 10 SDK and Inno Setup 6.3+ (winget install JRSoftware.InnoSetup).
@@ -60,7 +61,7 @@ if (-not $SkipTests) {
 
 Invoke-Native 'Publishing app' {
     dotnet publish (Join-Path $root 'src\GlassLedge.App\GlassLedge.App.csproj') `
-        -c Release -r $runtime --self-contained true "-p:Version=$Version" -o $publishDir
+        -c Release -r $runtime --self-contained false "-p:Version=$Version" -o $publishDir
 }
 
 Invoke-Native 'Building installer' {
