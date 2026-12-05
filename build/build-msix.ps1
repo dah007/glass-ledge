@@ -3,7 +3,9 @@
     Builds the Microsoft Store (MSIX) package for GlassLedge.
 
 .DESCRIPTION
-    1. Publishes the app self-contained for win-x64 (artifacts\publish-msix\win-x64).
+    1. Publishes the app self-contained for win-x64 (artifacts\publish-msix\win-x64). Unlike the installer build,
+       which is framework-dependent, an MSIX package can't install .NET first, so it carries GlassLedge's own copy.
+       The bundled plugins still use the machine's .NET Desktop Runtime; GlassLedge says so if it's missing.
     2. Stages it with the manifest (identity filled in from packaging\msix\store-identity.json) and the package logos.
     3. Builds resources.pri with makepri and the package with makeappx.
     4. With -TestSign (or while the identity is still a placeholder), also makes a self-signed copy you can install

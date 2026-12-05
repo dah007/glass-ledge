@@ -2,7 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/GlassLedge.App/GlassLedge.App.csproj" />
     <Project Path="src/GlassLedge.Core/GlassLedge.Core.csproj" />
-    <Project Path="src/GlassLedge.PluginApi/GlassLedge.PluginApi.csproj" />
+    <Project Path="src/GlassLedge.PluginSdk/GlassLedge.PluginSdk.csproj" />
   </Folder>
   <Folder Name="/plugins/">
     <Project Path="plugins/search-box/SearchBox.csproj" />

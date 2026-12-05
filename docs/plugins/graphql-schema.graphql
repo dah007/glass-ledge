@@ -1,0 +1,194 @@
+schema {
+  query: Query
+  mutation: Mutation
+  subscription: Subscription
+}
+
+type Query {
+  "The calling widget: position, sizes, theme, visibility and its merged menu, all at once."
+  me: Widget! @cost(weight: "10")
+  "Get-Menu: GlassLedge's own right-click menu for the calling widget (Color…, Glossy, Size, Layer, Remove widget, Add widget…, Preferences…, About, Exit), before the plugin's items are merged in. Run an item with `invokeMenuItem`."
+  menu: [MenuItem!]! @cost(weight: "10")
+  "Get-Sizes: the size tiers on offer to the calling widget (GlassLedge's defaults, overridden by the plugin's own `sizes`) and which one it has."
+  sizes: Sizes! @cost(weight: "10")
+  "Get-Position: where a widget is (x, y). Leave out `widgetId` for the calling widget; give one (from `widgets`) to read any other widget's position."
+  position(widgetId: UUID): Position! @cost(weight: "10")
+  "The calling widget's glass colours. Also sent as THEME_CHANGED events whenever they change."
+  theme: Theme! @cost(weight: "10")
+  "Every widget on the desktop, folder and plugin, front to back: ids, positions and sizes (read-only)."
+  widgets: [WidgetSummary!]! @cost(weight: "10")
+  "The plugin API version this GlassLedge speaks. Plugins put the same number in `apiVersion` in plugin.json."
+  apiVersion: Int!
+}
+
+type Mutation {
+  "Merge-Menu: sets the calling widget's own right-click items. With `includeDefault: true` they come first, then a separator and GlassLedge's menu; with false only the plugin's items show. Choosing one sends a MENU_ITEM_CLICKED event. Returns the merged menu. Send an empty list to go back to GlassLedge's menu alone."
+  mergeMenu(items: [MenuItemInput!]!, includeDefault: Boolean!): [MenuItem!]!
+    @cost(weight: "10")
+  "Runs one of GlassLedge's default menu items (an id from `menu`) on the calling widget, as if the person chose it. False for an unknown or greyed-out id."
+  invokeMenuItem(id: String!): Boolean! @cost(weight: "10")
+  "Hands GlassLedge the widget's window handle. GlassLedge then keeps it on the desktop layer, out of the taskbar and Alt+Tab, and in order with the other widgets. The window must belong to the calling program."
+  registerWindow(hwnd: Long!): Widget! @cost(weight: "10")
+  "Reports that the person dragged the widget to (x, y). GlassLedge keeps it on screen, saves it and returns where it really is; move the window there."
+  reportMove(x: Float!, y: Float!): Position! @cost(weight: "10")
+  "Shows the calling widget's right-click menu at the mouse pointer. Call AllowSetForegroundWindow(ASFW_ANY) first so the menu can take focus."
+  openMenu: Boolean! @cost(weight: "10")
+  "Opens a web address (http or https only) in the person's default browser."
+  openUri(uri: String!): Boolean!
+  "Puts every widget back in its saved front-to-back order. Call after showing the window or after it stops taking keyboard focus."
+  restack: Boolean! @cost(weight: "10")
+}
+
+type Subscription {
+  "Everything that happens to the calling widget: theme, size, position and visibility changes, clicks on the plugin's own menu items, focus requests, and CLOSING. A plugin program should exit when this ends."
+  widgetEvents: WidgetEvent!
+}
+
+type BoxSize {
+  width: Float!
+  height: Float!
+}
+
+type MenuItem {
+  id: String!
+  label: String!
+  enabled: Boolean!
+  checked: Boolean
+  isSeparator: Boolean!
+  source: MenuItemSource!
+  toolTip: String
+  children: [MenuItem!]
+}
+
+type Position {
+  x: Float!
+  y: Float!
+}
+
+type Sizes {
+  "True when the plugin lists `sizes` in plugin.json, giving the widget a Size menu."
+  resizable: Boolean!
+  "The widget's tier, or null when it isn't resizable."
+  current: WidgetSize
+  "The contents size right now (GlassLedge's glass, if any, is drawn around it)."
+  currentSize: BoxSize!
+  "All four tiers: GlassLedge's defaults, with the plugin's own sizes in their place."
+  tiers: [SizeTier!]!
+}
+
+type SizeTier {
+  tier: WidgetSize!
+  width: Float!
+  height: Float!
+  isCurrent: Boolean!
+}
+
+type Theme {
+  tint: String!
+  border: String!
+  text: String!
+  secondaryText: String!
+  tile: String!
+  tileHover: String!
+  accent: String!
+  glossVeil: String!
+  gloss: String!
+  glossBounce: String!
+  glossStreak: String!
+  "Draw the gloss layers (the person's Glossy choice, off in High Contrast and with no card)."
+  glossy: Boolean!
+  "Draw the glass card. False for a `chrome: \"none\"` plugin, except in High Contrast."
+  card: Boolean!
+  highContrast: Boolean!
+}
+
+type Widget {
+  id: UUID!
+  pluginId: String!
+  "The plugin's name from plugin.json."
+  name: String!
+  position: Position!
+  sizes: Sizes!
+  theme: Theme!
+  "False while the person has used Hide all."
+  visible: Boolean!
+  "The menu the person sees: the plugin's items merged with GlassLedge's, as last set by `mergeMenu`."
+  menu: [MenuItem!]!
+}
+
+type WidgetEvent {
+  kind: WidgetEventKind!
+  theme: Theme
+  sizes: Sizes
+  position: Position
+  menuItemId: String
+  visible: Boolean
+}
+
+type WidgetSummary {
+  id: UUID!
+  kind: WidgetKind!
+  "The plugin's id, for a plugin widget; null for a folder widget."
+  pluginId: String
+  position: Position!
+  size: BoxSize!
+  "Pinned above every window (Layer > Always on top)."
+  alwaysOnTop: Boolean!
+}
+
+input MenuItemInput {
+  id: String!
+  label: String
+  enabled: Boolean! = true
+  checked: Boolean
+  isSeparator: Boolean! = false
+  toolTip: String
+  children: [MenuItemInput!]
+}
+
+enum MenuItemSource {
+  DEFAULT
+  PLUGIN
+}
+
+enum WidgetEventKind {
+  THEME_CHANGED
+  SIZE_CHANGED
+  POSITION_CHANGED
+  VISIBILITY_CHANGED
+  MENU_ITEM_CLICKED
+  FOCUS_REQUESTED
+  CLOSING
+}
+
+enum WidgetKind {
+  FOLDER
+  PLUGIN
+}
+
+enum WidgetSize {
+  SMALL
+  MEDIUM
+  LARGE
+  EXTRA_LARGE
+}
+
+"The `Long` scalar type represents a signed 64-bit integer."
+scalar Long
+  @specifiedBy(url: "https://scalars.graphql.org/chillicream/long.html")
+
+"The `UUID` scalar type represents a Universally Unique Identifier (UUID) as defined by RFC 9562."
+scalar UUID
+  @specifiedBy(url: "https://scalars.graphql.org/chillicream/uuid.html")
+
+"The purpose of the `cost` directive is to define a `weight` for GraphQL types, fields, and arguments. Static analysis can use these weights when calculating the overall cost of a query or response."
+directive @cost(
+  "The `weight` argument defines what value to add to the overall cost for every appearance, or possible appearance, of a type, field, argument, etc."
+  weight: String!
+) on
+  | SCALAR
+  | OBJECT
+  | FIELD_DEFINITION
+  | ARGUMENT_DEFINITION
+  | ENUM
+  | INPUT_FIELD_DEFINITION

@@ -8,7 +8,7 @@ public sealed class PluginManifestReaderTests
     private const string Valid = """
         {
           "id": "search-box", "name": "Search box", "version": "1.0.0",
-          "apiVersion": 1, "entry": "SearchBox.dll", "entryType": "A.B.C"
+          "apiVersion": 2, "executable": "SearchBox.exe"
         }
         """;
 
@@ -19,7 +19,7 @@ public sealed class PluginManifestReaderTests
 
         Assert.True(result.IsValid);
         Assert.Equal("search-box", result.Manifest!.Id);
-        Assert.Equal("SearchBox.dll", result.Manifest.Entry);
+        Assert.Equal("SearchBox.exe", result.Manifest.Executable);
         Assert.Null(result.Manifest.Size);
     }
 
@@ -35,7 +35,7 @@ public sealed class PluginManifestReaderTests
     [Fact]
     public void Parse_AcceptsChromeNone()
     {
-        var json = Valid.Replace("\"entryType\": \"A.B.C\"", "\"entryType\": \"A.B.C\", \"chrome\": \"none\"");
+        var json = Valid.Replace("\"executable\": \"SearchBox.exe\"", "\"executable\": \"SearchBox.exe\", \"chrome\": \"none\"");
 
         var result = PluginManifestReader.Parse(json);
 
@@ -55,8 +55,8 @@ public sealed class PluginManifestReaderTests
     [Fact]
     public void Parse_AcceptsAllFourSizeTiers()
     {
-        var json = Valid.Replace("\"entryType\": \"A.B.C\"", """
-            "entryType": "A.B.C",
+        var json = Valid.Replace("\"executable\": \"SearchBox.exe\"", """
+            "executable": "SearchBox.exe",
             "sizes": {
               "small": { "width": 300, "height": 110 },
               "medium": { "width": 600, "height": 230 },
@@ -75,28 +75,51 @@ public sealed class PluginManifestReaderTests
     }
 
     [Fact]
-    public void Parse_RejectsSizesMissingATier()
+    public void Parse_AcceptsSizesListingOnlySomeTiers()
     {
-        var json = Valid.Replace("\"entryType\": \"A.B.C\"", """
-            "entryType": "A.B.C",
-            "sizes": {
-              "small": { "width": 300, "height": 110 },
-              "medium": { "width": 600, "height": 230 },
-              "large": { "width": 800, "height": 310 }
-            }
+        // The tiers left out use GlassLedge's defaults (PluginSizes.DefaultTiers): "both, plugin overrides".
+        var json = Valid.Replace("\"executable\": \"SearchBox.exe\"", """
+            "executable": "SearchBox.exe",
+            "sizes": { "large": { "width": 800, "height": 310 } }
+            """);
+
+        var result = PluginManifestReader.Parse(json);
+
+        Assert.True(result.IsValid, string.Join(" ", result.Errors));
+        Assert.Single(result.Manifest!.Sizes!);
+        Assert.Equal(new PluginSize(800, 310), result.Manifest.Sizes![WidgetSize.Large]);
+    }
+
+    [Fact]
+    public void Parse_RejectsAnUnknownSizesTier()
+    {
+        var json = Valid.Replace("\"executable\": \"SearchBox.exe\"", """
+            "executable": "SearchBox.exe",
+            "sizes": { "huge": { "width": 800, "height": 310 } }
             """);
 
         var result = PluginManifestReader.Parse(json);
 
         Assert.False(result.IsValid);
-        Assert.Contains(result.Errors, error => error.Contains("\"sizes\"") && error.Contains("extraLarge"));
+        Assert.Contains(result.Errors, error => error.Contains("\"huge\""));
+    }
+
+    [Fact]
+    public void Parse_RejectsAnEmptySizesObject()
+    {
+        var json = Valid.Replace("\"executable\": \"SearchBox.exe\"", "\"executable\": \"SearchBox.exe\", \"sizes\": {}");
+
+        var result = PluginManifestReader.Parse(json);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, error => error.Contains("at least one tier"));
     }
 
     [Fact]
     public void Parse_RejectsASizesTierOutOfBounds()
     {
-        var json = Valid.Replace("\"entryType\": \"A.B.C\"", """
-            "entryType": "A.B.C",
+        var json = Valid.Replace("\"executable\": \"SearchBox.exe\"", """
+            "executable": "SearchBox.exe",
             "sizes": {
               "small": { "width": 300, "height": 110 },
               "medium": { "width": 600, "height": 230 },
@@ -114,8 +137,8 @@ public sealed class PluginManifestReaderTests
     [Fact]
     public void Parse_AcceptsASingleSizeUpToTheRaisedCeiling()
     {
-        var json = Valid.Replace("\"entryType\": \"A.B.C\"",
-            "\"entryType\": \"A.B.C\", \"size\": { \"width\": 980, \"height\": 390 }");
+        var json = Valid.Replace("\"executable\": \"SearchBox.exe\"",
+            "\"executable\": \"SearchBox.exe\", \"size\": { \"width\": 980, \"height\": 390 }");
 
         var result = PluginManifestReader.Parse(json);
 
@@ -127,7 +150,7 @@ public sealed class PluginManifestReaderTests
     [Fact]
     public void Parse_RejectsAnInvalidChromeValue()
     {
-        var json = Valid.Replace("\"entryType\": \"A.B.C\"", "\"entryType\": \"A.B.C\", \"chrome\": \"bogus\"");
+        var json = Valid.Replace("\"executable\": \"SearchBox.exe\"", "\"executable\": \"SearchBox.exe\", \"chrome\": \"bogus\"");
 
         var result = PluginManifestReader.Parse(json);
 
@@ -140,8 +163,8 @@ public sealed class PluginManifestReaderTests
     {
         const string json = """
             // a comment
-            { "id": "a", "name": "A", "version": "1", "apiVersion": 1, /* inline */
-              "entry": "A.dll", "entryType": "A.A", "size": { "width": 200, "height": 50, }, }
+            { "id": "a", "name": "A", "version": "1", "apiVersion": 2, /* inline */
+              "executable": "A.exe", "size": { "width": 200, "height": 50, }, }
             """;
 
         var result = PluginManifestReader.Parse(json);
@@ -166,37 +189,46 @@ public sealed class PluginManifestReaderTests
     }
 
     [Theory]
-    [InlineData("SearchBox.exe")]
-    [InlineData("sub/SearchBox.dll")]
-    [InlineData("sub\\\\SearchBox.dll")]
-    [InlineData("..\\\\SearchBox.dll")]
-    [InlineData("C:\\\\x\\\\SearchBox.dll")]
-    public void Parse_RejectsEntriesThatAreNotAPlainDllName(string entry)
+    [InlineData("SearchBox.dll")]
+    [InlineData("sub/SearchBox.exe")]
+    [InlineData("sub\\\\SearchBox.exe")]
+    [InlineData("..\\\\SearchBox.exe")]
+    [InlineData("C:\\\\x\\\\SearchBox.exe")]
+    public void Parse_RejectsExecutablesThatAreNotAPlainExeName(string executable)
     {
-        var result = PluginManifestReader.Parse(Valid.Replace("SearchBox.dll", entry));
+        var result = PluginManifestReader.Parse(Valid.Replace("SearchBox.exe", executable));
 
         Assert.False(result.IsValid);
-        Assert.Contains(result.Errors, error => error.Contains("\"entry\""));
+        Assert.Contains(result.Errors, error => error.Contains("\"executable\""));
     }
 
     [Fact]
     public void Parse_RejectsANewerApiVersionWithAnUpdateHint()
     {
-        var result = PluginManifestReader.Parse(Valid.Replace("\"apiVersion\": 1", "\"apiVersion\": 2"));
+        var result = PluginManifestReader.Parse(Valid.Replace("\"apiVersion\": 2", "\"apiVersion\": 3"));
 
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, error => error.Contains("Update GlassLedge"));
+    }
+
+    [Fact]
+    public void Parse_RefusesAnInProcessVersion1PluginInPlainWords()
+    {
+        var result = PluginManifestReader.Parse(Valid.Replace("\"apiVersion\": 2", "\"apiVersion\": 1"));
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, error => error.Contains("separate programs") && error.Contains("author"));
     }
 
     [Theory]
     [InlineData("\"id\": \"search-box\",")]
     [InlineData("\"name\": \"Search box\",")]
     [InlineData("\"version\": \"1.0.0\",")]
-    [InlineData("\"apiVersion\": 1,")]
-    [InlineData("\"entry\": \"SearchBox.dll\",")]
-    public void Parse_ReportsMissingRequiredFields(string line)
+    [InlineData("\"apiVersion\": 2,")]
+    [InlineData(", \"executable\": \"SearchBox.exe\"")]
+    public void Parse_ReportsMissingRequiredFields(string text)
     {
-        var result = PluginManifestReader.Parse(Valid.Replace(line, ""));
+        var result = PluginManifestReader.Parse(Valid.Replace(text, ""));
 
         Assert.False(result.IsValid);
     }

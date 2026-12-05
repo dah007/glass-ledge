@@ -9,9 +9,9 @@
     Full guide: docs/plugins/getting-started.md
   -->
   <PropertyGroup>
+    <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
-    <EnableDynamicLoading>true</EnableDynamicLoading>
     <AssemblyName>Clock</AssemblyName>
     <RootNamespace>GlassLedge.Plugins.Clock</RootNamespace>
     <Description>A transparent clock and date widget, with no glass card.</Description>
@@ -19,9 +19,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\GlassLedge.PluginApi\GlassLedge.PluginApi.csproj">
-      <Private>false</Private>
-    </ProjectReference>
+    <ProjectReference Include="..\..\src\GlassLedge.PluginSdk\GlassLedge.PluginSdk.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -33,18 +31,13 @@
     <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <!--
-    Staging, for plugins that ship with GlassLedge: after building, copy this plugin's files to
-    artifacts/plugins/<configuration>/<plugin id>/. The app project picks the staged folders up and puts them
-    in its own plugins folder (see src/GlassLedge.App/GlassLedge.App.csproj). A plugin you build for yourself
-    doesn't need this target: just copy the build output folder into %APPDATA%\GlassLedge\plugins\<id>.
-  -->
+  <!-- Staging for plugins that ship with GlassLedge: see plugins/search-box/SearchBox.csproj. -->
   <Target Name="StageForGlassLedge" AfterTargets="Build">
     <ItemGroup>
-      <_PluginFile Include="$(OutDir)Clock.dll;$(OutDir)Clock.deps.json;$(OutDir)Clock.xml;$(OutDir)plugin.json" />
+      <_PluginFile Include="$(OutDir)**\*" Exclude="$(OutDir)**\*.pdb" />
     </ItemGroup>
     <Copy SourceFiles="@(_PluginFile)"
-          DestinationFolder="$(MSBuildThisFileDirectory)..\..\artifacts\plugins\$(Configuration)\clock\"
+          DestinationFiles="@(_PluginFile->'$(MSBuildThisFileDirectory)..\..\artifacts\plugins\$(Configuration)\clock\%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true" />
   </Target>
 
