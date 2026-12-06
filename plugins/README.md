@@ -6,6 +6,7 @@ Every GlassLedge plugin lives here, in its own folder: **`plugins/<plugin-id>/`*
 | --- | --- |
 | [`search-box`](search-box/README.md) | A text box and a Search button; opens the web search in your browser. **The reference example.** |
 | [`clock`](clock/README.md) | A transparent clock and date, with no glass card. |
+| [`google-tasks`](google-tasks/README.md) | Your Google Tasks lists: add, edit, check off and organise tasks. Signs in with your own Google OAuth client. |
 
 ## What a plugin folder holds
 
