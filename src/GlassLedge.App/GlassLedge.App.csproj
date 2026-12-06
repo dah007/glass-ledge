@@ -76,6 +76,7 @@
          files, each under its own plugins\<id>\ folder. -->
     <ProjectReference Include="..\..\plugins\search-box\SearchBox.csproj" ReferenceOutputAssembly="false" Private="false" />
     <ProjectReference Include="..\..\plugins\clock\Clock.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <ProjectReference Include="..\..\plugins\google-tasks\GoogleTasks.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
 
   <PropertyGroup>
