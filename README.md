@@ -1,4 +1,4 @@
-# GlassLedge
+<h1 align="center"><img src="media/readme-banner.png" alt="GlassLedge" width="800"></h1>
 
 **Your favorite folders, and more, always on your desktop.** iOS-style glass widgets for Windows 11: folder
 widgets, plus plugin widgets like a web **Search box** and a **Clock**, and you can write your own.
