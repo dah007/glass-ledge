@@ -111,8 +111,10 @@ Download `GlassLedge-Setup-<version>.exe` (currently `GlassLedge-Setup-0.9.1.exe
   <img src="screenshots/installer-startup.png" alt="The GlassLedge installer's Startup page, with a Start with Windows option and the note: Open GlassLedge in the tray when you sign in to Windows" width="560">
 </p>
 
-- Installs for the current user only — no admin prompt.
-- Bundles the .NET runtime; nothing else to install.
+- Installs GlassLedge for the current user only.
+- Uses Microsoft's .NET 10 Desktop Runtime and ASP.NET Core Runtime, shared with its plugins. If either is missing,
+  the installer downloads it from Microsoft, checks Microsoft signed it, and installs it; Windows asks for
+  administrator permission for that step only. Already have them? Nothing is downloaded.
 - Adds a Start menu shortcut and optionally starts the app when you sign in (toggle it later in **Settings > Apps > Startup**).
 - Upgrading over an existing install closes the running copy first; the installer's last page offers to start it again.
 - Uninstalling stops the app but keeps your settings, so reinstalling restores your widgets.

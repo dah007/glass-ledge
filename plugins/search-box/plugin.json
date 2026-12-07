@@ -14,12 +14,11 @@
   "description": "Type, press Search, and the web search opens in your browser.",
   "author": "dah007",
 
-  // The plugin contract this plugin was written for. GlassLedge refuses newer ones than it knows.
-  "apiVersion": 1,
+  // The plugin contract this plugin was written for: 2 is the GraphQL API, with the plugin as its own program.
+  "apiVersion": 2,
 
-  // The built assembly, in this folder, and the class in it that implements IWidgetPlugin.
-  "entry": "SearchBox.dll",
-  "entryType": "GlassLedge.Plugins.SearchBox.SearchBoxPlugin",
+  // The plugin's program, in this folder. GlassLedge starts one copy of it per widget.
+  "executable": "SearchBox.exe",
 
   // The size of the widget's contents. GlassLedge adds its own glass around this.
   "size": { "width": 320, "height": 40 },

@@ -51,8 +51,12 @@ The package runs the same app, but Windows gives packaged apps a private view of
 
 - [ ] **Off by default:** on a clean install, **Add plugin widget** offers only **Turn on plugins in Preferences…** until
   **Preferences… > Allow plugins** is on.
-- [ ] **Bundled plugin:** with plugins allowed, **Add plugin widget > Search box** adds the widget, and a search opens in the
-  default browser. (This checks that the package includes `plugins\search-box`.)
+- [ ] **Bundled plugins:** with plugins allowed, **Add plugin widget > Search box** adds the widget, and a search opens in the
+  default browser; **Add plugin widget > Clock** shows the time. (This checks that the package includes `plugins\search-box`
+  and `plugins\clock`, and that their programs start from inside the package.)
+- [ ] **No .NET Desktop Runtime:** on a PC without it, adding a plugin widget shows a notification naming the
+  .NET Desktop Runtime 10.0, and clicking it downloads Microsoft's installer. (GlassLedge itself is self-contained in the
+  package; its plugins use the machine's runtime.)
 - [ ] **Your own plugins folder:** create `%APPDATA%\GlassLedge\plugins` in File Explorer (the app doesn't create it), copy a
   plugin folder into it (a copy of `plugins\search-box` with a different `id` will do), and restart the app. Does it appear in **Add plugin widget**?
   Packaged apps see a virtualized AppData, so this is the other thing I could not predict. If it doesn't appear, exclude
@@ -60,7 +64,7 @@ The package runs the same app, but Windows gives packaged apps a private view of
   ([flexible virtualization](https://learn.microsoft.com/windows/msix/desktop/flexible-virtualization)), or say in the listing that
   the Store version runs only the bundled plugins.
 - [ ] **Turning it off:** turning **Allow plugins** off again closes the plugin widgets straight away, and after a restart they
-  don't come back. (A plugin that was already loaded stays in memory until the app exits; it just has no widgets.)
+  don't come back. Each plugin widget's program (`SearchBox.exe`, `Clock.exe`) exits too; check Task Manager.
 
 ## Notes for certification
 
@@ -72,13 +76,17 @@ features change):
 GlassLedge shows folders from the user's PC as widgets on the Windows desktop, plus optional plugin widgets (below).
 
 Plugin widgets (optional, OFF by default)
-- GlassLedge can also show "plugin widgets". The package includes one plugin, the Search box, in the app's
-  plugins\search-box folder. It is part of this submission.
+- GlassLedge can also show "plugin widgets". The package includes two plugins, the Search box and the Clock, in
+  the app's plugins\search-box and plugins\clock folders. They are part of this submission. Each plugin widget
+  is a small program from the package (SearchBox.exe, Clock.exe) that GlassLedge starts, and that talks to
+  GlassLedge over a local connection on 127.0.0.1 only, with a per-widget secret key.
 - To try it: right-click the GlassLedge tray icon (or any widget) > Preferences... > turn on "Allow plugins" > OK.
   Then right-click > Add plugin widget > Search box. Type a search and press Enter; it opens in the default browser.
+  The plugins use the Microsoft .NET Desktop Runtime 10; if it isn't installed, GlassLedge shows a notification
+  with Microsoft's download link instead of starting them.
 - The Preferences window warns that plugins can run code on the PC and should only be turned on for plugins
-  the user trusts. Turning "Allow plugins" off closes all plugin widgets.
-- GlassLedge never downloads plugins or any other code. It only loads plugins included in the package, or ones
+  the user trusts. Turning "Allow plugins" off closes all plugin widgets and stops their programs.
+- GlassLedge never downloads plugins or any other code. It only starts plugins included in the package, or ones
   the user has copied into %APPDATA%\GlassLedge\plugins themselves.
 - GlassLedge does not collect or send any data. The Search box only opens the user's browser with the search
   terms; the browser sends them to the search engine.

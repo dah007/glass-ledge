@@ -68,11 +68,28 @@ internal sealed class TrayIcon : IDisposable
             Visible = true,
         };
         _notifyIcon.MouseClick += OnMouseClick;
+        _notifyIcon.BalloonTipClicked += OnBalloonTipClicked;
+        _notifyIcon.BalloonTipClosed += (_, _) => _balloonClick = null;
     }
 
-    /// <summary>Shows a Windows notification next to the tray icon.</summary>
-    public void ShowNotification(string message) =>
-        _notifyIcon.ShowBalloonTip(5000, AppName, message, Forms.ToolTipIcon.Info);
+    /// <summary>
+    /// Shows a Windows notification next to the tray icon. <paramref name="onClick"/>, if given, runs when the
+    /// person clicks the notification; a later notification replaces it, as it replaces the balloon.
+    /// </summary>
+    public void ShowNotification(string message, Action? onClick = null)
+    {
+        _balloonClick = onClick;
+        _notifyIcon.ShowBalloonTip(5000, AppName, message, onClick is null ? Forms.ToolTipIcon.Info : Forms.ToolTipIcon.Warning);
+    }
+
+    private Action? _balloonClick;
+
+    private void OnBalloonTipClicked(object? sender, EventArgs e)
+    {
+        var click = _balloonClick;
+        _balloonClick = null;
+        click?.Invoke();
+    }
 
     public void Dispose()
     {
@@ -98,7 +115,7 @@ internal sealed class TrayIcon : IDisposable
     private void UpdateMenu()
     {
         var widgets = _app.Widgets;
-        var pluginWindows = _app.Plugins.Windows;
+        var pluginWidgets = _app.Plugins.Widgets;
 
         _goToWidgetItem.Items.Clear();
         _closeWidgetItem.Items.Clear();
@@ -111,17 +128,17 @@ internal sealed class TrayIcon : IDisposable
         }
 
         var pluginLabels = _app.Plugins.MenuLabels();
-        for (var i = 0; i < pluginWindows.Count; i++)
+        for (var i = 0; i < pluginWidgets.Count; i++)
         {
-            var window = pluginWindows[i];
-            _goToWidgetItem.Items.Add(MenuEntry(pluginLabels[i], (_, _) => window.FocusFromKeyboard()));
-            _closeWidgetItem.Items.Add(MenuEntry(pluginLabels[i], (_, _) => _app.Plugins.Remove(window)));
+            var pluginWidget = pluginWidgets[i];
+            _goToWidgetItem.Items.Add(MenuEntry(pluginLabels[i], (_, _) => _app.Plugins.Focus(pluginWidget)));
+            _closeWidgetItem.Items.Add(MenuEntry(pluginLabels[i], (_, _) => _app.Plugins.Remove(pluginWidget)));
         }
 
         PluginMenu.Fill(_addPluginItem, _app);
 
         // Moving keyboard focus to a hidden widget would show nothing, so it waits for "Show all".
-        var any = widgets.Count + pluginWindows.Count > 0;
+        var any = widgets.Count + pluginWidgets.Count > 0;
         _goToWidgetItem.IsEnabled = any && !_app.WidgetsHidden;
         _closeWidgetItem.IsEnabled = any;
         _hideAllItem.IsEnabled = any && !_app.WidgetsHidden;

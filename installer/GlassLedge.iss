@@ -11,6 +11,12 @@
   #define AppVersion "0.9.1"
 #endif
 
+; The .NET major version GlassLedge and its plugins target (net10.0-windows). Setup checks for that version
+; of the Desktop and ASP.NET Core runtimes and downloads them if missing. Change it with the TargetFramework.
+#ifndef DotNetMajor
+  #define DotNetMajor "10"
+#endif
+
 #ifndef PublishDir
   #define PublishDir "..\artifacts\publish\win-x64"
 #endif
@@ -57,7 +63,7 @@ RestartApplications=no
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
-Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#PublishDir}\*"; Excludes: "*.pdb"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [InstallDelete]
 ; Leftovers from before the app was renamed (it was called Floating Window Organizer).
@@ -92,8 +98,169 @@ const
   ColorCard = $F7F5F4;          // faint tile on the white page
   ColorTile = $E9E5E2;          // icon tile
 
+  // ---- .NET: GlassLedge and its plugins are framework-dependent (they use the machine's shared .NET, as
+  // every .NET plugin does). Setup checks for each runtime below and, when one is missing, downloads
+  // Microsoft's own installer for the newest release in this channel, checks Microsoft signed it, and runs it.
+  DotNetChannel = '{#DotNetMajor}.0';
+  DotNetMajor = '{#DotNetMajor}';
+  RuntimeCount = 2;
+  DotNetPage = 'https://dotnet.microsoft.com/download/dotnet/{#DotNetMajor}.0';
+
 var
   StartCheck: TNewCheckBox;
+  DownloadPage: TDownloadWizardPage;
+
+// The shared-framework folder name, the name Microsoft's download page uses, and the installer file
+// (https://aka.ms/dotnet/<channel>/<file> always points at the newest one). The Desktop Runtime comes first:
+// it also installs the base .NET Runtime that the ASP.NET Core Runtime builds on.
+function RuntimeFramework(I: Integer): String;
+begin
+  if I = 0 then Result := 'Microsoft.WindowsDesktop.App' else Result := 'Microsoft.AspNetCore.App';
+end;
+
+function RuntimeName(I: Integer): String;
+begin
+  if I = 0 then Result := '.NET Desktop Runtime ' + DotNetChannel else Result := 'ASP.NET Core Runtime ' + DotNetChannel;
+end;
+
+function RuntimeFile(I: Integer): String;
+begin
+  if I = 0 then Result := 'windowsdesktop-runtime-win-x64.exe' else Result := 'aspnetcore-runtime-win-x64.exe';
+end;
+
+// True when Root\shared\Framework holds a release (not a preview) of this major version. Any 10.x will do:
+// .NET rolls a program built for 10.0 forward to the newest 10.x installed.
+function HasRuntimeIn(const Root, Framework: String): Boolean;
+var
+  FindRec: TFindRec;
+begin
+  Result := False;
+  if (Root <> '') and FindFirst(AddBackslash(Root) + 'shared\' + Framework + '\' + DotNetMajor + '.*', FindRec) then
+    try
+      repeat
+        Result := (FindRec.Attributes and FILE_ATTRIBUTE_DIRECTORY <> 0) and (Pos('-', FindRec.Name) = 0);
+      until Result or not FindNext(FindRec);
+    finally
+      FindClose(FindRec);
+    end;
+end;
+
+// Looks where the .NET host does: the location the .NET installers record (in the 32-bit registry view),
+// then Program Files\dotnet.
+function HasRuntime(I: Integer): Boolean;
+var
+  Registered: String;
+begin
+  if not RegQueryStringValue(HKLM32, 'SOFTWARE\dotnet\Setup\InstalledVersions\x64', 'InstallLocation', Registered) then
+    Registered := '';
+  Result := HasRuntimeIn(Registered, RuntimeFramework(I)) or HasRuntimeIn(ExpandConstant('{commonpf64}\dotnet'), RuntimeFramework(I));
+end;
+
+function AnyRuntimeMissing: Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 0 to RuntimeCount - 1 do
+    if not HasRuntime(I) then
+      Result := True;
+end;
+
+// Only run what Microsoft signed: a valid Authenticode signature from Microsoft Corporation.
+function IsSignedByMicrosoft(const FileName: String): Boolean;
+var
+  ResultCode: Integer;
+begin
+  Result := Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+    '-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$s = Get-AuthenticodeSignature -LiteralPath ''' + FileName + '''; ' +
+    'if ($s.Status -eq ''Valid'' -and $s.SignerCertificate.Subject -match ''O=Microsoft Corporation'') { exit 0 } else { exit 1 }"',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0);
+end;
+
+// Listed on the Ready page, so the person knows before anything is downloaded.
+function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo, MemoComponentsInfo, MemoGroupInfo, MemoTasksInfo: String): String;
+var
+  I: Integer;
+begin
+  Result := MemoDirInfo;
+  if AnyRuntimeMissing then
+  begin
+    if Result <> '' then
+      Result := Result + NewLine + NewLine;
+    Result := Result + 'Downloaded from Microsoft and installed first (Windows asks for permission):';
+    for I := 0 to RuntimeCount - 1 do
+      if not HasRuntime(I) then
+        Result := Result + NewLine + Space + RuntimeName(I);
+  end;
+end;
+
+// Downloads the missing runtimes when the person clicks Install (also on a silent install). A failed download
+// keeps Setup on the Ready page, to try again or cancel.
+function NextButtonClick(CurPageID: Integer): Boolean;
+var
+  I: Integer;
+begin
+  Result := True;
+  if CurPageID <> wpReady then
+    Exit;
+  for I := 0 to RuntimeCount - 1 do
+    if HasRuntime(I) then Log(RuntimeName(I) + ': installed') else Log(RuntimeName(I) + ': missing');
+  if not AnyRuntimeMissing then
+    Exit;
+
+  DownloadPage.Clear;
+  for I := 0 to RuntimeCount - 1 do
+    if not HasRuntime(I) then
+      DownloadPage.Add('https://aka.ms/dotnet/' + DotNetChannel + '/' + RuntimeFile(I), RuntimeFile(I), '');
+  DownloadPage.Show;
+  try
+    try
+      DownloadPage.Download;
+    except
+      if not DownloadPage.AbortedByUser then
+        SuppressibleMsgBox('Setup couldn''t download ' + DownloadPage.LastBaseNameOrUrl + ': ' + GetExceptionMessage + #13#10#13#10 +
+          'Check your internet connection and try again, or install .NET ' + DotNetChannel + ' yourself from ' + DotNetPage + '.',
+          mbCriticalError, MB_OK, IDOK);
+      Result := False;
+    end;
+  finally
+    DownloadPage.Hide;
+  end;
+end;
+
+// Installs each downloaded runtime before GlassLedge's files are copied. Any failure stops Setup with the reason,
+// since GlassLedge can't start without them.
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  I, ResultCode: Integer;
+  FileName: String;
+begin
+  Result := '';
+#ifdef RuntimeCheckOnly
+  // Test compile only (ISCC /DRuntimeCheckOnly): stop here, before anything is installed. Never in a release.
+  Result := 'Runtime check only.';
+  Exit;
+#endif
+  for I := 0 to RuntimeCount - 1 do
+  begin
+    if (Result <> '') or HasRuntime(I) then
+      Continue;
+
+    FileName := ExpandConstant('{tmp}\') + RuntimeFile(I);
+    WizardForm.PreparingLabel.Caption := 'Installing the ' + RuntimeName(I) + '...';
+    if not FileExists(FileName) then
+      Result := 'Setup couldn''t download the ' + RuntimeName(I) + '.'
+    else if not IsSignedByMicrosoft(FileName) then
+      Result := 'The downloaded ' + RuntimeName(I) + ' installer isn''t signed by Microsoft, so Setup didn''t run it.'
+    else if not ShellExec('runas', FileName, '/install /passive /norestart', '', SW_SHOW, ewWaitUntilTerminated, ResultCode) then
+      Result := 'The ' + RuntimeName(I) + ' wasn''t installed (' + SysErrorMessage(ResultCode) + ').'
+    else if not HasRuntime(I) then
+      Result := 'The ' + RuntimeName(I) + ' installer finished (code ' + IntToStr(ResultCode) + '), but the runtime still isn''t there.';
+
+    if Result <> '' then
+      Result := Result + #13#10#13#10 + 'GlassLedge needs it to run. Install .NET ' + DotNetChannel + ' from ' + DotNetPage + ' and run Setup again.';
+  end;
+end;
 
 // "Start with Windows" row on its own page. Silent installs can pass /StartWithWindows=0 to leave it off.
 function StartWithWindows: Boolean;
@@ -125,6 +292,9 @@ begin
   WizardForm.WelcomeLabel1.Font.Style := [];
   WizardForm.FinishedHeadingLabel.Font.Name := 'Segoe UI Semibold';
   WizardForm.FinishedHeadingLabel.Font.Style := [];
+
+  DownloadPage := CreateDownloadPage(SetupMessage(msgWizardPreparing), 'Downloading the .NET runtimes GlassLedge needs from Microsoft.', nil);
+  DownloadPage.ShowBaseNameInsteadOfUrl := True;
 
   // Startup option, laid out like a Preferences row: icon tile, title, then detail text beneath.
   Page := CreateCustomPage(wpSelectDir, 'Startup', 'Choose whether GlassLedge opens when you sign in.');

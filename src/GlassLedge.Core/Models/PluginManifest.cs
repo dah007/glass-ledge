@@ -35,7 +35,7 @@ public static class PluginChromeExtensions
 }
 
 /// <summary>
-/// What a plugin's plugin.json says about it. Read before any plugin code runs. See docs/plugins/manifest.md.
+/// What a plugin's plugin.json says about it. Read before the plugin's program is ever started. See docs/plugins/manifest.md.
 /// </summary>
 /// <param name="Id">Lower-case letters, digits and single hyphens; the same as the plugin's folder name.</param>
 /// <param name="Name">What menus call the plugin.</param>
@@ -43,11 +43,10 @@ public static class PluginChromeExtensions
 /// <param name="Description">One line shown as a tooltip in the Add plugin widget menu.</param>
 /// <param name="Author">Who made it.</param>
 /// <param name="ApiVersion">The plugin contract the plugin was written for.</param>
-/// <param name="Entry">The assembly (a .dll file name, in the plugin's folder).</param>
-/// <param name="EntryType">The full name of the class in <paramref name="Entry"/> that implements IWidgetPlugin.</param>
+/// <param name="Executable">The plugin's program (an .exe file name, in the plugin's folder). GlassLedge starts one copy per widget.</param>
 /// <param name="Size">The widget's contents size; a default is used when missing.</param>
 /// <param name="Chrome">Whether the widget sits in the glass card, or draws directly on the desktop. Default <see cref="PluginChrome.Glass"/>.</param>
-/// <param name="Sizes">One box size per <see cref="WidgetSize"/> tier, turning on the widget's Size menu. Null (the default) means no Size menu; <see cref="Size"/> is used instead.</param>
+/// <param name="Sizes">Box sizes for some or all <see cref="WidgetSize"/> tiers, turning on the widget's Size menu. Tiers left out use <see cref="Services.PluginSizes.DefaultTiers"/>. Null (the default) means no Size menu; <see cref="Size"/> is used instead.</param>
 public sealed record PluginManifest(
     string Id,
     string Name,
@@ -55,8 +54,7 @@ public sealed record PluginManifest(
     string? Description,
     string? Author,
     int ApiVersion,
-    string Entry,
-    string EntryType,
+    string Executable,
     PluginSize? Size,
     PluginChrome Chrome = PluginChrome.Glass,
     IReadOnlyDictionary<WidgetSize, PluginSize>? Sizes = null);

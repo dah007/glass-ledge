@@ -12,7 +12,7 @@ public sealed record PluginDiscoveryResult(IReadOnlyList<DiscoveredPlugin> Plugi
 
 /// <summary>
 /// Finds plugins on disk. A plugin is a folder, directly inside a search folder, that holds a plugin.json.
-/// Only manifests are read; no plugin code runs. A bad plugin is reported and skipped, never fatal.
+/// Only manifests are read; no plugin program is started. A bad plugin is reported and skipped, never fatal.
 /// </summary>
 public static class PluginDiscovery
 {
@@ -92,9 +92,9 @@ public static class PluginDiscovery
             return;
         }
 
-        if (!File.Exists(Path.Combine(folder, manifest.Entry)))
+        if (!File.Exists(Path.Combine(folder, manifest.Executable)))
         {
-            problems.Add(new PluginProblem(folder, $"\"{manifest.Entry}\" wasn't found in the plugin's folder. Was the plugin built?"));
+            problems.Add(new PluginProblem(folder, $"\"{manifest.Executable}\" wasn't found in the plugin's folder. Was the plugin built?"));
             return;
         }
 

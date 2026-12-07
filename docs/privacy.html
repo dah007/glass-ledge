@@ -28,10 +28,10 @@
 </div></div>
 
 <section><div class="wrap policy">
-  <p><strong>Effective 25 November 2026.</strong> This policy covers GlassLedge, the free, open-source Windows app made by dah007, however you install it (Microsoft Store or the installer on GitHub).</p>
+  <p><strong>Effective 5 December 2026.</strong> This policy covers GlassLedge, the free, open-source Windows app made by dah007, however you install it (Microsoft Store or the installer on GitHub).</p>
 
   <h2>What GlassLedge does with your data</h2>
-  <p>Nothing leaves your computer. GlassLedge has no accounts, no analytics or telemetry, no advertising, and makes no network connections of its own. It works fully offline.</p>
+  <p>Nothing leaves your computer. GlassLedge has no accounts, no analytics or telemetry, no advertising, and makes no internet connections of its own. Once installed, it works fully offline.</p>
 
   <h2>What stays on your PC</h2>
   <ul>
@@ -43,9 +43,12 @@
   <h2>Links that open your browser</h2>
   <p>The About window has links to the author's GitHub, LinkedIn and Buy Me a Coffee pages. They open in your default web browser only when you click them. Those sites have their own privacy policies, and GlassLedge shares nothing with them.</p>
 
+  <h2>Installing .NET</h2>
+  <p>GlassLedge runs on Microsoft's free .NET runtime. When you run the installer from GitHub, it checks whether .NET is already on your PC. If it isn't, the installer downloads Microsoft's .NET installer from Microsoft's servers and runs it. That download is between your PC and Microsoft, under the <a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>; GlassLedge sends nothing of yours with it. If a plugin needs a version of .NET you don't have, GlassLedge tells you, and clicking that notice opens Microsoft's download in your browser.</p>
+
   <h2>Plugins and the Search box</h2>
-  <p>Plugins are off until you turn on <strong>Allow plugins</strong> in Preferences. The Search box plugin that comes with GlassLedge sends nothing itself: when you press Search, it opens your default web browser with what you typed, and the browser sends it to the search engine under that search engine's privacy policy.</p>
-  <p>A plugin you add yourself is a separate program written by someone else. It runs with the same access as GlassLedge and is covered by its author's privacy policy, not this one. Only add plugins you trust.</p>
+  <p>Plugins are off until you turn on <strong>Allow plugins</strong> in Preferences. Each plugin widget is a small separate program that talks to GlassLedge through a connection that never leaves your PC (it listens only on <code>127.0.0.1</code>, which other computers can't reach) and needs a secret key GlassLedge gives that widget. The Search box plugin that comes with GlassLedge sends nothing itself: when you press Search, it opens your default web browser with what you typed, and the browser sends it to the search engine under that search engine's privacy policy.</p>
+  <p>A plugin you add yourself is a separate program written by someone else. It runs with your access and is covered by its author's privacy policy, not this one. Only add plugins you trust.</p>
 
   <h2>The Microsoft Store</h2>
   <p>If you get GlassLedge from the Microsoft Store, Microsoft may collect download and usage information about the Store itself under the <a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>. That is separate from GlassLedge, which receives none of it.</p>

@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace GlassLedge.PluginApi;
+namespace GlassLedge.PluginSdk;
 
 /// <summary>
 /// The names of the colours a widget's glass provides. Use them as <c>DynamicResource</c> keys (or with
