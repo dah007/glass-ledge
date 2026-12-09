@@ -84,7 +84,7 @@ public class AccessibilityPaletteTests
     [Fact]
     public void BrandHighContrast_UsesTheSystemColours()
     {
-        var palette = BrandPalette.HighContrast(window: 0x000000, windowText: 0xFFFFFF, hotTrack: 0xFFFF00, highlightText: 0x000000);
+        var palette = BrandPalette.HighContrast(window: 0x000000, windowText: 0xFFFFFF, hotTrack: 0xFFFF00, highlight: 0x00FFFF, highlightText: 0x000000);
 
         Assert.Equal(0xFF000000u, palette.Page);
         Assert.Equal(0xFFFFFFFFu, palette.Text);

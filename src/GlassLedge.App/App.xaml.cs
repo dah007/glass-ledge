@@ -26,13 +26,19 @@ public partial class App : Application
     private AppSettings _settings = null!;
     private TrayIcon? _tray;
     private AboutWindow? _about;
-    private PreferencesWindow? _preferences;
+    private ManagerWindow? _manager;
 
     /// <summary>Every open widget, in the order they were created.</summary>
     internal IReadOnlyList<FolderWindow> Widgets => _widgets;
 
     /// <summary>The settings document, shared with the plugin manager.</summary>
     internal AppSettings Settings => _settings;
+
+    /// <summary>
+    /// Raised after every save, which follows every change to a widget or a setting, wherever it was made.
+    /// The manager window uses it to keep its list up to date.
+    /// </summary>
+    internal event EventHandler? SettingsSaved;
 
     /// <summary>Finds plugins and owns their widgets.</summary>
     internal PluginManager Plugins => _plugins ??= new PluginManager(this);
@@ -53,7 +59,7 @@ public partial class App : Application
 
     internal bool WidgetsHidden => _settings.WidgetsHidden;
 
-    /// <summary>Preferences: folders open in a GlassLedge pane instead of File Explorer.</summary>
+    /// <summary>General > Open folders in GlassLedge: folders open in a GlassLedge folder view instead of File Explorer.</summary>
     internal bool OpenFoldersInPane => _settings.OpenFoldersInPane;
 
     /// <summary>
@@ -97,7 +103,7 @@ public partial class App : Application
             CreateWidget(widgetSettings);
         }
 
-        // Plugin widgets come back only when Preferences > Allow plugins is on.
+        // Plugin widgets come back only when General > Allow plugins is on.
         Plugins.Start(_settings.AllowPlugins);
 
         // Only the very first run asks for a folder; someone who removed every widget isn't nagged at each sign-in.
@@ -108,11 +114,11 @@ public partial class App : Application
 
         if (_widgets.Count == 0 && Plugins.Windows.Count == 0)
         {
-            _tray.ShowNotification("Running in the notification area. Right-click the icon to add a widget.");
+            _tray.ShowNotification("Running in the notification area. Right-click the icon to add a pane.");
         }
         else if (_settings.WidgetsHidden)
         {
-            _tray.ShowNotification("Your widgets are hidden. Click the icon to show them.");
+            _tray.ShowNotification("Your panes are hidden. Click the icon to show them.");
         }
     }
 
@@ -129,7 +135,7 @@ public partial class App : Application
     {
         var dialog = new OpenFolderDialog
         {
-            Title = "Choose a folder for the widget",
+            Title = "Choose a folder for the pane",
         };
 
         return dialog.ShowDialog() == true ? dialog.FolderName : null;
@@ -159,9 +165,11 @@ public partial class App : Application
             Size = WidgetSize.Medium,
         };
         _settings.Windows.Add(widgetSettings);
-        SaveSettings();
 
-        return CreateWidget(widgetSettings);
+        // Save once the window exists, so whoever listens to SettingsSaved (the manager) sees the new pane.
+        var widget = CreateWidget(widgetSettings);
+        SaveSettings();
+        return widget;
     }
 
     /// <summary>
@@ -170,8 +178,8 @@ public partial class App : Application
     internal void ConfirmAndRemoveWidget(FolderWindow widget)
     {
         var answer = MessageBox.Show(
-            $"Remove the \"{WidgetName.For(widget.Settings)}\" widget? The folder itself isn't touched.",
-            "Remove widget",
+            $"Remove the \"{WidgetName.For(widget.Settings)}\" pane? The folder itself isn't touched.",
+            "Remove pane",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
 
@@ -194,43 +202,41 @@ public partial class App : Application
         pane.Activate();
     }
 
-    /// <summary>Shows Preferences, or brings it forward if it's already open. Changes apply only on OK.</summary>
-    internal void ShowPreferences()
+    /// <summary>
+    /// Shows the manager window, or brings it forward if it's already open, on the given page. A pane's own
+    /// "Open GlassLedge…" passes itself, so the window opens with that pane selected.
+    /// </summary>
+    internal void ShowManager(Window? widget = null, ManagerSection section = ManagerSection.Panes)
     {
-        if (_preferences is not null)
+        if (_manager is null)
         {
-            _preferences.Activate();
-            return;
+            _manager = new ManagerWindow(this);
+            _manager.Closed += (_, _) => _manager = null;
+            _manager.Show();
         }
 
-        var packaged = StartupRegistration.IsPackaged;
-        var before = new PreferencesState(
-            !packaged && StartupRegistration.IsEnabled(),
-            _settings.OpenFoldersInPane,
-            _settings.AllowPlugins);
-
-        var window = new PreferencesWindow(before, packaged);
-        _preferences = window;
-        window.Closed += (_, _) => _preferences = null;
-        if (window.ShowDialog() != true)
+        if (_manager.WindowState == WindowState.Minimized)
         {
-            return;
+            _manager.WindowState = WindowState.Normal;
         }
 
-        var after = window.Result;
-        if (!packaged && after.StartWithWindows != before.StartWithWindows && !StartupRegistration.TrySet(after.StartWithWindows))
-        {
-            MessageBox.Show(
-                "Windows wouldn't let GlassLedge change its startup setting. The other preferences were saved.",
-                "Preferences",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-        }
+        _manager.Navigate(section, widget);
+        _manager.Activate();
+    }
 
-        _settings.OpenFoldersInPane = after.OpenFoldersInPane;
-        _settings.AllowPlugins = after.AllowPlugins;
+    /// <summary>General > Open folders in GlassLedge. Applies at once: the next folder opened uses it.</summary>
+    internal void SetOpenFoldersInPane(bool enabled)
+    {
+        _settings.OpenFoldersInPane = enabled;
         SaveSettings();
-        Plugins.SetEnabled(after.AllowPlugins);
+    }
+
+    /// <summary>General > Allow plugins. Applies at once: plugin panes come back, or close, with no restart.</summary>
+    internal void SetAllowPlugins(bool enabled)
+    {
+        _settings.AllowPlugins = enabled;
+        SaveSettings();
+        Plugins.SetEnabled(enabled);
     }
 
     /// <summary>Shows the About dialog, or brings it forward if it's already open.</summary>
@@ -302,11 +308,13 @@ public partial class App : Application
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             MessageBox.Show(
-                $"Couldn't save widget settings.\n\n{ex.Message}",
+                $"Couldn't save GlassLedge settings.\n\n{ex.Message}",
                 "GlassLedge",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }
+
+        SettingsSaved?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Creates a widget window; it's shown unless the user has hidden all widgets.</summary>

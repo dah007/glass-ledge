@@ -25,7 +25,7 @@ internal static class LayerMenu
             Header = "Always on top",
             IsCheckable = true,
             IsChecked = widget.AlwaysOnTop,
-            ToolTip = "Keep this widget above every window, including apps",
+            ToolTip = "Keep this pane above every window, including apps",
         };
         pin.Click += (_, _) => app.Layers.SetAlwaysOnTop(widget, !widget.AlwaysOnTop);
         parent.Items.Add(pin);

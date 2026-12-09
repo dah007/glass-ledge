@@ -9,7 +9,9 @@ namespace GlassLedge.Core.Services;
 public static class ColorMath
 {
     // The widget text colours, so "readable" is judged against what is actually drawn.
-    private const uint DarkText = 0xFF1C1C1E;
+    // Night (BrandPalette.Night), the same dark text WidgetPalette draws, so the choice is judged against
+    // the colour that is actually shown.
+    private const uint DarkText = 0xFF13153D;
     private const uint LightText = 0xFFFFFFFF;
 
     // A translucent colour shows the wallpaper through it; judge it as if over a mid-grey wallpaper.

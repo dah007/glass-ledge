@@ -11,8 +11,8 @@ namespace GlassLedge.App;
 
 /// <summary>
 /// The notification-area icon. Left-click hides or shows every widget; right-click (or the Menu key) opens a
-/// themed WPF menu: Add widget, Add plugin widget, Go to widget (moves keyboard focus to a widget), Close widget, Hide all,
-/// Show all, Preferences, About, Exit.
+/// themed WPF menu: Add pane (a folder or a plugin), Go to pane (moves keyboard focus to a pane), Remove pane, Hide all panes,
+/// Show all panes, Open GlassLedge (the manager window), About, Exit.
 /// </summary>
 internal sealed class TrayIcon : IDisposable
 {
@@ -21,7 +21,7 @@ internal sealed class TrayIcon : IDisposable
     private readonly App _app;
     private readonly Forms.NotifyIcon _notifyIcon;
     private readonly ContextMenu _menu;
-    private readonly MenuItem _addPluginItem = new() { Header = "Add plugin widget" };
+    private readonly MenuItem _addPaneItem = new() { Header = "Add pane" };
     private readonly MenuItem _goToWidgetItem;
     private readonly MenuItem _closeWidgetItem;
     private readonly MenuItem _hideAllItem;
@@ -31,23 +31,22 @@ internal sealed class TrayIcon : IDisposable
     {
         _app = app;
 
-        _goToWidgetItem = new MenuItem { Header = "Go to widget" };
-        _closeWidgetItem = new MenuItem { Header = "Close widget" };
-        _hideAllItem = MenuEntry("Hide all", (_, _) => _app.HideAllWidgets());
-        _showAllItem = MenuEntry("Show all", (_, _) => _app.ShowAllWidgets());
+        _goToWidgetItem = new MenuItem { Header = "Go to pane" };
+        _closeWidgetItem = new MenuItem { Header = "Remove pane" };
+        _hideAllItem = MenuEntry("Hide all panes", (_, _) => _app.HideAllWidgets());
+        _showAllItem = MenuEntry("Show all panes", (_, _) => _app.ShowAllWidgets());
 
         _menu = new ContextMenu { Placement = PlacementMode.MousePoint };
         _menu.SetResourceReference(Control.BackgroundProperty, BrandTheme.MenuBrushKey);
         _menu.SetResourceReference(Control.BorderBrushProperty, BrandTheme.HairlineBrushKey);
-        _menu.Items.Add(MenuEntry("Add widget…", (_, _) => _app.AddWidget()));
-        _menu.Items.Add(_addPluginItem);
+        _menu.Items.Add(_addPaneItem);
         _menu.Items.Add(_goToWidgetItem);
         _menu.Items.Add(_closeWidgetItem);
         _menu.Items.Add(new Separator());
         _menu.Items.Add(_hideAllItem);
         _menu.Items.Add(_showAllItem);
         _menu.Items.Add(new Separator());
-        _menu.Items.Add(MenuEntry("Preferences…", (_, _) => _app.ShowPreferences()));
+        _menu.Items.Add(MenuEntry("Open GlassLedge…", (_, _) => _app.ShowManager()));
         _menu.Items.Add(MenuEntry("About", (_, _) => _app.ShowAbout()));
         _menu.Items.Add(MenuEntry("Exit", (_, _) => _app.Shutdown()));
 
@@ -118,7 +117,7 @@ internal sealed class TrayIcon : IDisposable
             _closeWidgetItem.Items.Add(MenuEntry(pluginLabels[i], (_, _) => _app.Plugins.Remove(window)));
         }
 
-        PluginMenu.Fill(_addPluginItem, _app);
+        PluginMenu.Fill(_addPaneItem, _app);
 
         // Moving keyboard focus to a hidden widget would show nothing, so it waits for "Show all".
         var any = widgets.Count + pluginWindows.Count > 0;

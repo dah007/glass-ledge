@@ -1,8 +1,8 @@
 # Troubleshooting plugins
 
-## "Add plugin widget" says "Turn on plugins in Preferences…"
+## "Add pane" says "Turn on plugins…"
 
-**Allow plugins** is off. Preferences > Allow plugins > **OK**.
+**Allow plugins** is off. Choose that entry (or **Open GlassLedge…**), and on the **General** page turn on **Allow plugins**.
 
 ## "No plugins found", or your plugin isn't in the list
 
@@ -25,7 +25,7 @@ GlassLedge skips a plugin that fails any of these checks without saying why, so 
 | `…doesn't implement IWidgetPlugin` | The class doesn't implement `IWidgetPlugin`, or it was built against a different copy of `GlassLedge.PluginApi`. Make sure the project reference has `<Private>false</Private>` and that no `GlassLedge.PluginApi.dll` sits in the plugin folder. |
 | `…needs a public parameterless constructor` | Add one. |
 | `couldn't be loaded` | The file isn't a .NET assembly, or it targets a different framework. Target `net10.0-windows` with `UseWPF`. |
-| a message from your own code | An exception in your constructor or `CreateBody`. Fix it, rebuild, copy, and add the widget again. |
+| a message from your own code | An exception in your constructor or `CreateBody`. Fix it, rebuild, copy, and add the pane again. |
 
 ## It loads, but looks wrong
 

@@ -56,7 +56,20 @@ places them in its tree varies by machine. So the tests find the app's windows w
 (by process ID) and wrap each handle with UI Automation.
 Driving the system tray's notification-area menu is intentionally out of scope (too
 inconsistent across machines/CI runners to automate reliably), as is the native folder-picker
-dialog used by "Add widget" and "Change folder".
+dialog used by "Add pane > Folder…" and "Change folder".
+
+## Retaking the screenshots
+
+```powershell
+.\build\take-screenshots.ps1
+```
+
+This builds the solution and runs `ScreenshotTests` (`tests/GlassLedge.E2E`, category `Screenshots`). It launches
+the app on a sample desktop (four folder panes over sample folders, plus the Search box and Clock plugins), opens
+each menu and window, and saves the pictures to `screenshots/`, copying the ones the website uses to `docs/assets/`.
+It drives the real mouse and keyboard and presses Win+D first, so leave the PC alone while it runs. It uses a
+throwaway settings folder, so your own panes aren't touched. The test does nothing unless `GLASSLEDGE_SCREENSHOTS=1`
+(the script sets it), so CI and ordinary test runs pass straight through it. `installer-startup.png` isn't covered.
 
 ## Continuous integration
 

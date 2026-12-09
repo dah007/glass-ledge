@@ -1,0 +1,563 @@
+<Window x:Class="GlassLedge.App.ManagerWindow"
+        x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="GlassLedge"
+        Width="1000"
+        Height="700"
+        MinWidth="920"
+        MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Icon="pack://application:,,,/Assets/app.ico"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        Background="{DynamicResource BrandPageBrush}"
+        Foreground="{DynamicResource BrandTextBrush}">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="BrandStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Text -->
+            <Style x:Key="PageTitleStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="28" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{DynamicResource BrandTextBrush}" />
+            </Style>
+            <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{DynamicResource BrandTextBrush}" />
+            </Style>
+            <Style x:Key="RowTitleStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{DynamicResource BrandTextBrush}" />
+            </Style>
+            <Style x:Key="RowDetailStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12.5" />
+                <Setter Property="LineHeight" Value="18" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Foreground" Value="{DynamicResource BrandSecondaryTextBrush}" />
+            </Style>
+
+            <!-- The icon tiles beside the General switches, the same as the old Preferences window. -->
+            <Style x:Key="IconTileStyle" TargetType="Border">
+                <Setter Property="Width" Value="36" />
+                <Setter Property="Height" Value="36" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Margin" Value="0,0,14,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Background" Value="{DynamicResource BrandFooterBrush}" />
+            </Style>
+            <Style x:Key="IconPathStyle" TargetType="Path">
+                <Setter Property="Stretch" Value="Uniform" />
+                <Setter Property="Width" Value="20" />
+                <Setter Property="Height" Value="20" />
+                <Setter Property="Stroke" Value="{DynamicResource BrandFocusBrush}" />
+                <Setter Property="StrokeThickness" Value="1.75" />
+                <Setter Property="StrokeStartLineCap" Value="Round" />
+                <Setter Property="StrokeEndLineCap" Value="Round" />
+                <Setter Property="StrokeLineJoin" Value="Round" />
+            </Style>
+
+            <!-- Sidebar entries: a radio button per page. -->
+            <Style x:Key="NavItemStyle" TargetType="RadioButton">
+                <Setter Property="Foreground" Value="{DynamicResource BrandTextBrush}" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="Margin" Value="0,0,0,2" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="Root"
+                                    Background="Transparent"
+                                    BorderBrush="Transparent"
+                                    BorderThickness="2"
+                                    CornerRadius="8"
+                                    Padding="12,8">
+                                <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource BrandFooterBrush}" />
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource BrandHairlineBrush}" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource BrandFocusBrush}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- The size picker: one segment per size, the chosen one in the primary colour. -->
+            <Style x:Key="SegmentStyle" TargetType="RadioButton">
+                <Setter Property="Foreground" Value="{DynamicResource BrandTextBrush}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="MinHeight" Value="32" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="Root"
+                                    Background="Transparent"
+                                    BorderBrush="Transparent"
+                                    BorderThickness="2"
+                                    CornerRadius="6"
+                                    Padding="12,4">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource BrandFooterBrush}" />
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource BrandPrimaryBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource BrandOnPrimaryBrush}" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource BrandFocusBrush}" />
+                                </Trigger>
+                                <!-- On the primary fill the coral ring would be faint; use the ring made for it. -->
+                                <MultiTrigger>
+                                    <MultiTrigger.Conditions>
+                                        <Condition Property="IsChecked" Value="True" />
+                                        <Condition Property="IsKeyboardFocused" Value="True" />
+                                    </MultiTrigger.Conditions>
+                                    <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource BrandOnPrimaryFocusBrush}" />
+                                </MultiTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- One row of the widget list. -->
+            <Style x:Key="WidgetItemStyle" TargetType="ListBoxItem">
+                <Setter Property="Foreground" Value="{DynamicResource BrandTextBrush}" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Border x:Name="Root"
+                                    Margin="4,2"
+                                    Background="Transparent"
+                                    BorderBrush="Transparent"
+                                    BorderThickness="2"
+                                    CornerRadius="8"
+                                    Padding="10,8">
+                                <ContentPresenter />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource BrandFooterBrush}" />
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource BrandHairlineBrush}" />
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource BrandFocusBrush}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Remove: an outlined button in the warning colour. -->
+            <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource BrandSecondaryButtonStyle}">
+                <Setter Property="Foreground" Value="{DynamicResource BrandFocusBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource BrandFocusBrush}" />
+            </Style>
+
+            <Style x:Key="CardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource BrandRowBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource BrandHairlineBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="12" />
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ===== Sidebar ===== -->
+        <Border Grid.Column="0"
+                Background="{DynamicResource BrandFooterBrush}"
+                BorderBrush="{DynamicResource BrandHairlineBrush}"
+                BorderThickness="0,0,1,0">
+            <DockPanel Margin="12,20,12,16">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,0,0,20">
+                    <Image Source="pack://application:,,,/Assets/app-256.png"
+                           Width="28"
+                           Height="28"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" FontSize="16" Foreground="{DynamicResource BrandTextBrush}">
+                        <Run Text="Glass" FontWeight="Light" /><Run Text="Ledge" FontWeight="Bold" />
+                    </TextBlock>
+                </StackPanel>
+
+                <Button DockPanel.Dock="Bottom"
+                        Content="About GlassLedge"
+                        HorizontalAlignment="Stretch"
+                        Style="{StaticResource BrandSecondaryButtonStyle}"
+                        Click="About_Click" />
+
+                <StackPanel AutomationProperties.Name="Sections">
+                    <RadioButton x:Name="PanesNav"
+                                 GroupName="ManagerNav"
+                                 Content="_Panes"
+                                 IsChecked="True"
+                                 Style="{StaticResource NavItemStyle}"
+                                 Checked="Nav_Checked" />
+                    <RadioButton x:Name="GeneralNav"
+                                 GroupName="ManagerNav"
+                                 Content="_General"
+                                 Style="{StaticResource NavItemStyle}"
+                                 Checked="Nav_Checked" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ===== Panes page ===== -->
+        <Grid x:Name="PanesPage" Grid.Column="1" Margin="32,28,32,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <DockPanel Margin="0,0,0,20">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <Button x:Name="HideAllButton"
+                            Content="Hide all"
+                            MinWidth="96"
+                            Style="{StaticResource BrandSecondaryButtonStyle}"
+                            Click="HideAll_Click" />
+                    <Button x:Name="AddPaneButton"
+                            Content="_Add pane ▾"
+                            MinWidth="120"
+                            Margin="8,0,0,0"
+                            Style="{StaticResource BrandPrimaryButtonStyle}"
+                            AutomationProperties.Name="Add pane"
+                            Click="AddPane_Click" />
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="Panes" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock x:Name="CountText"
+                               Margin="0,2,0,0"
+                               FontSize="14"
+                               Foreground="{DynamicResource BrandSecondaryTextBrush}" />
+                </StackPanel>
+            </DockPanel>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="220" />
+                    <ColumnDefinition Width="20" />
+                    <ColumnDefinition Width="380" />
+                </Grid.ColumnDefinitions>
+
+                <!-- The list -->
+                <Border Style="{StaticResource CardStyle}" Padding="2,4">
+                    <Grid>
+                        <ListBox x:Name="WidgetList"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 ItemContainerStyle="{StaticResource WidgetItemStyle}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 AutomationProperties.Name="Panes"
+                                 SelectionChanged="WidgetList_SelectionChanged">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Left"
+                                                Width="36"
+                                                Height="36"
+                                                Margin="0,0,12,0"
+                                                CornerRadius="10"
+                                                Background="{DynamicResource BrandFooterBrush}">
+                                            <Path Data="{Binding Icon}" Style="{StaticResource IconPathStyle}" />
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}"
+                                                       FontSize="14"
+                                                       FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Detail}"
+                                                       FontSize="12"
+                                                       Foreground="{DynamicResource BrandSecondaryTextBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock x:Name="EmptyListText"
+                                   Visibility="Collapsed"
+                                   Margin="20"
+                                   FontSize="14"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource BrandSecondaryTextBrush}"
+                                   Text="No panes yet. Choose Add pane to put a folder, a clock or a search box on your desktop." />
+                    </Grid>
+                </Border>
+
+                <!-- The selected widget -->
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <Grid>
+                        <ScrollViewer x:Name="DetailPanel" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="20">
+                                <TextBlock x:Name="DetailTitle"
+                                           FontSize="18"
+                                           FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Margin="0,2,0,4"
+                                           Style="{StaticResource RowDetailStyle}"
+                                           Text="Changes show on the desktop as you make them." />
+
+                                <StackPanel x:Name="FolderRow" Margin="0,16,0,0">
+                                    <TextBlock Text="Folder" Style="{StaticResource FieldLabelStyle}" />
+                                    <DockPanel Margin="0,6,0,0">
+                                        <Button DockPanel.Dock="Right"
+                                                Content="_Change…"
+                                                Margin="8,0,0,0"
+                                                Style="{StaticResource BrandSecondaryButtonStyle}"
+                                                Click="ChangeFolder_Click" />
+                                        <TextBlock x:Name="FolderPathText"
+                                                   VerticalAlignment="Center"
+                                                   Style="{StaticResource RowDetailStyle}"
+                                                   TextWrapping="NoWrap"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                                    </DockPanel>
+                                </StackPanel>
+
+                                <StackPanel x:Name="NameRow" Margin="0,16,0,0">
+                                    <Label Content="_Name"
+                                           Target="{Binding ElementName=NameBox}"
+                                           Padding="0"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource BrandTextBrush}" />
+                                    <TextBox x:Name="NameBox"
+                                             Margin="0,6,0,0"
+                                             FontSize="14"
+                                             MaxLength="64"
+                                             AutomationProperties.Name="Pane name"
+                                             KeyDown="NameBox_KeyDown"
+                                             LostKeyboardFocus="NameBox_LostKeyboardFocus" />
+                                    <TextBlock Margin="0,4,0,0"
+                                               Style="{StaticResource RowDetailStyle}"
+                                               Text="Leave it empty to use the folder's name." />
+                                </StackPanel>
+
+                                <StackPanel x:Name="SizeRow" Margin="0,16,0,0">
+                                    <TextBlock Text="Size" Style="{StaticResource FieldLabelStyle}" />
+                                    <Border Margin="0,6,0,0"
+                                            HorizontalAlignment="Left"
+                                            Padding="2"
+                                            CornerRadius="8"
+                                            Background="{DynamicResource BrandFooterBrush}"
+                                            BorderBrush="{DynamicResource BrandHairlineBrush}"
+                                            BorderThickness="1">
+                                        <StackPanel Orientation="Horizontal" AutomationProperties.Name="Size">
+                                            <RadioButton x:Name="SizeSmall" GroupName="WidgetSize" Tag="Small" Content="Small"
+                                                         Style="{StaticResource SegmentStyle}" Checked="Size_Checked" />
+                                            <RadioButton x:Name="SizeMedium" GroupName="WidgetSize" Tag="Medium" Content="Medium"
+                                                         Style="{StaticResource SegmentStyle}" Checked="Size_Checked" />
+                                            <RadioButton x:Name="SizeLarge" GroupName="WidgetSize" Tag="Large" Content="Large"
+                                                         Style="{StaticResource SegmentStyle}" Checked="Size_Checked" />
+                                            <RadioButton x:Name="SizeExtraLarge" GroupName="WidgetSize" Tag="ExtraLarge" Content="Extra large"
+                                                         Style="{StaticResource SegmentStyle}" Checked="Size_Checked" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel x:Name="ColorRow" Margin="0,16,0,0">
+                                    <TextBlock Text="Color" Style="{StaticResource FieldLabelStyle}" />
+                                    <DockPanel Margin="0,6,0,0">
+                                        <Border x:Name="ColorSwatch"
+                                                DockPanel.Dock="Left"
+                                                Width="24"
+                                                Height="24"
+                                                Margin="0,0,10,0"
+                                                CornerRadius="12"
+                                                BorderThickness="1"
+                                                BorderBrush="{DynamicResource BrandSecondaryTextBrush}" />
+                                        <Button x:Name="ResetColorButton"
+                                                DockPanel.Dock="Right"
+                                                Content="_Reset"
+                                                Margin="8,0,0,0"
+                                                Style="{StaticResource BrandSecondaryButtonStyle}"
+                                                Click="ResetColor_Click" />
+                                        <Button DockPanel.Dock="Right"
+                                                Content="C_hoose…"
+                                                Margin="8,0,0,0"
+                                                Style="{StaticResource BrandSecondaryButtonStyle}"
+                                                Click="ChooseColor_Click" />
+                                        <TextBlock x:Name="ColorText"
+                                                   VerticalAlignment="Center"
+                                                   Style="{StaticResource RowDetailStyle}"
+                                                   TextWrapping="NoWrap"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
+                                </StackPanel>
+
+                                <Border x:Name="SwitchCard" Margin="0,20,0,0" Padding="2" Style="{StaticResource CardStyle}">
+                                    <StackPanel>
+                                        <CheckBox x:Name="GlossSwitch"
+                                                  Style="{StaticResource BrandSwitchRowStyle}"
+                                                  AutomationProperties.Name="Glossy"
+                                                  Click="Gloss_Click">
+                                            <StackPanel>
+                                                <TextBlock Text="Glossy" Style="{StaticResource RowTitleStyle}" />
+                                                <TextBlock Text="A glassy sheen over the pane." Style="{StaticResource RowDetailStyle}" />
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <Rectangle x:Name="CollapseDivider" Height="1" Margin="14,0" Fill="{DynamicResource BrandHairlineBrush}" />
+                                        <CheckBox x:Name="CollapseSwitch"
+                                                  Style="{StaticResource BrandSwitchRowStyle}"
+                                                  AutomationProperties.Name="Collapsed"
+                                                  Click="Collapse_Click">
+                                            <StackPanel>
+                                                <TextBlock Text="Collapsed" Style="{StaticResource RowTitleStyle}" />
+                                                <TextBlock Text="Show only the title row." Style="{StaticResource RowDetailStyle}" />
+                                            </StackPanel>
+                                        </CheckBox>
+                                    </StackPanel>
+                                </Border>
+
+                                <WrapPanel Margin="0,20,0,0">
+                                    <Button Content="_Show on desktop"
+                                            Margin="0,0,8,8"
+                                            Style="{StaticResource BrandSecondaryButtonStyle}"
+                                            Click="ShowOnDesktop_Click" />
+                                    <Button Content="Re_move pane"
+                                            Margin="0,0,8,8"
+                                            Style="{StaticResource DangerButtonStyle}"
+                                            Click="Remove_Click" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <TextBlock x:Name="NoSelectionText"
+                                   Visibility="Collapsed"
+                                   Margin="20"
+                                   Style="{StaticResource RowDetailStyle}"
+                                   Text="Pick a pane in the list to change it." />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- ===== General page: what used to be Preferences, applied as soon as it changes ===== -->
+        <ScrollViewer x:Name="GeneralPage"
+                      Grid.Column="1"
+                      Visibility="Collapsed"
+                      VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="32,28,32,24" MaxWidth="640" HorizontalAlignment="Left">
+                <TextBlock Text="General" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Margin="0,2,0,20"
+                           FontSize="14"
+                           Foreground="{DynamicResource BrandSecondaryTextBrush}"
+                           Text="These apply as soon as you change them." />
+
+                <Border Style="{StaticResource CardStyle}" Padding="2">
+                    <StackPanel>
+                        <CheckBox x:Name="StartSwitch"
+                                  Style="{StaticResource BrandSwitchRowStyle}"
+                                  AutomationProperties.Name="Start with Windows"
+                                  Click="StartSwitch_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Style="{StaticResource IconTileStyle}">
+                                    <Path Style="{StaticResource IconPathStyle}"
+                                          Data="M12,3 L12,11 M6.3,6.3 A8,8 0 1 0 17.7,6.3" />
+                                </Border>
+                                <StackPanel Width="440" VerticalAlignment="Center">
+                                    <TextBlock Text="Start with Windows" Style="{StaticResource RowTitleStyle}" />
+                                    <TextBlock x:Name="StartDetail"
+                                               Style="{StaticResource RowDetailStyle}"
+                                               Text="Open GlassLedge in the tray when you sign in to Windows." />
+                                </StackPanel>
+                            </StackPanel>
+                        </CheckBox>
+
+                        <Rectangle Height="1" Margin="64,0,0,0" Fill="{DynamicResource BrandHairlineBrush}" />
+
+                        <CheckBox x:Name="PaneSwitch"
+                                  Style="{StaticResource BrandSwitchRowStyle}"
+                                  AutomationProperties.Name="Open folders in GlassLedge"
+                                  Click="PaneSwitch_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Style="{StaticResource IconTileStyle}">
+                                    <Path Style="{StaticResource IconPathStyle}"
+                                          Data="M3,7 A3,3 0 0 1 6,4 L18,4 A3,3 0 0 1 21,7 L21,17 A3,3 0 0 1 18,20 L6,20 A3,3 0 0 1 3,17 Z M9,4 L9,20" />
+                                </Border>
+                                <StackPanel Width="440" VerticalAlignment="Center">
+                                    <TextBlock Text="Open folders in GlassLedge" Style="{StaticResource RowTitleStyle}" />
+                                    <TextBlock Style="{StaticResource RowDetailStyle}"
+                                               Text="Double-click a folder to browse it in a GlassLedge folder view instead of File Explorer. Files still open in their own app." />
+                                </StackPanel>
+                            </StackPanel>
+                        </CheckBox>
+
+                        <Rectangle Height="1" Margin="64,0,0,0" Fill="{DynamicResource BrandHairlineBrush}" />
+
+                        <CheckBox x:Name="PluginsSwitch"
+                                  Style="{StaticResource BrandSwitchRowStyle}"
+                                  AutomationProperties.Name="Allow plugins"
+                                  Click="PluginsSwitch_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Style="{StaticResource IconTileStyle}">
+                                    <Path Style="{StaticResource IconPathStyle}"
+                                          Data="M9,3 L9,8 M15,3 L15,8 M7,8 L17,8 L17,11 A5,5 0 0 1 7,11 Z M12,16 L12,21" />
+                                </Border>
+                                <StackPanel Width="440" VerticalAlignment="Center">
+                                    <TextBlock Text="Allow plugins" Style="{StaticResource RowTitleStyle}" />
+                                    <TextBlock Style="{StaticResource RowDetailStyle}"
+                                               Text="Let GlassLedge load plugins from your plugins folder. Off by default." />
+                                </StackPanel>
+                            </StackPanel>
+                        </CheckBox>
+                    </StackPanel>
+                </Border>
+
+                <!-- Plugins run code, so turning the switch on shows a plain warning. -->
+                <Border Margin="0,12,0,0"
+                        Padding="12,10"
+                        CornerRadius="10"
+                        BorderThickness="1"
+                        BorderBrush="{DynamicResource BrandFocusBrush}"
+                        Background="{DynamicResource BrandFooterBrush}"
+                        AutomationProperties.Name="Plugin warning">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=PluginsSwitch}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock Style="{StaticResource RowDetailStyle}"
+                               Foreground="{DynamicResource BrandFocusBrush}"
+                               Text="Plugins can run code on your PC. Turn this on only for plugins you trust." />
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

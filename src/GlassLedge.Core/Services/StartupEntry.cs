@@ -2,7 +2,7 @@ namespace GlassLedge.Core.Services;
 
 /// <summary>
 /// The per-user "Run" registry entry that starts GlassLedge at sign-in. The installer writes the same value,
-/// so the Preferences switch and the installer's startup task stay in step.
+/// so the manager's Start with Windows switch and the installer's startup task stay in step.
 /// </summary>
 public static class StartupEntry
 {

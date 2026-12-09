@@ -23,7 +23,7 @@ public sealed class BrandThemeTests
         AssertBrush(resources, BrandTheme.FooterBrushKey, BrandPalette.Dark.Footer);
         AssertBrush(resources, BrandTheme.FocusBrushKey, BrandPalette.Dark.Focus);
         AssertBrush(resources, BrandTheme.MenuBrushKey, BrandPalette.Dark.Menu);
-        AssertBrush(resources, BrandTheme.OnAmberFocusBrushKey, BrandPalette.Dark.OnAmberFocus);
+        AssertBrush(resources, BrandTheme.OnPrimaryFocusBrushKey, BrandPalette.Dark.OnPrimaryFocus);
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public sealed class BrandThemeTests
         BrandTheme.Apply(light, BrandPalette.Light);
         BrandTheme.Apply(dark, BrandPalette.Dark);
 
-        AssertBrush(light, BrandTheme.PageBrushKey, BrandPalette.Frost);
+        AssertBrush(light, BrandTheme.PageBrushKey, BrandPalette.Mist);
         AssertBrush(dark, BrandTheme.PageBrushKey, BrandPalette.Dusk);
         Assert.NotEqual(
             Assert.IsType<SolidColorBrush>(light[BrandTheme.TextBrushKey]).Color,
@@ -45,16 +45,31 @@ public sealed class BrandThemeTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void Apply_PrimaryButtonIsAmberWithGraphiteText_InBothThemes(bool light)
+    public void Apply_PrimaryButtonFollowsThePalette(bool light)
     {
         var resources = new ResourceDictionary();
+        var palette = BrandPalette.For(light);
 
-        BrandTheme.Apply(resources, BrandPalette.For(light));
+        BrandTheme.Apply(resources, palette);
 
-        AssertBrush(resources, BrandTheme.AmberBrushKey, BrandPalette.Amber);
-        AssertBrush(resources, BrandTheme.AmberHoverBrushKey, BrandPalette.AmberHover);
-        AssertBrush(resources, BrandTheme.AmberPressedBrushKey, BrandPalette.AmberPressed);
-        AssertBrush(resources, BrandTheme.OnAmberBrushKey, BrandPalette.Graphite);
+        AssertBrush(resources, BrandTheme.PrimaryBrushKey, palette.Primary);
+        AssertBrush(resources, BrandTheme.PrimaryHoverBrushKey, palette.PrimaryHover);
+        AssertBrush(resources, BrandTheme.PrimaryPressedBrushKey, palette.PrimaryPressed);
+        AssertBrush(resources, BrandTheme.OnPrimaryBrushKey, palette.OnPrimary);
+    }
+
+    [Fact]
+    public void Apply_PrimaryButtonIsDeepIndigoInLightModeAndPeriwinkleInDark()
+    {
+        var light = new ResourceDictionary();
+        var dark = new ResourceDictionary();
+
+        BrandTheme.Apply(light, BrandPalette.Light);
+        BrandTheme.Apply(dark, BrandPalette.Dark);
+
+        AssertBrush(light, BrandTheme.PrimaryBrushKey, BrandPalette.DeepIndigo);
+        AssertBrush(dark, BrandTheme.PrimaryBrushKey, BrandPalette.Periwinkle);
+        AssertBrush(dark, BrandTheme.OnPrimaryBrushKey, BrandPalette.Night);
     }
 
     private static void AssertBrush(ResourceDictionary resources, string key, uint expectedArgb)

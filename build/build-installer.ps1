@@ -52,6 +52,12 @@ if (-not $iscc) { throw 'Inno Setup not found. Install it with: winget install J
 $publishDir = Join-Path $root "artifacts\publish\$runtime"
 if (Test-Path $publishDir) { Remove-Item $publishDir -Recurse -Force }
 
+# Only the plugins the app project references belong in the installer. Publishing copies everything staged in
+# artifacts\plugins\Release, so clear it first: a plugin built earlier (on another branch, or since dropped
+# from the project) can't ride along. Publishing rebuilds and restages the referenced plugins.
+$stagedPlugins = Join-Path $root 'artifacts\plugins\Release'
+if (Test-Path $stagedPlugins) { Remove-Item $stagedPlugins -Recurse -Force }
+
 if (-not $SkipTests) {
     Invoke-Native 'Running tests' {
         dotnet test (Join-Path $root 'tests\GlassLedge.Tests\GlassLedge.Tests.csproj') -c Release

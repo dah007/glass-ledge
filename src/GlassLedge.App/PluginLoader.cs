@@ -11,7 +11,7 @@ internal sealed class PluginLoadException(string message, Exception? inner = nul
 
 /// <summary>
 /// Loads a plugin's assembly and makes its <see cref="IWidgetPlugin"/>. This is the only place plugin code
-/// is loaded, and it is only called when Preferences > Allow plugins is on.
+/// is loaded, and it is only called when General > Allow plugins is on.
 /// </summary>
 internal static class PluginLoader
 {

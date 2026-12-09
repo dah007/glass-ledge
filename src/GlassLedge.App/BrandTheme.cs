@@ -18,13 +18,13 @@ internal static class BrandTheme
     public const string FooterBrushKey = "BrandFooterBrush";
     public const string FocusBrushKey = "BrandFocusBrush";
     public const string MenuBrushKey = "BrandMenuBrush";
-    public const string OnAmberFocusBrushKey = "BrandOnAmberFocusBrush";
 
-    // The same in light and dark: the primary button is always amber with graphite text.
-    public const string AmberBrushKey = "BrandAmberBrush";
-    public const string AmberHoverBrushKey = "BrandAmberHoverBrush";
-    public const string AmberPressedBrushKey = "BrandAmberPressedBrush";
-    public const string OnAmberBrushKey = "BrandOnAmberBrush";
+    // The primary button and switches: deep indigo with white text in light mode, periwinkle with night text in dark.
+    public const string PrimaryBrushKey = "BrandPrimaryBrush";
+    public const string PrimaryHoverBrushKey = "BrandPrimaryHoverBrush";
+    public const string PrimaryPressedBrushKey = "BrandPrimaryPressedBrush";
+    public const string OnPrimaryBrushKey = "BrandOnPrimaryBrush";
+    public const string OnPrimaryFocusBrushKey = "BrandOnPrimaryFocusBrush";
 
     /// <summary>Applies the palette for the current Windows light/dark setting, or the system colours in High Contrast.</summary>
     public static void Apply(ResourceDictionary resources)
@@ -35,26 +35,19 @@ internal static class BrandTheme
             return;
         }
 
-        var highlightText = WidgetTheme.ToArgb(SystemColors.HighlightTextColor);
-        ApplyPalette(resources, BrandPalette.HighContrast(
+        // The primary button takes the system highlight pair instead of the brand indigo.
+        Apply(resources, BrandPalette.HighContrast(
             WidgetTheme.ToArgb(SystemColors.WindowColor),
             WidgetTheme.ToArgb(SystemColors.WindowTextColor),
             WidgetTheme.ToArgb(SystemColors.HotTrackColor),
-            highlightText));
-
-        // The primary button takes the system highlight pair instead of amber and graphite.
-        var highlight = WidgetTheme.ToArgb(SystemColors.HighlightColor);
-        ApplyAmber(resources, highlight, highlight, highlight, highlightText);
+            WidgetTheme.ToArgb(SystemColors.HighlightColor),
+            WidgetTheme.ToArgb(SystemColors.HighlightTextColor)));
     }
 
     public static void Apply(ResourceDictionary resources, BrandPalette palette)
     {
-        ApplyPalette(resources, palette);
-        ApplyAmber(resources, BrandPalette.Amber, BrandPalette.AmberHover, BrandPalette.AmberPressed, BrandPalette.Graphite);
-    }
+        ArgumentNullException.ThrowIfNull(palette);
 
-    private static void ApplyPalette(ResourceDictionary resources, BrandPalette palette)
-    {
         resources[PageBrushKey] = WidgetTheme.ToBrush(palette.Page);
         resources[TextBrushKey] = WidgetTheme.ToBrush(palette.Text);
         resources[SecondaryTextBrushKey] = WidgetTheme.ToBrush(palette.SecondaryText);
@@ -63,14 +56,10 @@ internal static class BrandTheme
         resources[FooterBrushKey] = WidgetTheme.ToBrush(palette.Footer);
         resources[FocusBrushKey] = WidgetTheme.ToBrush(palette.Focus);
         resources[MenuBrushKey] = WidgetTheme.ToBrush(palette.Menu);
-        resources[OnAmberFocusBrushKey] = WidgetTheme.ToBrush(palette.OnAmberFocus);
-    }
-
-    private static void ApplyAmber(ResourceDictionary resources, uint fill, uint hover, uint pressed, uint text)
-    {
-        resources[AmberBrushKey] = WidgetTheme.ToBrush(fill);
-        resources[AmberHoverBrushKey] = WidgetTheme.ToBrush(hover);
-        resources[AmberPressedBrushKey] = WidgetTheme.ToBrush(pressed);
-        resources[OnAmberBrushKey] = WidgetTheme.ToBrush(text);
+        resources[PrimaryBrushKey] = WidgetTheme.ToBrush(palette.Primary);
+        resources[PrimaryHoverBrushKey] = WidgetTheme.ToBrush(palette.PrimaryHover);
+        resources[PrimaryPressedBrushKey] = WidgetTheme.ToBrush(palette.PrimaryPressed);
+        resources[OnPrimaryBrushKey] = WidgetTheme.ToBrush(palette.OnPrimary);
+        resources[OnPrimaryFocusBrushKey] = WidgetTheme.ToBrush(palette.OnPrimaryFocus);
     }
 }

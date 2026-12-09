@@ -23,11 +23,13 @@ public sealed class IsolatedAppEnvironment : IDisposable
     /// Writes a settings file (unless <paramref name="seedSettings"/> is false) and launches the
     /// app pointed at this isolated environment. Writing a settings file up front — even an empty
     /// one — keeps the app from treating the launch as a first run and popping the folder picker.
+    /// <paramref name="configure"/> can set anything else in the seeded settings (plugin panes, for example).
     /// </summary>
     public Process Launch(
         IEnumerable<FolderWindowSettings>? widgets = null,
         bool widgetsHidden = false,
-        bool seedSettings = true)
+        bool seedSettings = true,
+        Action<AppSettings>? configure = null)
     {
         if (seedSettings)
         {
@@ -36,6 +38,8 @@ public sealed class IsolatedAppEnvironment : IDisposable
             {
                 settings.Windows.AddRange(widgets);
             }
+
+            configure?.Invoke(settings);
 
             new JsonSettingsStore(SettingsFilePath).Save(settings);
         }

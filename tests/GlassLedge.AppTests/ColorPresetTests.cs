@@ -21,11 +21,13 @@ public sealed class ColorPresetTests
     {
         var rgb = ColorPickerWindow.Presets.ToDictionary(p => p.Name, p => p.Rgb, StringComparer.Ordinal);
 
-        Assert.Equal(BrandPalette.Amber & 0xFFFFFFu, rgb["Amber"]);
-        Assert.Equal(BrandPalette.Dusk & 0xFFFFFFu, rgb["Dusk"]);
-        Assert.Equal(BrandPalette.Graphite & 0xFFFFFFu, rgb["Graphite"]);
-        Assert.Equal(BrandPalette.Frost & 0xFFFFFFu, rgb["Frost"]);
-        Assert.Equal(BrandPalette.Haze & 0xFFFFFFu, rgb["Haze"]);
+        Assert.Equal(BrandPalette.Coral & 0xFFFFFFu, rgb["Coral"]);
+        Assert.Equal(BrandPalette.Night & 0xFFFFFFu, rgb["Night"]);
+        Assert.Equal(BrandPalette.Indigo & 0xFFFFFFu, rgb["Indigo"]);
+        Assert.Equal(BrandPalette.Periwinkle & 0xFFFFFFu, rgb["Periwinkle"]);
+        Assert.Equal(BrandPalette.Ink & 0xFFFFFFu, rgb["Ink"]);
+        Assert.Equal(BrandPalette.Mist & 0xFFFFFFu, rgb["Mist"]);
+        Assert.Equal(BrandPalette.CoralDeep & 0xFFFFFFu, rgb["Brick"]);
     }
 
     [Fact]

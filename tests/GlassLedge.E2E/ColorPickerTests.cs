@@ -29,13 +29,13 @@ public sealed class ColorPickerTests
 
         AppAutomation.ClickContextMenuItem(window, automation, "Color…");
 
-        var colorPicker = AppAutomation.FindWindowByTitle(process, automation, "Widget color", TimeSpan.FromSeconds(5));
+        var colorPicker = AppAutomation.FindWindowByTitle(process, automation, "Pane color", TimeSpan.FromSeconds(5));
 
-        var amberPreset = Retry.WhileNull(
-            () => colorPicker.FindFirstDescendant(cf => cf.ByName("Amber")),
+        var coralPreset = Retry.WhileNull(
+            () => colorPicker.FindFirstDescendant(cf => cf.ByName("Coral")),
             TimeSpan.FromSeconds(5)).Result
-            ?? throw new InvalidOperationException("The \"Amber\" preset swatch wasn't found.");
-        amberPreset.Click();
+            ?? throw new InvalidOperationException("The \"Coral\" preset swatch wasn't found.");
+        coralPreset.Click();
 
         var okButton = colorPicker.FindFirstDescendant(cf =>
             cf.ByControlType(ControlType.Button).And(cf.ByName("OK")));

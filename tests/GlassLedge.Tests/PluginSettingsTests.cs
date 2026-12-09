@@ -4,6 +4,9 @@ using GlassLedge.TestSupport;
 
 namespace GlassLedge.Tests;
 
+// PluginFolders_AreBesideTheSettingsFileAndTheExecutable sets GLASSLEDGE_SETTINGS_DIR, which is process-wide:
+// in this collection it never runs alongside the other tests that set or read it.
+[Collection("EnvironmentVariables")]
 public sealed class PluginSettingsTests
 {
     [Fact]

@@ -21,10 +21,10 @@ public sealed class AppSettings
     /// </summary>
     public List<Guid> LayerOrder { get; set; } = [];
 
-    /// <summary>Preferences: clicking a folder tile opens it in a GlassLedge window instead of File Explorer.</summary>
+    /// <summary>General page: clicking a folder tile opens it in a GlassLedge window instead of File Explorer.</summary>
     public bool OpenFoldersInPane { get; set; }
 
-    /// <summary>Preferences: plugin code may run. Off by default, because a plugin is a program.</summary>
+    /// <summary>General page: plugin code may run. Off by default, because a plugin is a program.</summary>
     public bool AllowPlugins { get; set; }
 
     /// <summary>The plugin widgets the person added (position, colour, gloss). Kept even while plugins are off.</summary>

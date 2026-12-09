@@ -1,10 +1,10 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- The dialogs' main button: amber with graphite text. Brushes come from BrandTheme.Apply. -->
+    <!-- The dialogs' main button: deep indigo with white text (light) or periwinkle with night text (dark). Brushes come from BrandTheme.Apply. -->
     <Style x:Key="BrandPrimaryButtonStyle" TargetType="Button">
-        <Setter Property="Foreground" Value="{DynamicResource BrandOnAmberBrush}" />
-        <Setter Property="Background" Value="{DynamicResource BrandAmberBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource BrandOnPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource BrandPrimaryBrush}" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -26,13 +26,13 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource BrandAmberHoverBrush}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource BrandPrimaryHoverBrush}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource BrandAmberPressedBrush}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource BrandPrimaryPressedBrush}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource BrandOnAmberFocusBrush}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource BrandOnPrimaryFocusBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.5" />
@@ -43,7 +43,7 @@
         </Setter>
     </Style>
 
-    <!-- A preferences row that is a switch: content on the left, amber track and thumb on the right. -->
+    <!-- A preferences row that is a switch: content on the left, indigo track and thumb on the right. -->
     <Style x:Key="BrandSwitchRowStyle" TargetType="CheckBox">
         <Setter Property="Foreground" Value="{DynamicResource BrandTextBrush}" />
         <Setter Property="Cursor" Value="Hand" />
@@ -82,11 +82,11 @@
                             <Setter TargetName="Row" Property="Background" Value="{DynamicResource BrandFooterBrush}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource BrandAmberBrush}" />
-                            <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource BrandAmberBrush}" />
+                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource BrandPrimaryBrush}" />
+                            <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource BrandPrimaryBrush}" />
                             <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
                             <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0" />
-                            <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource BrandOnAmberBrush}" />
+                            <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource BrandOnPrimaryBrush}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource BrandFocusBrush}" />
@@ -100,7 +100,7 @@
         </Setter>
     </Style>
 
-    <!-- The dialogs' secondary button: outlined, graphite or white text. -->
+    <!-- The dialogs' secondary button: outlined, ink or white text. -->
     <Style x:Key="BrandSecondaryButtonStyle" TargetType="Button">
         <Setter Property="Foreground" Value="{DynamicResource BrandTextBrush}" />
         <Setter Property="Background" Value="Transparent" />

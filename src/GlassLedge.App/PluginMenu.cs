@@ -3,20 +3,29 @@ using System.Windows.Controls;
 
 namespace GlassLedge.App;
 
-/// <summary>The "Add plugin widget" submenu, shared by the tray menu and every widget's right-click menu.</summary>
+/// <summary>
+/// The "Add pane" menu, shared by the tray menu, every pane's right-click menu and the manager window's Add pane
+/// button: what kind of pane first (a folder, then one entry per plugin), so a new kind is just one more line.
+/// </summary>
 internal static class PluginMenu
 {
     /// <summary>
-    /// Fills the submenu just before it is shown: one entry per plugin found when plugins are on; when they
-    /// are off, a single entry that opens Preferences, so the way to turn them on is right there.
+    /// Fills the menu just before it is shown: "Folder…" (which asks for the folder), then one entry per plugin
+    /// found when plugins are on; when they are off, a single entry that opens the General page of the manager
+    /// window, so the way to turn them on is right there. Takes a submenu or a whole context menu.
     /// </summary>
-    internal static void Fill(MenuItem parent, App app)
+    internal static void Fill(ItemsControl parent, App app)
     {
+        ArgumentNullException.ThrowIfNull(parent);
+        ArgumentNullException.ThrowIfNull(app);
+
         parent.Items.Clear();
+        parent.Items.Add(Entry("Folder…", "Show a folder's files and folders on the desktop.", (_, _) => app.AddWidget()));
+        parent.Items.Add(new Separator());
 
         if (!app.Plugins.Enabled)
         {
-            parent.Items.Add(Entry("Turn on plugins in Preferences…", null, (_, _) => app.ShowPreferences()));
+            parent.Items.Add(Entry("Turn on plugins…", null, (_, _) => app.ShowManager(section: ManagerSection.General)));
             return;
         }
 
