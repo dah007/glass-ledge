@@ -29,6 +29,12 @@ public partial class FolderWindow : Window, ILayeredWidget
     public static readonly DependencyProperty IsGlossyProperty = DependencyProperty.Register(
         nameof(IsGlossy), typeof(bool), typeof(FolderWindow), new PropertyMetadata(true));
 
+    public static readonly DependencyProperty CornerRadiusProperty = DependencyProperty.Register(
+        nameof(CornerRadius), typeof(CornerRadius), typeof(FolderWindow), new PropertyMetadata(new CornerRadius(22)));
+
+    public static readonly DependencyProperty InnerCornerRadiusProperty = DependencyProperty.Register(
+        nameof(InnerCornerRadius), typeof(CornerRadius), typeof(FolderWindow), new PropertyMetadata(new CornerRadius(20)));
+
     private static readonly Duration CollapseAnimationDuration = TimeSpan.FromMilliseconds(200);
 
     private readonly App _host;
@@ -62,6 +68,7 @@ public partial class FolderWindow : Window, ILayeredWidget
         KeepOnScreen();
         ApplyColor(SavedColor);
         ApplyGloss();
+        ApplyCornerRadius(_host.Settings.PaneCornerRadius);
         LoadFolder();
     }
 
@@ -87,6 +94,18 @@ public partial class FolderWindow : Window, ILayeredWidget
     {
         get => (bool)GetValue(IsGlossyProperty);
         set => SetValue(IsGlossyProperty, value);
+    }
+
+    public CornerRadius CornerRadius
+    {
+        get => (CornerRadius)GetValue(CornerRadiusProperty);
+        set => SetValue(CornerRadiusProperty, value);
+    }
+
+    public CornerRadius InnerCornerRadius
+    {
+        get => (CornerRadius)GetValue(InnerCornerRadiusProperty);
+        set => SetValue(InnerCornerRadiusProperty, value);
     }
 
     private IntPtr Handle => new WindowInteropHelper(this).Handle;
@@ -666,6 +685,13 @@ public partial class FolderWindow : Window, ILayeredWidget
 
     /// <summary>Shows or hides the glass layers. They are never hit-testable, so they can't swallow clicks either way.</summary>
     private void ApplyGloss() => IsGlossy = Settings.GlossEnabled && !SystemParameters.HighContrast;
+
+    /// <summary>Sets the card's corner radius and the matching inset radius its inner glass layers use.</summary>
+    internal void ApplyCornerRadius(double radius)
+    {
+        CornerRadius = new CornerRadius(radius);
+        InnerCornerRadius = new CornerRadius(PaneRoundness.Inset(radius, PaneRoundness.BorderInset));
+    }
 
     /// <summary>Re-works out the colour and gloss, e.g. after the wallpaper or a Windows setting changed.</summary>
     internal void RefreshColor()
