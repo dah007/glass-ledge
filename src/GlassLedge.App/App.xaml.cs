@@ -239,6 +239,24 @@ public partial class App : Application
         Plugins.SetEnabled(enabled);
     }
 
+    /// <summary>General > Pane roundness. Applies at once to every open pane, no restart.</summary>
+    internal void SetPaneCornerRadius(double value)
+    {
+        var clamped = PaneRoundness.Clamp(value);
+        _settings.PaneCornerRadius = clamped;
+        SaveSettings();
+
+        foreach (var widget in _widgets)
+        {
+            widget.ApplyCornerRadius(clamped);
+        }
+
+        foreach (var plugin in Plugins.Windows)
+        {
+            plugin.ApplyCornerRadius(clamped);
+        }
+    }
+
     /// <summary>Shows the About dialog, or brings it forward if it's already open.</summary>
     internal void ShowAbout()
     {
