@@ -535,6 +535,29 @@
                     </StackPanel>
                 </Border>
 
+                <!-- Plugins run code, so turning the switch on shows a plain warning. -->
+                <Border Margin="0,12,0,0"
+                        Padding="12,10"
+                        CornerRadius="10"
+                        BorderThickness="1"
+                        BorderBrush="{DynamicResource BrandFocusBrush}"
+                        Background="{DynamicResource BrandFooterBrush}"
+                        AutomationProperties.Name="Plugin warning">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=PluginsSwitch}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock Style="{StaticResource RowDetailStyle}"
+                               Foreground="{DynamicResource BrandFocusBrush}"
+                               Text="Plugins can run code on your PC. Turn this on only for plugins you trust." />
+                </Border>
+
                 <Border Margin="0,12,0,0" Style="{StaticResource CardStyle}" Padding="16,14">
                     <StackPanel>
                         <TextBlock Text="Pane roundness" Style="{StaticResource RowTitleStyle}" />
@@ -562,29 +585,6 @@
                                     ValueChanged="RoundnessSlider_ValueChanged" />
                         </DockPanel>
                     </StackPanel>
-                </Border>
-
-                <!-- Plugins run code, so turning the switch on shows a plain warning. -->
-                <Border Margin="0,12,0,0"
-                        Padding="12,10"
-                        CornerRadius="10"
-                        BorderThickness="1"
-                        BorderBrush="{DynamicResource BrandFocusBrush}"
-                        Background="{DynamicResource BrandFooterBrush}"
-                        AutomationProperties.Name="Plugin warning">
-                    <Border.Style>
-                        <Style TargetType="Border">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsChecked, ElementName=PluginsSwitch}" Value="True">
-                                    <Setter Property="Visibility" Value="Visible" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Border.Style>
-                    <TextBlock Style="{StaticResource RowDetailStyle}"
-                               Foreground="{DynamicResource BrandFocusBrush}"
-                               Text="Plugins can run code on your PC. Turn this on only for plugins you trust." />
                 </Border>
             </StackPanel>
         </ScrollViewer>

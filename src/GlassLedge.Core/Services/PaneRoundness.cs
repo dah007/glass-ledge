@@ -25,11 +25,13 @@ public static class PaneRoundness
 
     /// <summary>
     /// Parses typed text as a roundness value, clamped to <see cref="Min"/>–<see cref="Max"/>. False, with
-    /// <paramref name="value"/> left at 0, for anything that doesn't parse as a number at all.
+    /// <paramref name="value"/> left at 0, for anything that doesn't parse as a finite number — including
+    /// "NaN" and "Infinity", which <see cref="double.TryParse(string?, out double)"/> itself accepts, but
+    /// which a <c>Slider</c> bound to this value would throw on.
     /// </summary>
     public static bool TryParse(string? text, out double value)
     {
-        if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed))
+        if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed) || !double.IsFinite(parsed))
         {
             value = 0;
             return false;

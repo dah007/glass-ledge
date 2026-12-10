@@ -29,6 +29,9 @@ public sealed class PaneRoundnessTests
     [InlineData("", false, 0)]
     [InlineData("abc", false, 0)]
     [InlineData(null, false, 0)]
+    [InlineData("NaN", false, 0)]
+    [InlineData("Infinity", false, 0)]
+    [InlineData("-Infinity", false, 0)]
     public void TryParse_ClampsValidNumbersAndRejectsNonNumbers(string? text, bool expectedResult, double expectedValue)
     {
         var result = PaneRoundness.TryParse(text, out var value);
