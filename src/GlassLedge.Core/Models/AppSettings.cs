@@ -27,6 +27,9 @@ public sealed class AppSettings
     /// <summary>General page: plugin code may run. Off by default, because a plugin is a program.</summary>
     public bool AllowPlugins { get; set; }
 
+    /// <summary>General page: how rounded every pane's corners are, 0–40.</summary>
+    public double PaneCornerRadius { get; set; } = 22;
+
     /// <summary>The plugin widgets the person added (position, colour, gloss). Kept even while plugins are off.</summary>
     public List<PluginWidgetSettings> PluginWidgets { get; set; } = [];
 }
