@@ -92,11 +92,7 @@
                 <MenuItem Header="Rename" InputGestureText="F2" Click="Rename_Click" />
                 <MenuItem Header="Color…" Click="Color_Click" />
                 <MenuItem x:Name="GlossItem" Header="Glossy" IsCheckable="True" Click="Gloss_Click" />
-                <!-- The empty icon reserves the same left column the check marks use, so "Size" lines up with its neighbours. -->
                 <MenuItem Header="Size">
-                    <MenuItem.Icon>
-                        <Border Width="16" Height="16" />
-                    </MenuItem.Icon>
                     <MenuItem x:Name="SizeSmallItem" Header="Small" Tag="Small" IsCheckable="True" Click="Size_Click" />
                     <MenuItem x:Name="SizeMediumItem" Header="Medium" Tag="Medium" IsCheckable="True" Click="Size_Click" />
                     <MenuItem x:Name="SizeLargeItem" Header="Large" Tag="Large" IsCheckable="True" Click="Size_Click" />

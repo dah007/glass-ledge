@@ -3,5 +3,143 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              ThemeMode="System"
              ShutdownMode="OnExplicitShutdown">
-    <Application.Resources />
+    <Application.Resources>
+        <!--
+            Every menu in the app (a pane's right-click menu, its submenus, the tray menu, Add pane) shares one look:
+            32 px rows, a 36 px column on the left that holds the check mark so every label lines up whether or not
+            the row can be checked, shortcuts in secondary text and a chevron for submenus on the right, and a
+            rounded indigo card. The brushes come from BrandTheme.Apply. These styles sit directly in the
+            application's resources so they win over the Fluent theme's own menu styles.
+        -->
+        <Style TargetType="ContextMenu">
+            <Setter Property="Background" Value="{DynamicResource BrandMenuBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BrandHairlineBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource BrandTextBrush}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="HasDropShadow" Value="True" />
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Grid.IsSharedSizeScope" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Margin="0,0,14,14"
+                                MinWidth="220"
+                                Padding="0,4"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Opacity="0.35" />
+                            </Border.Effect>
+                            <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto">
+                                <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Margin="0,4" Background="{DynamicResource BrandHairlineBrush}" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{DynamicResource BrandTextBrush}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Grid SnapsToDevicePixels="True">
+                            <Border x:Name="Row" Margin="4,0" MinHeight="32" CornerRadius="4" Background="Transparent">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="36" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="MenuGesture" />
+                                        <ColumnDefinition Width="28" />
+                                    </Grid.ColumnDefinitions>
+                                    <Path x:Name="Check"
+                                          Width="16" Height="16"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Data="M 3,8.5 L 6.5,12 L 13,4.5"
+                                          Stroke="{TemplateBinding Foreground}"
+                                          StrokeThickness="1.6"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Visibility="Collapsed" />
+                                    <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Margin="0,0,24,0" ContentSource="Header" RecognizesAccessKey="True" />
+                                    <TextBlock x:Name="Gesture"
+                                               Grid.Column="2"
+                                               VerticalAlignment="Center"
+                                               FontSize="12"
+                                               Text="{TemplateBinding InputGestureText}"
+                                               Foreground="{DynamicResource BrandSecondaryTextBrush}" />
+                                    <Path x:Name="Chevron"
+                                          Grid.Column="3"
+                                          Width="6" Height="10"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Data="M 1,1 L 5,5 L 1,9"
+                                          Stroke="{TemplateBinding Foreground}"
+                                          StrokeThickness="1.4"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Visibility="Collapsed" />
+                                </Grid>
+                            </Border>
+                            <Popup x:Name="PART_Popup"
+                                   Placement="Right"
+                                   HorizontalOffset="-2"
+                                   VerticalOffset="-5"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Fade"
+                                   IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                                <Border Margin="0,0,14,14"
+                                        MinWidth="180"
+                                        Padding="0,4"
+                                        Background="{DynamicResource BrandMenuBrush}"
+                                        BorderBrush="{DynamicResource BrandHairlineBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="8">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Opacity="0.35" />
+                                    </Border.Effect>
+                                    <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter Grid.IsSharedSizeScope="True"
+                                                        KeyboardNavigation.DirectionalNavigation="Cycle"
+                                                        KeyboardNavigation.TabNavigation="Cycle" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Role" Value="SubmenuHeader">
+                                <Setter TargetName="Chevron" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource BrandMenuHoverBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource BrandMenuHoverTextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="{DynamicResource BrandSecondaryTextBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Application.Resources>
 </Application>

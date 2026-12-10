@@ -5,7 +5,7 @@ namespace GlassLedge.Core.Models;
 /// (<see cref="WidgetPalette"/>); this palette covers everything around them: About, the manager window, the colour
 /// picker, the right-click and tray menus.
 /// <para>
-/// The brand is the Orbit icon: indigo night with a coral core. Light mode is mist surfaces with indigo-ink
+/// The brand is the Ledge icon (Shelf): a folder pane and a clock pane resting on a coral ledge, on indigo night. Light mode is mist surfaces with indigo-ink
 /// text; dark mode is dusk surfaces with white text. The primary button and the switches are indigo (deep
 /// indigo with white text on light surfaces, periwinkle with ink text on dark ones). Coral marks focus and
 /// warnings: the deep coral on light surfaces, where plain coral would be too faint for text.
@@ -50,7 +50,7 @@ public sealed record BrandPalette(
     /// <summary>Indigo 50: the light widget glass.</summary>
     public const uint Frost = 0xFFEEF0FB;
 
-    /// <summary>Coral 500: the folder core of the app icon. Focus and highlights on dark surfaces.</summary>
+    /// <summary>Coral 500: the ledge in the app icon. Focus and highlights on dark surfaces.</summary>
     public const uint Coral = 0xFFFF6F5E;
 
     /// <summary>Coral 700: focus, warnings and highlights on light surfaces, where plain coral is too faint.</summary>

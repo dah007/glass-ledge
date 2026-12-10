@@ -19,6 +19,10 @@ internal static class BrandTheme
     public const string FocusBrushKey = "BrandFocusBrush";
     public const string MenuBrushKey = "BrandMenuBrush";
 
+    // A menu row under the mouse or keyboard: the text colour at 10% over the menu, or the system highlight pair in High Contrast.
+    public const string MenuHoverBrushKey = "BrandMenuHoverBrush";
+    public const string MenuHoverTextBrushKey = "BrandMenuHoverTextBrush";
+
     // The primary button and switches: deep indigo with white text in light mode, periwinkle with night text in dark.
     public const string PrimaryBrushKey = "BrandPrimaryBrush";
     public const string PrimaryHoverBrushKey = "BrandPrimaryHoverBrush";
@@ -56,6 +60,17 @@ internal static class BrandTheme
         resources[FooterBrushKey] = WidgetTheme.ToBrush(palette.Footer);
         resources[FocusBrushKey] = WidgetTheme.ToBrush(palette.Focus);
         resources[MenuBrushKey] = WidgetTheme.ToBrush(palette.Menu);
+        if (SystemParameters.HighContrast)
+        {
+            resources[MenuHoverBrushKey] = WidgetTheme.ToBrush(palette.Primary);
+            resources[MenuHoverTextBrushKey] = WidgetTheme.ToBrush(palette.OnPrimary);
+        }
+        else
+        {
+            resources[MenuHoverBrushKey] = WidgetTheme.ToBrush((palette.Text & 0x00FFFFFFu) | 0x1A000000u);
+            resources[MenuHoverTextBrushKey] = WidgetTheme.ToBrush(palette.Text);
+        }
+
         resources[PrimaryBrushKey] = WidgetTheme.ToBrush(palette.Primary);
         resources[PrimaryHoverBrushKey] = WidgetTheme.ToBrush(palette.PrimaryHover);
         resources[PrimaryPressedBrushKey] = WidgetTheme.ToBrush(palette.PrimaryPressed);
