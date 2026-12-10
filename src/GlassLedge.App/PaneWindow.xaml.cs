@@ -12,11 +12,11 @@ using GlassLedge.Core.Services;
 
 namespace GlassLedge.App;
 
-/// <summary>One row in a pane: a file or a sub-folder.</summary>
+/// <summary>One row in a folder view: a file or a sub-folder.</summary>
 public sealed record PaneItem(string Name, string FullPath, bool IsFolder, ImageSource? Icon, string SpokenName);
 
 /// <summary>
-/// A folder opened inside GlassLedge instead of File Explorer ("Open folders in a pane"). Folders open in
+/// A folder opened inside GlassLedge instead of File Explorer (the folder view, "Open folders in GlassLedge"; not to be confused with a pane on the desktop). Folders open in
 /// place, with Back and Up; files open in their own app.
 /// </summary>
 public partial class PaneWindow : Window

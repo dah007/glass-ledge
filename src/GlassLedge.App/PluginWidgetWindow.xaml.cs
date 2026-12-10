@@ -230,7 +230,10 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
         ApplyGloss();
     }
 
-    private void Color_Click(object sender, RoutedEventArgs e)
+    private void Color_Click(object sender, RoutedEventArgs e) => ChooseColor();
+
+    /// <summary>Opens the colour picker with a live preview on the widget; OK keeps the colour, Cancel puts the saved one back.</summary>
+    internal void ChooseColor()
     {
         var picker = new ColorPickerWindow(SavedColor);
         picker.ColorChanged += (_, _) => ApplyColor(picker.SelectedColor); // live preview
@@ -245,16 +248,42 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
         _host.RestackWidgets();
     }
 
-    private void Gloss_Click(object sender, RoutedEventArgs e)
+    /// <summary>Drops the custom colour, so the widget follows the Windows light or dark glass again.</summary>
+    internal void ResetColor()
     {
-        Settings.GlossEnabled = !Settings.GlossEnabled;
+        Settings.BackgroundColor = null;
+        ApplyColor(null);
+        _host.SaveSettings();
+    }
+
+    private void Gloss_Click(object sender, RoutedEventArgs e) => SetGloss(!Settings.GlossEnabled);
+
+    /// <summary>Turns the glossy sheen on or off and saves the choice.</summary>
+    internal void SetGloss(bool enabled)
+    {
+        Settings.GlossEnabled = enabled;
         ApplyGloss();
         _host.SaveSettings();
     }
 
     private void Size_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not MenuItem { Tag: string tag } || !Enum.TryParse<WidgetSize>(tag, out var size))
+        if (sender is MenuItem { Tag: string tag } && Enum.TryParse<WidgetSize>(tag, out var size))
+        {
+            SetSize(size);
+        }
+    }
+
+    /// <summary>True when the plugin declares sizes in plugin.json, so the widget has a Size menu.</summary>
+    internal bool HasSizes => Manifest.Sizes is not null;
+
+    /// <summary>False for a chrome:none plugin, whose Color and Glossy choices do nothing (see <see cref="ApplyChrome"/>).</summary>
+    internal bool HasGlass => Manifest.Chrome != PluginChrome.None;
+
+    /// <summary>Changes the widget's size (only for a plugin that has sizes), keeps it on screen, and saves where it ended up.</summary>
+    internal void SetSize(WidgetSize size)
+    {
+        if (!HasSizes)
         {
             return;
         }
@@ -270,7 +299,7 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
 
     // ---- Keyboard focus: only while someone is typing ----
 
-    /// <summary>Brings the widget forward and moves focus into its contents (the tray's "Go to widget").</summary>
+    /// <summary>Brings the widget forward and moves focus into its contents (the tray's "Go to pane").</summary>
     internal void FocusFromKeyboard()
     {
         if (!IsVisible)
@@ -408,15 +437,13 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
         SizeMediumItem.IsChecked = _context.HostSize == WidgetSize.Medium;
         SizeLargeItem.IsChecked = _context.HostSize == WidgetSize.Large;
         SizeExtraLargeItem.IsChecked = _context.HostSize == WidgetSize.ExtraLarge;
-        PluginMenu.Fill(AddPluginMenu, _host);
+        PluginMenu.Fill(AddPaneMenu, _host);
         LayerMenu.Fill(LayerItem, _host, this);
     }
 
     private void Remove_Click(object sender, RoutedEventArgs e) => _host.Plugins.Remove(this);
 
-    private void AddWidget_Click(object sender, RoutedEventArgs e) => _host.AddWidget();
-
-    private void Preferences_Click(object sender, RoutedEventArgs e) => _host.ShowPreferences();
+    private void OpenManager_Click(object sender, RoutedEventArgs e) => _host.ShowManager(this);
 
     private void About_Click(object sender, RoutedEventArgs e) => _host.ShowAbout();
 

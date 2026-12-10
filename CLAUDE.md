@@ -57,6 +57,16 @@ Match these — don't introduce a different style in new code:
   files that already have it; don't strip it out.
 - 4-space indent for C#, 2-space for csproj/xaml/json/yml (`.editorconfig`).
 
+## Naming: "pane" in the UI, "widget" in code
+
+- Everything people see says **pane**: menus ("Add pane", "Remove pane", "Go to pane"), the manager window's
+  Panes page, dialogs, notifications, docs. A folder pane shows a folder; a plugin pane shows a plugin.
+- Code keeps **widget**: `FolderWindow`, `WidgetPalette`, `WidgetSize`, `AddWidget()`, and above all the plugin
+  API (`IWidgetPlugin`, `IWidgetContext`, `PluginTheme` keys), which third-party plugins build against. Don't
+  rename those.
+- The in-app folder browser is the **folder view** ("Open folders in GlassLedge"), so "pane" only ever means a
+  pane on the desktop. `PaneWindow` is the folder view's class name and stays as it is.
+
 ## The plugin system (the part most likely to need care)
 
 - `PluginDiscovery` only ever reads `plugin.json` files — it must never execute plugin code.

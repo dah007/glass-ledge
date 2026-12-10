@@ -52,13 +52,13 @@ public sealed class HelloTimePlugin : IWidgetPlugin
 }
 ```
 
-`CreateBody` is called once for every widget the person adds, on the UI thread. Return any WPF element. GlassLedge gives it the `size` from the manifest and puts it in the glass. Colours: use the names in `PluginTheme` ([theming.md](theming.md)).
+`CreateBody` is called once for every pane the person adds, on the UI thread. Return any WPF element. GlassLedge gives it the `size` from the manifest and puts it in the glass. Colours: use the names in `PluginTheme` ([theming.md](theming.md)).
 
-If your widget shouldn't sit in the glass card at all — just its own contents, directly on the desktop — see the [Clock plugin](../../plugins/clock) and the `chrome` field in [manifest.md](manifest.md).
+If your pane shouldn't sit in the glass card at all — just its own contents, directly on the desktop — see the [Clock plugin](../../plugins/clock) and the `chrome` field in [manifest.md](manifest.md).
 
-If your widget should be resizable from a right-click **Size** menu, the same Small/Medium/Large/Extra large choice folder widgets have, see the same [Clock plugin](../../plugins/clock) and the `sizes` field in [manifest.md](manifest.md).
+If your pane should be resizable from a right-click **Size** menu, the same Small/Medium/Large/Extra large choice folder panes have, see the same [Clock plugin](../../plugins/clock) and the `sizes` field in [manifest.md](manifest.md).
 
-If your widget needs a timer or an event subscription, clean it up in `context.Closed`:
+If your pane needs a timer or an event subscription, clean it up in `context.Closed`:
 
 ```csharp
 var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -77,7 +77,7 @@ The output folder (`plugins/hello-time/bin/Debug/net10.0-windows/`) now holds `H
 
 ## 5. Try it
 
-Copy those files to `%APPDATA%\GlassLedge\plugins\hello-time\` (the folder name is the id), switch on **Preferences > Allow plugins**, then **Add plugin widget > Hello time**. If it doesn't show up or fails to start, see [troubleshooting.md](troubleshooting.md).
+Copy those files to `%APPDATA%\GlassLedge\plugins\hello-time\` (the folder name is the id), switch on **Open GlassLedge… > General > Allow plugins**, then **Add pane > Hello time**. If it doesn't show up or fails to start, see [troubleshooting.md](troubleshooting.md).
 
 ## 6. Ship it with the app (optional)
 
@@ -98,8 +98,8 @@ Plugins are plain classes, so they are easy to test without the app. `tests/Glas
 
 ## Rules of thumb
 
-- Keep `CreateBody` quick. It runs on the UI thread while the widget appears.
-- Don't throw from it, and catch your own errors. If it does throw, GlassLedge shows a notice and skips the widget; it never takes the app down.
+- Keep `CreateBody` quick. It runs on the UI thread while the pane appears.
+- Don't throw from it, and catch your own errors. If it does throw, GlassLedge shows a notice and skips the pane; it never takes the app down.
 - Don't draw your own window, background or border. That is the glass.
 - Don't hard-code colours. Use `PluginTheme`, so light/dark, High Contrast and the person's colour choice all work.
 - Give controls an accessible name (`AutomationProperties.SetName`) so screen readers can announce them.

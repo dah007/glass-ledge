@@ -138,7 +138,8 @@ public partial class FolderWindow : Window, ILayeredWidget
         Tiles.Visibility = Settings.IsCollapsed ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    private void SetCollapsed(bool collapse)
+    /// <summary>Collapses the widget to its title row, or expands it again (the menu, the title row and the manager window).</summary>
+    internal void SetCollapsed(bool collapse)
     {
         if (Settings.IsCollapsed == collapse)
         {
@@ -337,7 +338,7 @@ public partial class FolderWindow : Window, ILayeredWidget
         _host.SaveSettings();
     }
 
-    /// <summary>A tile was opened: a folder goes to a GlassLedge pane when Preferences says so, anything else to Windows.</summary>
+    /// <summary>A tile was opened: a folder goes to a GlassLedge folder view when General > Open folders in GlassLedge says so, anything else to Windows.</summary>
     private void OpenTile(TileViewModel tile)
     {
         if (tile.IsFolder && _host.OpenFoldersInPane)
@@ -502,7 +503,7 @@ public partial class FolderWindow : Window, ILayeredWidget
         SizeExtraLargeItem.IsChecked = Settings.Size == WidgetSize.ExtraLarge;
         CollapseItem.Header = Settings.IsCollapsed ? "Expand" : "Collapse";
         GlossItem.IsChecked = Settings.GlossEnabled;
-        PluginMenu.Fill(AddPluginMenu, _host);
+        PluginMenu.Fill(AddPaneMenu, _host);
         LayerMenu.Fill(LayerItem, _host, this);
     }
 
@@ -565,6 +566,19 @@ public partial class FolderWindow : Window, ILayeredWidget
         _host.RestackWidgets();
     }
 
+    /// <summary>
+    /// Renames the widget from the manager window. A blank name, or the folder's own name, goes back to
+    /// showing the folder's name, the same as renaming in place.
+    /// </summary>
+    internal void SetName(string? typed)
+    {
+        EndRename(save: false);
+        Settings.CustomName = WidgetName.NormalizeCustomName(typed, Settings.FolderPath);
+        FolderNameText.Text = WidgetName.For(Settings);
+        Title = FolderNameText.Text;
+        _host.SaveSettings();
+    }
+
     private void NameEditor_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter)
@@ -593,7 +607,10 @@ public partial class FolderWindow : Window, ILayeredWidget
 
     // ---- Background colour ----
 
-    private void Color_Click(object sender, RoutedEventArgs e)
+    private void Color_Click(object sender, RoutedEventArgs e) => ChooseColor();
+
+    /// <summary>Opens the colour picker with a live preview on the widget; OK keeps the colour, Cancel puts the saved one back.</summary>
+    internal void ChooseColor()
     {
         var picker = new ColorPickerWindow(SavedColor);
         picker.ColorChanged += (_, _) => ApplyColor(picker.SelectedColor); // live preview
@@ -606,6 +623,14 @@ public partial class FolderWindow : Window, ILayeredWidget
 
         ApplyColor(SavedColor); // the saved choice, or back to it after Cancel
         _host.RestackWidgets();
+    }
+
+    /// <summary>Drops the custom colour, so the widget follows the Windows light or dark glass again.</summary>
+    internal void ResetColor()
+    {
+        Settings.BackgroundColor = null;
+        ApplyColor(null);
+        _host.SaveSettings();
     }
 
     /// <summary>
@@ -629,9 +654,12 @@ public partial class FolderWindow : Window, ILayeredWidget
 
     // ---- Glossy sheen ----
 
-    private void Gloss_Click(object sender, RoutedEventArgs e)
+    private void Gloss_Click(object sender, RoutedEventArgs e) => SetGloss(!Settings.GlossEnabled);
+
+    /// <summary>Turns the glossy sheen on or off and saves the choice.</summary>
+    internal void SetGloss(bool enabled)
     {
-        Settings.GlossEnabled = !Settings.GlossEnabled;
+        Settings.GlossEnabled = enabled;
         ApplyGloss();
         _host.SaveSettings();
     }
@@ -651,7 +679,10 @@ public partial class FolderWindow : Window, ILayeredWidget
     private void OpenInExplorer_Click(object sender, RoutedEventArgs e) =>
         Open(Settings.FolderPath, FolderNameText.Text);
 
-    private void ChangeFolder_Click(object sender, RoutedEventArgs e)
+    private void ChangeFolder_Click(object sender, RoutedEventArgs e) => ChangeFolder();
+
+    /// <summary>Asks for another folder and shows that one instead. Nothing changes if the person cancels.</summary>
+    internal void ChangeFolder()
     {
         var folder = App.PromptForFolder();
         if (folder is null)
@@ -666,11 +697,15 @@ public partial class FolderWindow : Window, ILayeredWidget
 
     private void Size_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not MenuItem { Tag: string tag } || !Enum.TryParse<WidgetSize>(tag, out var size))
+        if (sender is MenuItem { Tag: string tag } && Enum.TryParse<WidgetSize>(tag, out var size))
         {
-            return;
+            SetSize(size);
         }
+    }
 
+    /// <summary>Changes the widget's size, keeps it on screen, and saves where it ended up.</summary>
+    internal void SetSize(WidgetSize size)
+    {
         Settings.Size = size;
         ApplySize();
         KeepOnScreen(); // a bigger size may push the widget past the screen edge
@@ -679,8 +714,6 @@ public partial class FolderWindow : Window, ILayeredWidget
         LoadFolder();
         _host.SaveSettings();
     }
-
-    private void AddWidget_Click(object sender, RoutedEventArgs e) => _host.AddWidget();
 
     private void RemoveWidget_Click(object sender, RoutedEventArgs e) => _host.ConfirmAndRemoveWidget(this);
 
@@ -691,7 +724,7 @@ public partial class FolderWindow : Window, ILayeredWidget
         _host.RestackWidgets();
     }
 
-    private void Preferences_Click(object sender, RoutedEventArgs e) => _host.ShowPreferences();
+    private void OpenManager_Click(object sender, RoutedEventArgs e) => _host.ShowManager(this);
 
     private void About_Click(object sender, RoutedEventArgs e) => _host.ShowAbout();
 

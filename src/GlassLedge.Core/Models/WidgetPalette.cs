@@ -15,9 +15,9 @@ namespace GlassLedge.Core.Models;
 /// edge, a lighter and a darker shade of the tint; TileGloss and TileEdge give each icon tile its own small glare and rim.
 /// </para>
 /// <para>
-/// The two theme palettes are the GlassLedge brand: Frost glass with graphite text in light mode, Dusk
-/// glass with white text in dark mode. Accent is the amber used for a hovered tile's outline (deep amber on
-/// light glass, where plain amber would be too faint to see).
+/// The two theme palettes are the GlassLedge brand: Frost (indigo 50) glass with Night text in light
+/// mode, Night (indigo 950) glass with white text in dark mode. Accent is the coral used for a hovered tile's
+/// outline (deep coral on light glass, where plain coral would be too faint to see).
 /// </para>
 /// </summary>
 public sealed record WidgetPalette(
@@ -47,10 +47,10 @@ public sealed record WidgetPalette(
     public const uint DefaultWallpaper = 0xFF808080;
 
     public static WidgetPalette Light { get; } = WithEdges(new(
-        Tint: 0xB8ECEFF4, // Frost
+        Tint: 0xB8EEF0FB, // Frost
         Border: 0, // from the tint, see WithEdges
-        Text: 0xFF1C1C1E,
-        SecondaryText: 0xFF52555C,
+        Text: BrandPalette.Night,
+        SecondaryText: 0xFF5A5F74,
         Tile: 0x73FFFFFF,
         TileHover: 0xB3FFFFFF,
         GlossVeil: 0x29FFFFFF,
@@ -61,13 +61,13 @@ public sealed record WidgetPalette(
         GlossRimShade: 0, // from the tint, see WithEdges
         TileGloss: 0x59FFFFFF,
         TileEdge: 0xBFFFFFFF,
-        Accent: BrandPalette.AmberDeep), darkText: true);
+        Accent: BrandPalette.CoralDeep), darkText: true);
 
     public static WidgetPalette Dark { get; } = WithEdges(new(
-        Tint: 0xB81B1F36, // Dusk
+        Tint: 0xB813153D, // Night
         Border: 0, // from the tint, see WithEdges
         Text: 0xFFFFFFFF,
-        SecondaryText: 0xFFB4BACB,
+        SecondaryText: 0xFFB7BBD6,
         Tile: 0x26FFFFFF,
         TileHover: 0x47FFFFFF,
         GlossVeil: 0x29000000,
@@ -78,7 +78,7 @@ public sealed record WidgetPalette(
         GlossRimShade: 0, // from the tint, see WithEdges
         TileGloss: 0x24FFFFFF,
         TileEdge: 0x2EFFFFFF,
-        Accent: BrandPalette.Amber), darkText: false);
+        Accent: BrandPalette.Coral), darkText: false);
 
     /// <summary>
     /// Palette for a widget with a custom colour, so it reads on any colour and any wallpaper:
@@ -100,7 +100,7 @@ public sealed record WidgetPalette(
         var tint = ColorMath.ToArgb(alpha, r, g, b);
 
         return ColorMath.PrefersDarkText(tint, backdrop)
-            ? WithEdges(Light with { Tint = tint, SecondaryText = 0xBD1C1C1E }, darkText: true)
+            ? WithEdges(Light with { Tint = tint, SecondaryText = 0xBD13153D }, darkText: true)
             : WithEdges(Dark with { Tint = tint, SecondaryText = 0xCCFFFFFF }, darkText: false);
     }
 

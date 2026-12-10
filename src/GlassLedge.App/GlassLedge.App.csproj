@@ -62,7 +62,10 @@
     <StagedPluginsDir>$(MSBuildThisFileDirectory)..\..\artifacts\plugins\$(Configuration)\</StagedPluginsDir>
   </PropertyGroup>
 
+  <!-- The output's plugins folder is emptied first, so a plugin that no longer ships (one removed from the
+       solution, or left behind by an older build) doesn't keep loading from bin. -->
   <Target Name="CopyShippedPluginsToOutput" AfterTargets="CopyFilesToOutputDirectory">
+    <RemoveDir Directories="$(OutDir)plugins" />
     <ItemGroup>
       <_StagedPluginFile Include="$(StagedPluginsDir)**\*" />
     </ItemGroup>

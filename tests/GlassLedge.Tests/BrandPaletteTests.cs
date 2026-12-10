@@ -20,6 +20,7 @@ public sealed class BrandPaletteTests
     public void Text_IsReadableOnMenus(BrandPalette palette)
     {
         Assert.True(Contrast(palette.Text, palette.Menu) >= 4.5);
+        Assert.True(Contrast(palette.SecondaryText, palette.Menu) >= 4.5);
     }
 
     [Theory]
@@ -32,9 +33,21 @@ public sealed class BrandPaletteTests
 
     [Theory]
     [MemberData(nameof(Palettes))]
+    public void FocusColour_ReadsAsWarningText(BrandPalette palette)
+    {
+        // Preferences shows the plugin warning in the focus colour, so it has to pass as text too.
+        Assert.True(Contrast(palette.Focus, palette.Page) >= 4.5);
+    }
+
+    [Theory]
+    [MemberData(nameof(Palettes))]
     public void SolidColors_AreOpaque(BrandPalette palette)
     {
-        foreach (var argb in new[] { palette.Page, palette.Text, palette.SecondaryText, palette.Focus, palette.Menu, palette.OnAmberFocus })
+        foreach (var argb in new[]
+                 {
+                     palette.Page, palette.Text, palette.SecondaryText, palette.Focus, palette.Menu,
+                     palette.Primary, palette.PrimaryHover, palette.PrimaryPressed, palette.OnPrimary, palette.OnPrimaryFocus,
+                 })
         {
             Assert.Equal(0xFFu, argb >> 24);
         }
@@ -50,26 +63,35 @@ public sealed class BrandPaletteTests
         }
     }
 
-    [Fact]
-    public void PrimaryButton_AmberWithGraphiteText_IsReadable()
+    [Theory]
+    [MemberData(nameof(Palettes))]
+    public void PrimaryButton_TextIsReadable_InEveryState(BrandPalette palette)
     {
-        Assert.True(Contrast(BrandPalette.Graphite, BrandPalette.Amber) >= 4.5);
-        Assert.True(Contrast(BrandPalette.Graphite, BrandPalette.AmberHover) >= 4.5);
-        Assert.True(Contrast(BrandPalette.Graphite, BrandPalette.AmberPressed) >= 4.5);
+        Assert.True(Contrast(palette.OnPrimary, palette.Primary) >= 4.5);
+        Assert.True(Contrast(palette.OnPrimary, palette.PrimaryHover) >= 4.5);
+        Assert.True(Contrast(palette.OnPrimary, palette.PrimaryPressed) >= 4.5);
     }
 
     [Theory]
     [MemberData(nameof(Palettes))]
-    public void FocusRingOnAmberButton_IsVisible(BrandPalette palette)
+    public void PrimaryButton_StandsOffThePage(BrandPalette palette)
     {
-        Assert.True(Contrast(palette.OnAmberFocus, BrandPalette.Amber) >= 3);
+        Assert.True(Contrast(palette.Primary, palette.Page) >= 3);
+    }
+
+    [Theory]
+    [MemberData(nameof(Palettes))]
+    public void FocusRingOnPrimaryButton_IsVisible(BrandPalette palette)
+    {
+        Assert.True(Contrast(palette.OnPrimaryFocus, palette.Primary) >= 3);
     }
 
     [Fact]
     public void BrandColors_MatchTheAppIdentity()
     {
-        Assert.Equal(0xFFFFB020u, BrandPalette.Amber);
-        Assert.Equal(0xFF1C1C1Eu, BrandPalette.Graphite);
+        Assert.Equal(0xFFFF6F5Eu, BrandPalette.Coral);
+        Assert.Equal(0xFF2B3080u, BrandPalette.Indigo);
+        Assert.Equal(0xFF13153Du, BrandPalette.Night);
     }
 
     [Fact]

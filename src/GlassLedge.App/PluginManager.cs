@@ -46,7 +46,7 @@ internal sealed class PluginManager(App app)
         }
     }
 
-    /// <summary>Applies a change to Preferences > Allow plugins straight away, with no restart.</summary>
+    /// <summary>Applies a change to General > Allow plugins straight away, with no restart.</summary>
     internal void SetEnabled(bool allowPlugins)
     {
         if (allowPlugins == Enabled)

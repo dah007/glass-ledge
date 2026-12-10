@@ -2,12 +2,12 @@
 
 **A plugin is a program.** It runs inside GlassLedge with the same rights as GlassLedge, and can do anything you can do: read files, use the network, start programs. GlassLedge doesn't sandbox it.
 
-That is why plugins are **off by default** and why the switch lives in Preferences with a warning.
+That is why plugins are **off by default** and why the switch lives on the General page of the GlassLedge window, with a warning.
 
 ## What GlassLedge does to keep you in control
 
 - **Allow plugins is off until you turn it on.** While it's off, no plugin code is loaded or run. GlassLedge still reads each plugin's small `plugin.json` to list what's installed, but nothing in it is executed.
-- **Turning it off takes effect at once.** Plugin widgets close; their saved positions and colours are kept.
+- **Turning it off takes effect at once.** Plugin panes close; their saved positions and colours are kept.
 - **Discovery is limited to two folders:** `plugins\` beside the app, and `%APPDATA%\GlassLedge\plugins`. Nothing is fetched from the internet. There is no install-from-URL.
 - **The app's own plugins can't be silently replaced.** If a plugin in your own folder has the same id as one shipped with the app, the shipped one is used and yours is skipped.
 - **A failing plugin can't take GlassLedge down.** Errors when a plugin starts are caught and shown as a notice.

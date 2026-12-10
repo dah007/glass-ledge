@@ -176,19 +176,19 @@ public sealed class WidgetPaletteTests
     }
 
     [Fact]
-    public void ThemePalettes_AreTheBrandGlass_FrostInLightModeAndDuskInDark()
+    public void ThemePalettes_AreTheBrandGlass_FrostInLightModeAndNightInDark()
     {
-        Assert.Equal(0xECEFF4u, WidgetPalette.Light.Tint & 0xFFFFFFu);
-        Assert.Equal(BrandPalette.Graphite, WidgetPalette.Light.Text);
-        Assert.Equal(BrandPalette.Dusk & 0xFFFFFFu, WidgetPalette.Dark.Tint & 0xFFFFFFu);
+        Assert.Equal(BrandPalette.Frost & 0xFFFFFFu, WidgetPalette.Light.Tint & 0xFFFFFFu);
+        Assert.Equal(BrandPalette.Night, WidgetPalette.Light.Text);
+        Assert.Equal(BrandPalette.Night & 0xFFFFFFu, WidgetPalette.Dark.Tint & 0xFFFFFFu);
         Assert.Equal(0xFFFFFFFFu, WidgetPalette.Dark.Text);
     }
 
     [Fact]
-    public void Accent_IsAmberOnDarkGlassAndDeepAmberOnLight()
+    public void Accent_IsCoralOnDarkGlassAndDeepCoralOnLight()
     {
-        Assert.Equal(BrandPalette.Amber, WidgetPalette.Dark.Accent);
-        Assert.Equal(BrandPalette.AmberDeep, WidgetPalette.Light.Accent);
+        Assert.Equal(BrandPalette.Coral, WidgetPalette.Dark.Accent);
+        Assert.Equal(BrandPalette.CoralDeep, WidgetPalette.Light.Accent);
     }
 
     [Theory]

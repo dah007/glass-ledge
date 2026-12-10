@@ -18,12 +18,12 @@ public partial class ColorPickerWindow : Window
     /// <summary>Opacity a first-time colour starts at: the same 72% as the theme glass.</summary>
     public const byte DefaultAlpha = 0xB8;
 
-    /// <summary>Brand colours only: the dusk and frost families, graphite, and the amber family.</summary>
+    /// <summary>Brand colours only: the indigo family, mist and ink, and the coral family.</summary>
     internal static readonly (string Name, uint Rgb)[] Presets =
     [
-        ("Dusk", 0x1B1F36), ("Twilight", 0x3A3F6B), ("Haze", 0x9DBDE0), ("Mist", 0xECEFF4),
-        ("Frost", 0xF7F8FA), ("Graphite", 0x1C1C1E), ("Slate", 0x3A3A3C), ("Cream", 0xFFF3D9),
-        ("Amber", 0xFFB020), ("Honey", 0xFFC24D), ("Marigold", 0xE89A00), ("Umber", 0x8A5300),
+        ("Night", 0x13153D), ("Indigo", 0x2B3080), ("Periwinkle", 0x949FE3), ("Lilac", 0xDDE1F7),
+        ("Mist", 0xF6F7FB), ("Ink", 0x171A4A), ("Slate", 0x42465A), ("Shell", 0xFFF1EF),
+        ("Coral", 0xFF6F5E), ("Salmon", 0xFF9C8E), ("Brick", 0xC13A2B), ("Rust", 0x73261E),
     ];
 
     private double _hue;
@@ -36,7 +36,7 @@ public partial class ColorPickerWindow : Window
         InitializeComponent();
         BrandTheme.Apply(Resources);
 
-        var start = currentColor ?? ColorMath.ToArgb(DefaultAlpha, 0x1B, 0x1F, 0x36); // Dusk
+        var start = currentColor ?? ColorMath.ToArgb(DefaultAlpha, 0x13, 0x15, 0x3D); // Night
         SetColor(start, keepAlpha: false, raiseChanged: false);
         SelectedColor = currentColor;
 
