@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    GlassLedge plugin: Google Tasks. Copied from plugins/search-box, the reference example — see that project
+    file for what each setting here does. This plugin talks to Google with nothing but HttpClient and the
+    framework's own DPAPI wrapper (ProtectedData), so it adds no NuGet packages and its plugin folder holds
+    only its own files.
+
+    Full guide: docs/plugins/getting-started.md. Setting up the Google sign-in: README.md in this folder.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <AssemblyName>GoogleTasks</AssemblyName>
+    <RootNamespace>GlassLedge.Plugins.GoogleTasks</RootNamespace>
+    <Description>Your Google Tasks lists on the desktop: add, edit, check off and organise tasks.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\GlassLedge.PluginApi\GlassLedge.PluginApi.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Lets tests/GlassLedge.Plugins.Tests reach the plugin's internal classes. -->
+    <InternalsVisibleTo Include="GlassLedge.Plugins.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Staging for plugins that ship with GlassLedge; see plugins/search-box/SearchBox.csproj. -->
+  <Target Name="StageForGlassLedge" AfterTargets="Build">
+    <ItemGroup>
+      <_PluginFile Include="$(OutDir)GoogleTasks.dll;$(OutDir)GoogleTasks.deps.json;$(OutDir)GoogleTasks.xml;$(OutDir)plugin.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PluginFile)"
+          DestinationFolder="$(MSBuildThisFileDirectory)..\..\artifacts\plugins\$(Configuration)\google-tasks\"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

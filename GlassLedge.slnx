@@ -7,6 +7,7 @@
   <Folder Name="/plugins/">
     <Project Path="plugins/search-box/SearchBox.csproj" />
     <Project Path="plugins/clock/Clock.csproj" />
+    <Project Path="plugins/google-tasks/GoogleTasks.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/GlassLedge.Tests/GlassLedge.Tests.csproj" />
