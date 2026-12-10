@@ -15,7 +15,7 @@
 
     <!-- The glass: the same card, rim colours and sheen as a folder widget. The plugin's contents go in BodyHost. -->
     <Border x:Name="Card"
-            CornerRadius="22"
+            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Window}}"
             Background="{DynamicResource WidgetTintBrush}"
             BorderBrush="{DynamicResource WidgetBorderBrush}"
             BorderThickness="2"
@@ -49,9 +49,9 @@
         <Grid>
             <!-- Glossy glass, under the contents and over the tint. Decorative only: never hit-testable. -->
             <Grid x:Name="Gloss" Margin="-10" IsHitTestVisible="False" Focusable="False">
-                <Border CornerRadius="20" Background="{DynamicResource WidgetGlossVeilBrush}" />
-                <Border CornerRadius="20" Background="{DynamicResource WidgetGlossBrush}" />
-                <Border CornerRadius="20" Background="{DynamicResource WidgetGlossStreakBrush}" />
+                <Border CornerRadius="{Binding InnerCornerRadius, RelativeSource={RelativeSource AncestorType=Window}}" Background="{DynamicResource WidgetGlossVeilBrush}" />
+                <Border CornerRadius="{Binding InnerCornerRadius, RelativeSource={RelativeSource AncestorType=Window}}" Background="{DynamicResource WidgetGlossBrush}" />
+                <Border CornerRadius="{Binding InnerCornerRadius, RelativeSource={RelativeSource AncestorType=Window}}" Background="{DynamicResource WidgetGlossStreakBrush}" />
             </Grid>
 
             <!-- The plugin's body is placed here, sized to the "size" in plugin.json. -->

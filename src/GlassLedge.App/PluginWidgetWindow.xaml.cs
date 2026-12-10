@@ -48,6 +48,12 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
     private bool _closedByHost;
     private IntPtr _previousForeground;
 
+    public static readonly DependencyProperty CornerRadiusProperty = DependencyProperty.Register(
+        nameof(CornerRadius), typeof(CornerRadius), typeof(PluginWidgetWindow), new PropertyMetadata(new CornerRadius(22)));
+
+    public static readonly DependencyProperty InnerCornerRadiusProperty = DependencyProperty.Register(
+        nameof(InnerCornerRadius), typeof(CornerRadius), typeof(PluginWidgetWindow), new PropertyMetadata(new CornerRadius(20)));
+
     internal PluginWidgetWindow(
         PluginWidgetSettings settings,
         PluginManifest manifest,
@@ -71,11 +77,24 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
         SizeMenuItem.Visibility = Manifest.Sizes is not null ? Visibility.Visible : Visibility.Collapsed;
         ApplyColor(SavedColor);
         ApplyGloss();
+        ApplyCornerRadius(_host.Settings.PaneCornerRadius);
     }
 
     internal PluginWidgetSettings Settings { get; }
 
     internal PluginManifest Manifest { get; }
+
+    public CornerRadius CornerRadius
+    {
+        get => (CornerRadius)GetValue(CornerRadiusProperty);
+        set => SetValue(CornerRadiusProperty, value);
+    }
+
+    public CornerRadius InnerCornerRadius
+    {
+        get => (CornerRadius)GetValue(InnerCornerRadiusProperty);
+        set => SetValue(InnerCornerRadiusProperty, value);
+    }
 
     private uint? SavedColor =>
         ColorMath.TryParseHex(Settings.BackgroundColor, out var argb, out _) ? argb : null;
@@ -222,6 +241,13 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
     private void ApplyGloss() =>
         Gloss.Visibility = Settings.GlossEnabled && !SystemParameters.HighContrast && !_cardRemoved
             ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>Sets the card's corner radius and the matching inset radius its inner glass layers use.</summary>
+    internal void ApplyCornerRadius(double radius)
+    {
+        CornerRadius = new CornerRadius(radius);
+        InnerCornerRadius = new CornerRadius(PaneRoundness.Inset(radius, PaneRoundness.BorderInset));
+    }
 
     /// <summary>Re-works out colour and gloss after the wallpaper or a Windows setting changed.</summary>
     internal void RefreshColor()
