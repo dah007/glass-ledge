@@ -204,7 +204,7 @@ public partial class App : Application
 
     /// <summary>
     /// Shows the manager window, or brings it forward if it's already open, on the given page. A pane's own
-    /// "Open GlassLedge…" passes itself, so the window opens with that pane selected.
+    /// "Options" passes itself, so the window opens with that pane selected.
     /// </summary>
     internal void ShowManager(Window? widget = null, ManagerSection section = ManagerSection.Panes)
     {
@@ -237,6 +237,24 @@ public partial class App : Application
         _settings.AllowPlugins = enabled;
         SaveSettings();
         Plugins.SetEnabled(enabled);
+    }
+
+    /// <summary>General > Pane roundness. Applies at once to every open pane, no restart.</summary>
+    internal void SetPaneCornerRadius(double value)
+    {
+        var clamped = PaneRoundness.Clamp(value);
+        _settings.PaneCornerRadius = clamped;
+        SaveSettings();
+
+        foreach (var widget in _widgets)
+        {
+            widget.ApplyCornerRadius(clamped);
+        }
+
+        foreach (var plugin in Plugins.Windows)
+        {
+            plugin.ApplyCornerRadius(clamped);
+        }
     }
 
     /// <summary>Shows the About dialog, or brings it forward if it's already open.</summary>

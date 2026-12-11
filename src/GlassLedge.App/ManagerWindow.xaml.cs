@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -434,6 +435,17 @@ internal sealed partial class ManagerWindow : Window
 
         PaneSwitch.IsChecked = _app.OpenFoldersInPane;
         PluginsSwitch.IsChecked = _app.Settings.AllowPlugins;
+
+        _loading = true;
+        try
+        {
+            RoundnessSlider.Value = _app.Settings.PaneCornerRadius;
+            RoundnessBox.Text = FormatRoundness(_app.Settings.PaneCornerRadius);
+        }
+        finally
+        {
+            _loading = false;
+        }
     }
 
     private void StartSwitch_Click(object sender, RoutedEventArgs e)
@@ -463,6 +475,73 @@ internal sealed partial class ManagerWindow : Window
         // Turning plugins on or off adds or closes plugin widgets after the settings were saved.
         RefreshWidgets(select: null);
     }
+
+    private void RoundnessSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        SetRoundness(e.NewValue);
+    }
+
+    private void RoundnessBox_PreviewTextInput(object sender, TextCompositionEventArgs e) =>
+        e.Handled = !e.Text.All(char.IsAsciiDigit);
+
+    private void RoundnessBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            CommitRoundness();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            RoundnessBox.Text = FormatRoundness(_app.Settings.PaneCornerRadius);
+            RoundnessBox.SelectAll();
+            e.Handled = true;
+        }
+    }
+
+    private void RoundnessBox_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e) => CommitRoundness();
+
+    private void CommitRoundness()
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        if (PaneRoundness.TryParse(RoundnessBox.Text, out var value))
+        {
+            SetRoundness(value);
+        }
+        else
+        {
+            RoundnessBox.Text = FormatRoundness(_app.Settings.PaneCornerRadius);
+        }
+    }
+
+    private void SetRoundness(double value)
+    {
+        var clamped = PaneRoundness.Clamp(value);
+
+        _loading = true;
+        try
+        {
+            RoundnessSlider.Value = clamped;
+            RoundnessBox.Text = FormatRoundness(clamped);
+        }
+        finally
+        {
+            _loading = false;
+        }
+
+        _app.SetPaneCornerRadius(clamped);
+    }
+
+    private static string FormatRoundness(double value) => value.ToString("0", CultureInfo.InvariantCulture);
 }
 
 /// <summary>

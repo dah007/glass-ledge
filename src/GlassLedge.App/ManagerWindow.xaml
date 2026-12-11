@@ -557,6 +557,35 @@
                                Foreground="{DynamicResource BrandFocusBrush}"
                                Text="Plugins can run code on your PC. Turn this on only for plugins you trust." />
                 </Border>
+
+                <Border Margin="0,12,0,0" Style="{StaticResource CardStyle}" Padding="16,14">
+                    <StackPanel>
+                        <TextBlock Text="Pane roundness" Style="{StaticResource RowTitleStyle}" />
+                        <TextBlock Margin="0,2,0,12"
+                                   Style="{StaticResource RowDetailStyle}"
+                                   Text="How rounded every pane's corners are, from square to fully rounded." />
+                        <DockPanel>
+                            <TextBox x:Name="RoundnessBox"
+                                     DockPanel.Dock="Right"
+                                     Width="56"
+                                     Margin="12,0,0,0"
+                                     VerticalAlignment="Center"
+                                     TextAlignment="Center"
+                                     AutomationProperties.Name="Pane roundness value"
+                                     PreviewTextInput="RoundnessBox_PreviewTextInput"
+                                     KeyDown="RoundnessBox_KeyDown"
+                                     LostKeyboardFocus="RoundnessBox_LostKeyboardFocus" />
+                            <Slider x:Name="RoundnessSlider"
+                                    Minimum="0"
+                                    Maximum="40"
+                                    IsSnapToTickEnabled="True"
+                                    TickFrequency="1"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="Pane roundness"
+                                    ValueChanged="RoundnessSlider_ValueChanged" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </ScrollViewer>
     </Grid>

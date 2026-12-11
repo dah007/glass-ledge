@@ -68,7 +68,7 @@
 
     <Grid>
     <Border x:Name="Card"
-            CornerRadius="22"
+            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Window}}"
             Background="{DynamicResource WidgetTintBrush}"
             BorderBrush="{DynamicResource WidgetBorderBrush}"
             BorderThickness="2"
@@ -103,7 +103,7 @@
                 <MenuItem x:Name="AddPaneMenu" Header="Add pane" />
                 <MenuItem Header="Remove pane" Click="RemoveWidget_Click" />
                 <Separator />
-                <MenuItem Header="Open GlassLedge…" Click="OpenManager_Click" />
+                <MenuItem Header="Options" Click="OpenManager_Click" />
                 <MenuItem Header="About" Click="About_Click" />
                 <MenuItem Header="Exit" Click="Exit_Click" />
             </ContextMenu>
@@ -115,9 +115,9 @@
              decorative: never hit-testable, so clicks, drags and double-clicks reach the card. -->
         <Grid x:Name="Gloss" Margin="-13,-11" IsHitTestVisible="False" Focusable="False"
               Visibility="{Binding IsGlossy, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource VisibleWhenTrue}}">
-            <Border CornerRadius="20" Background="{DynamicResource WidgetGlossVeilBrush}" />
-            <Border CornerRadius="20" Background="{DynamicResource WidgetGlossBrush}" />
-            <Border CornerRadius="20" Background="{DynamicResource WidgetGlossStreakBrush}" />
+            <Border CornerRadius="{Binding InnerCornerRadius, RelativeSource={RelativeSource AncestorType=Window}}" Background="{DynamicResource WidgetGlossVeilBrush}" />
+            <Border CornerRadius="{Binding InnerCornerRadius, RelativeSource={RelativeSource AncestorType=Window}}" Background="{DynamicResource WidgetGlossBrush}" />
+            <Border CornerRadius="{Binding InnerCornerRadius, RelativeSource={RelativeSource AncestorType=Window}}" Background="{DynamicResource WidgetGlossStreakBrush}" />
         </Grid>
 
         <!-- Fixed to the expanded content height (set in code) and top-aligned, so while the widget
@@ -228,7 +228,7 @@
     </Border>
 
     <!-- Glossy edge over the card's own 2 px border: a lighter shade of the tint along the top, a darker one along the bottom. -->
-    <Border x:Name="GlossRim" CornerRadius="22" BorderThickness="2" IsHitTestVisible="False" Focusable="False"
+    <Border x:Name="GlossRim" CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Window}}" BorderThickness="2" IsHitTestVisible="False" Focusable="False"
             BorderBrush="{DynamicResource WidgetGlossRimBrush}"
             Visibility="{Binding IsGlossy, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource VisibleWhenTrue}}" />
     </Grid>

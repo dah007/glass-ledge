@@ -7,7 +7,7 @@
 
   <!-- Single source of truth for the version. Release builds override it from the git tag (-p:Version=...). -->
   <PropertyGroup>
-    <Version>0.9.2</Version>
+    <Version>0.9.3</Version>
     <Product>GlassLedge</Product>
     <Company>dah007</Company>
     <Authors>dah007</Authors>
