@@ -95,8 +95,6 @@ and a **Clock**, and anyone can write one: GlassLedge draws the pane, the plugin
   and **Clock** (see [Plugins](#plugins)).
 
 <p align="center">
-  <img src="screenshots/trayicon.png" alt="The GlassLedge tray icon with its tooltip" height="90">
-  &nbsp;&nbsp;
   <img src="screenshots/tray-menu.png" alt="Tray menu with Add pane, Go to pane, Remove pane, Hide all panes, Show all panes, Open GlassLedge, About and Exit" height="265">
   &nbsp;&nbsp;
   <img src="screenshots/manager.png" alt="The GlassLedge window on its Panes page: a list of every pane beside the selected pane's folder, name, size, color, glossy and collapsed settings" height="265">
