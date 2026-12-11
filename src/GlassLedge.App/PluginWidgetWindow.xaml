@@ -40,7 +40,7 @@
                 <Separator />
                 <MenuItem x:Name="AddPaneMenu" Header="Add pane" />
                 <Separator />
-                <MenuItem Header="Open GlassLedge…" Click="OpenManager_Click" />
+                <MenuItem Header="Options" Click="OpenManager_Click" />
                 <MenuItem Header="About" Click="About_Click" />
                 <MenuItem Header="Exit" Click="Exit_Click" />
             </ContextMenu>

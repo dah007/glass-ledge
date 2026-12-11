@@ -192,7 +192,7 @@ public sealed class ScreenshotTests
     /// <summary>The manager window on its Panes page, then on General.</summary>
     private void ShootManager(Process process, UIA3Automation automation, Window pane)
     {
-        AppAutomation.ClickContextMenuItem(pane, automation, "Open GlassLedge…");
+        AppAutomation.ClickContextMenuItem(pane, automation, "Options");
         var manager = AppAutomation.FindWindowByTitle(process, automation, "GlassLedge", TimeSpan.FromSeconds(5));
         Thread.Sleep(700);
         Save(manager.BoundingRectangle, "manager.png");

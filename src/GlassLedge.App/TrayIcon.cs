@@ -12,7 +12,7 @@ namespace GlassLedge.App;
 /// <summary>
 /// The notification-area icon. Left-click hides or shows every widget; right-click (or the Menu key) opens a
 /// themed WPF menu: Add pane (a folder or a plugin), Go to pane (moves keyboard focus to a pane), Remove pane, Hide all panes,
-/// Show all panes, Open GlassLedge (the manager window), About, Exit.
+/// Show all panes, Options (the manager window), About, Exit.
 /// </summary>
 internal sealed class TrayIcon : IDisposable
 {
@@ -46,7 +46,7 @@ internal sealed class TrayIcon : IDisposable
         _menu.Items.Add(_hideAllItem);
         _menu.Items.Add(_showAllItem);
         _menu.Items.Add(new Separator());
-        _menu.Items.Add(MenuEntry("Open GlassLedge…", (_, _) => _app.ShowManager()));
+        _menu.Items.Add(MenuEntry("Options", (_, _) => _app.ShowManager()));
         _menu.Items.Add(MenuEntry("About", (_, _) => _app.ShowAbout()));
         _menu.Items.Add(MenuEntry("Exit", (_, _) => _app.Shutdown()));
 
