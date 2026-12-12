@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
@@ -78,7 +79,11 @@ public partial class App : Application
         // "already running" and quit immediately.
         if (RestartCoordinator.TryParseWaitPid(e.Args, out var waitPid))
         {
-            try { Process.GetProcessById(waitPid).WaitForExit(TimeSpan.FromSeconds(10)); }
+            try
+            {
+                using var oldProcess = Process.GetProcessById(waitPid);
+                oldProcess.WaitForExit(TimeSpan.FromSeconds(10));
+            }
             catch (ArgumentException) { /* already gone */ }
         }
 
@@ -253,16 +258,29 @@ public partial class App : Application
         Plugins.SetEnabled(enabled);
     }
 
-    /// <summary>Relaunches GlassLedge so a staged plugin update can be applied once this process has exited.</summary>
-    internal void RestartToApplyPluginUpdate()
+    /// <summary>
+    /// Relaunches GlassLedge so a staged plugin update can be applied once this process has exited. Returns false,
+    /// without shutting down, if the relaunch itself couldn't start (blocked by antivirus or policy, say) — the
+    /// update stays staged either way, so the caller can tell the person it will still apply next launch.
+    /// </summary>
+    internal bool RestartToApplyPluginUpdate()
     {
         var args = RestartCoordinator.BuildRestartArgs(Environment.ProcessId);
-        Process.Start(new ProcessStartInfo(Environment.ProcessPath!)
+        try
         {
-            Arguments = string.Join(" ", args),
-            UseShellExecute = true,
-        });
+            Process.Start(new ProcessStartInfo(Environment.ProcessPath!)
+            {
+                Arguments = string.Join(" ", args),
+                UseShellExecute = true,
+            });
+        }
+        catch (Exception ex) when (ex is IOException or Win32Exception)
+        {
+            return false;
+        }
+
         Shutdown();
+        return true;
     }
 
     /// <summary>General > Pane roundness. Applies at once to every open pane, no restart.</summary>

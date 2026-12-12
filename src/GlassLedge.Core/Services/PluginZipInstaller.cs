@@ -31,7 +31,7 @@ public static class PluginZipInstaller
         {
             archive = ZipFile.OpenRead(zipPath);
         }
-        catch (Exception ex) when (ex is InvalidDataException or IOException)
+        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
         {
             return Failure($"\"{Path.GetFileName(zipPath)}\" isn't a valid plugin package (couldn't be opened as a zip).");
         }
@@ -64,9 +64,11 @@ public static class PluginZipInstaller
     }
 
     /// <summary>
-    /// Promotes every plugin waiting in the staging folder. A plugin whose files are still locked (typically because
-    /// it is loaded in the running app) stays staged and is skipped, so the others still get installed and nothing
-    /// throws out of here; the next launch tries again.
+    /// Promotes every plugin waiting in the staging folder, skipping any entry whose name starts with "." (that's
+    /// where <see cref="ExtractToStaging"/> keeps its in-progress temp folders; a real plugin id never starts with
+    /// "."). A plugin whose files are still locked (typically because it is loaded in the running app) stays staged
+    /// and is skipped, so the others still get installed and nothing throws out of here; the next launch tries
+    /// again. If the staging folder itself can't be read, this treats it as nothing pending rather than throw.
     /// </summary>
     public static void ApplyPending(string pluginsRoot)
     {
@@ -76,12 +78,28 @@ public static class PluginZipInstaller
             return;
         }
 
-        // Materialize the list first: Promote moves folders out of stagingRoot while we iterate.
-        foreach (var folder in Directory.GetDirectories(stagingRoot).ToList())
+        List<string> folders;
+        try
         {
+            // Materialize the list first: Promote moves folders out of stagingRoot while we iterate.
+            folders = Directory.GetDirectories(stagingRoot).ToList();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return;
+        }
+
+        foreach (var folder in folders)
+        {
+            var name = Path.GetFileName(folder);
+            if (name.StartsWith('.'))
+            {
+                continue;
+            }
+
             try
             {
-                Promote(pluginsRoot, Path.GetFileName(folder));
+                Promote(pluginsRoot, name);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -109,8 +127,10 @@ public static class PluginZipInstaller
         }
 
         // Extract into a fresh GUID folder first so a half-written or refused package never touches the final folder.
+        // It lives under .staging\.tmp (not directly under .staging) so a leftover from a failed cleanup is never
+        // mistaken for a staged plugin: ApplyPending skips any dot-prefixed name, which a real plugin id can't be.
         // GetFullPath matters: the zip-slip check compares against this path, so it must be absolute.
-        var tempFolder = Path.GetFullPath(Path.Combine(pluginsRoot, StagingFolderName, Guid.NewGuid().ToString("N")));
+        var tempFolder = Path.GetFullPath(Path.Combine(pluginsRoot, StagingFolderName, ".tmp", Guid.NewGuid().ToString("N")));
         var succeeded = false;
         try
         {
@@ -151,6 +171,11 @@ public static class PluginZipInstaller
             if (!succeeded)
             {
                 DeleteQuietly(tempFolder);
+
+                // Keep .staging tidy: drop .tmp once it's empty, rather than leave it sitting next to real
+                // staged plugins forever. Non-recursive, so it's a no-op (and throws nothing worth catching
+                // beyond what DeleteQuietly's own pattern covers) if another extraction is using it too.
+                DeleteIfEmptyQuietly(Path.GetDirectoryName(tempFolder)!);
             }
         }
     }
@@ -225,7 +250,10 @@ public static class PluginZipInstaller
 
     private static PluginInstallResult Failure(string error) => new(null, null, [error]);
 
-    /// <summary>Best-effort cleanup of a temp folder; a leftover folder in .staging is harmless and can't be installed.</summary>
+    /// <summary>
+    /// Best-effort cleanup of a temp folder; a leftover one sits under .staging\.tmp, so <see cref="ApplyPending"/>
+    /// (which skips dot-prefixed names) never promotes it even if this cleanup fails.
+    /// </summary>
     private static void DeleteQuietly(string folder)
     {
         try
@@ -238,6 +266,22 @@ public static class PluginZipInstaller
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // Best effort: the folder only sits under .staging and is never installed.
+        }
+    }
+
+    /// <summary>Best-effort, non-recursive delete: only removes <paramref name="folder"/> if it's now empty.</summary>
+    private static void DeleteIfEmptyQuietly(string folder)
+    {
+        try
+        {
+            if (Directory.Exists(folder) && Directory.GetFileSystemEntries(folder).Length == 0)
+            {
+                Directory.Delete(folder);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Best effort: an empty .tmp folder is harmless, and ApplyPending never promotes it anyway.
         }
     }
 }

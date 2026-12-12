@@ -438,6 +438,7 @@ internal sealed partial class ManagerWindow : Window
 
         PaneSwitch.IsChecked = _app.OpenFoldersInPane;
         PluginsSwitch.IsChecked = _app.Settings.AllowPlugins;
+        WarnBeforeInstallSwitch.IsChecked = _app.Settings.WarnBeforePluginInstall;
 
         _loading = true;
         try
@@ -481,12 +482,27 @@ internal sealed partial class ManagerWindow : Window
 
     /// <summary>
     /// Re-reads the plugins folder for plugins that were copied in by hand, outside the installer flow
-    /// below. Picks up new or removed plugins with no restart.
+    /// below. Picks up new or removed plugins with no restart. Anything skipped (a typo in plugin.json,
+    /// a missing entry file, and so on) is reported, since there's otherwise no other sign that it happened.
     /// </summary>
     private void RescanPluginsButton_Click(object sender, RoutedEventArgs e)
     {
         _app.Plugins.Rescan();
         RefreshWidgets(select: null);
+
+        var problems = _app.Plugins.Problems;
+        if (problems.Count > 0)
+        {
+            var message = string.Join("\n", problems.Select(p => $"{Path.GetFileName(p.Folder)}: {p.Message}"));
+            MessageBox.Show(this, message, "Some plugins couldn't be loaded", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    /// <summary>General > Plugins > Warn before installing a plugin. Reversible: see the install flow below.</summary>
+    private void WarnBeforeInstallSwitch_Click(object sender, RoutedEventArgs e)
+    {
+        _app.Settings.WarnBeforePluginInstall = WarnBeforeInstallSwitch.IsChecked == true;
+        _app.SaveSettings();
     }
 
     /// <summary>
@@ -528,36 +544,63 @@ internal sealed partial class ManagerWindow : Window
         }
 
         var manifest = result.Manifest!;
-        var productionFolder = Path.Combine(pluginsRoot, manifest.Id);
-        if (!Directory.Exists(productionFolder))
+        try
         {
-            PluginZipInstaller.Promote(pluginsRoot, manifest.Id);
-            _app.Plugins.Rescan();
-            RefreshWidgets(select: null);
-            MessageBox.Show(this, $"\"{manifest.Name}\" is installed and ready to add.", "Plugin installed",
+            var productionFolder = Path.Combine(pluginsRoot, manifest.Id);
+            if (!Directory.Exists(productionFolder))
+            {
+                PluginZipInstaller.Promote(pluginsRoot, manifest.Id);
+                _app.Plugins.Rescan();
+                RefreshWidgets(select: null);
+                MessageBox.Show(this, $"\"{manifest.Name}\" is installed and ready to add.", "Plugin installed",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var existing = _app.Plugins.Available.FirstOrDefault(p =>
+                string.Equals(p.Manifest.Id, manifest.Id, StringComparison.OrdinalIgnoreCase));
+            var existingVersion = existing?.Manifest.Version ?? "unknown";
+            var answer = MessageBox.Show(
+                this,
+                $"\"{manifest.Name}\" is already installed (version {existingVersion}). Replace it with version {manifest.Version}?",
+                "Replace plugin",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (answer != MessageBoxResult.Yes)
+            {
+                PluginZipInstaller.CancelStaged(pluginsRoot, manifest.Id);
+                return;
+            }
+
+            MessageBox.Show(this, "GlassLedge needs to restart to finish installing this update.", "Restart required",
                 MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
+
+            if (!_app.RestartToApplyPluginUpdate())
+            {
+                // The staged update under .staging\<id> is untouched; a future launch (restarted by hand,
+                // or just the next sign-in) will pick it up via PluginZipInstaller.ApplyPending.
+                MessageBox.Show(
+                    this,
+                    "GlassLedge couldn't restart itself, but the update is saved — it will be applied the next time you start GlassLedge normally.",
+                    "Couldn't restart",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
         }
-
-        var existing = _app.Plugins.Available.FirstOrDefault(p =>
-            string.Equals(p.Manifest.Id, manifest.Id, StringComparison.OrdinalIgnoreCase));
-        var existingVersion = existing?.Manifest.Version ?? "unknown";
-        var answer = MessageBox.Show(
-            this,
-            $"\"{manifest.Name}\" is already installed (version {existingVersion}). Replace it with version {manifest.Version}?",
-            "Replace plugin",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Question);
-
-        if (answer != MessageBoxResult.Yes)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            PluginZipInstaller.CancelStaged(pluginsRoot, manifest.Id);
-            return;
-        }
+            try
+            {
+                PluginZipInstaller.CancelStaged(pluginsRoot, manifest.Id);
+            }
+            catch (Exception cleanupEx) when (cleanupEx is IOException or UnauthorizedAccessException)
+            {
+                // Best effort: we're already in an error path and don't want a second exception to escape.
+            }
 
-        MessageBox.Show(this, "GlassLedge needs to restart to finish installing this update.", "Restart required",
-            MessageBoxButton.OK, MessageBoxImage.Information);
-        _app.RestartToApplyPluginUpdate();
+            MessageBox.Show(this, ex.Message, "Couldn't install plugin", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private void RoundnessSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
