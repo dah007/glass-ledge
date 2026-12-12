@@ -1,0 +1,185 @@
+using System.IO.Compression;
+using GlassLedge.Core.Models;
+
+namespace GlassLedge.Core.Services;
+
+/// <summary>The outcome of unpacking a plugin .zip: the manifest and its staged folder, or every reason it was refused.</summary>
+public sealed record PluginInstallResult(PluginManifest? Manifest, string? StagingFolder, IReadOnlyList<string> Errors)
+{
+    public bool IsValid => Manifest is not null;
+}
+
+/// <summary>
+/// Unpacks a plugin .zip into a staging folder under the plugins root and checks it. Nothing here runs plugin
+/// code: it only inspects the zip, the files it contains and plugin.json. Moving a valid staged plugin into
+/// place is a separate step, so a refused package never leaves a half-installed plugin behind.
+/// </summary>
+public static class PluginZipInstaller
+{
+    /// <summary>The folder under the plugins root that holds packages being unpacked or waiting to be installed.</summary>
+    public const string StagingFolderName = ".staging";
+
+    /// <summary>
+    /// Unpacks <paramref name="zipPath"/> and checks its plugin.json. On success the plugin's files sit directly in
+    /// <c>Path.Combine(pluginsRoot, StagingFolderName, manifest.Id)</c>, with any single top-level folder from the zip
+    /// stripped away. On failure nothing is left behind in the staging folder.
+    /// </summary>
+    public static PluginInstallResult ExtractToStaging(string zipPath, string pluginsRoot)
+    {
+        ZipArchive archive;
+        try
+        {
+            archive = ZipFile.OpenRead(zipPath);
+        }
+        catch (Exception ex) when (ex is InvalidDataException or IOException)
+        {
+            return Failure($"\"{Path.GetFileName(zipPath)}\" isn't a valid plugin package (couldn't be opened as a zip).");
+        }
+
+        using (archive)
+        {
+            return ExtractFromArchive(archive, pluginsRoot);
+        }
+    }
+
+    private static PluginInstallResult ExtractFromArchive(ZipArchive archive, string pluginsRoot)
+    {
+        var prefix = FindPluginFolderPrefix(archive, out var findError);
+        if (prefix is null)
+        {
+            return Failure(findError!);
+        }
+
+        // Extract into a fresh GUID folder first so a half-written or refused package never touches the final folder.
+        // GetFullPath matters: the zip-slip check compares against this path, so it must be absolute.
+        var tempFolder = Path.GetFullPath(Path.Combine(pluginsRoot, StagingFolderName, Guid.NewGuid().ToString("N")));
+        var succeeded = false;
+        try
+        {
+            var extractError = ExtractEntries(archive, prefix, tempFolder);
+            if (extractError is not null)
+            {
+                return Failure(extractError);
+            }
+
+            var manifestResult = PluginManifestReader.Parse(File.ReadAllText(Path.Combine(tempFolder, PluginManifestReader.FileName)));
+            if (!manifestResult.IsValid)
+            {
+                return new PluginInstallResult(null, null, manifestResult.Errors);
+            }
+
+            var manifest = manifestResult.Manifest!;
+            if (!File.Exists(Path.Combine(tempFolder, manifest.Entry)))
+            {
+                return Failure($"The plugin's entry file \"{manifest.Entry}\" wasn't found in the package.");
+            }
+
+            var finalFolder = Path.Combine(pluginsRoot, StagingFolderName, manifest.Id);
+            if (Directory.Exists(finalFolder))
+            {
+                Directory.Delete(finalFolder, recursive: true);
+            }
+
+            Directory.Move(tempFolder, finalFolder);
+            succeeded = true;
+            return new PluginInstallResult(manifest, finalFolder, []);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return Failure($"The plugin package couldn't be unpacked: {ex.Message}");
+        }
+        finally
+        {
+            if (!succeeded)
+            {
+                DeleteQuietly(tempFolder);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Finds where the plugin's files live in the zip: at the root, or inside exactly one top-level folder. Returns
+    /// that folder's path prefix (ending in "/", or "" for the root), or null with <paramref name="error"/> set.
+    /// </summary>
+    private static string? FindPluginFolderPrefix(ZipArchive archive, out string? error)
+    {
+        if (archive.Entries.Any(e => NormalizedName(e).Equals(PluginManifestReader.FileName, StringComparison.OrdinalIgnoreCase)))
+        {
+            error = null;
+            return string.Empty;
+        }
+
+        var folders = archive.Entries
+            .Select(e => NormalizedName(e).Split('/'))
+            .Where(parts => parts.Length == 2 && parts[0].Length > 0
+                && parts[1].Equals(PluginManifestReader.FileName, StringComparison.OrdinalIgnoreCase))
+            .Select(parts => parts[0])
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        if (folders.Count == 1)
+        {
+            error = null;
+            return folders[0] + "/";
+        }
+
+        error = folders.Count == 0
+            ? $"\"{PluginManifestReader.FileName}\" wasn't found at the root of the package or inside one top-level folder."
+            : $"More than one top-level folder in the package contains \"{PluginManifestReader.FileName}\". A package must hold exactly one plugin.";
+        return null;
+    }
+
+    /// <summary>
+    /// Writes every file under <paramref name="prefix"/> into <paramref name="tempFolder"/>, with the prefix removed.
+    /// Returns an error (and stops) if any entry would land outside the temp folder.
+    /// </summary>
+    private static string? ExtractEntries(ZipArchive archive, string prefix, string tempFolder)
+    {
+        Directory.CreateDirectory(tempFolder);
+        foreach (var entry in archive.Entries)
+        {
+            // Directory entries end in "/"; they're created implicitly when a file under them is written.
+            var name = NormalizedName(entry);
+            if (name.EndsWith('/') || !name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var relativePath = name[prefix.Length..];
+            var destination = Path.GetFullPath(Path.Combine(tempFolder, relativePath));
+            if (!destination.StartsWith(tempFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            {
+                return $"\"{entry.FullName}\" isn't a safe path inside the plugin package, so the package was refused.";
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+            entry.ExtractToFile(destination, overwrite: true);
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// The entry's path with "\" treated as "/". Some tools (notably Windows PowerShell 5.1's Compress-Archive) store
+    /// backslash separators, which would otherwise hide plugin.json from the layout check.
+    /// </summary>
+    private static string NormalizedName(ZipArchiveEntry entry) => entry.FullName.Replace('\\', '/');
+
+    private static PluginInstallResult Failure(string error) => new(null, null, [error]);
+
+    /// <summary>Best-effort cleanup of a temp folder; a leftover folder in .staging is harmless and can't be installed.</summary>
+    private static void DeleteQuietly(string folder)
+    {
+        try
+        {
+            if (Directory.Exists(folder))
+            {
+                Directory.Delete(folder, recursive: true);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Best effort: the folder only sits under .staging and is never installed.
+        }
+    }
+}
