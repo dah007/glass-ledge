@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
+using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -7,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using GlassLedge.Core.Models;
 using GlassLedge.Core.Services;
+using Microsoft.Win32;
 
 namespace GlassLedge.App;
 
@@ -474,6 +477,87 @@ internal sealed partial class ManagerWindow : Window
 
         // Turning plugins on or off adds or closes plugin widgets after the settings were saved.
         RefreshWidgets(select: null);
+    }
+
+    /// <summary>
+    /// Re-reads the plugins folder for plugins that were copied in by hand, outside the installer flow
+    /// below. Picks up new or removed plugins with no restart.
+    /// </summary>
+    private void RescanPluginsButton_Click(object sender, RoutedEventArgs e)
+    {
+        _app.Plugins.Rescan();
+        RefreshWidgets(select: null);
+    }
+
+    /// <summary>
+    /// Lets the user pick a plugin .zip, extracts it to staging, and either promotes it straight away
+    /// (first install of this plugin id) or, if a version is already installed, asks before replacing it.
+    /// Replacing an installed plugin needs a restart, since its assembly is already loaded; a fresh
+    /// install does not.
+    /// </summary>
+    private void InstallPluginButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog { Title = "Install plugin", Filter = "Plugin package (*.zip)|*.zip" };
+        if (dialog.ShowDialog(this) != true)
+        {
+            return;
+        }
+
+        if (_app.Settings.WarnBeforePluginInstall)
+        {
+            var warning = new PluginInstallWarningWindow { Owner = this };
+            if (warning.ShowDialog() != true)
+            {
+                return;
+            }
+
+            if (warning.SuppressFutureWarnings)
+            {
+                _app.Settings.WarnBeforePluginInstall = false;
+                _app.SaveSettings();
+            }
+        }
+
+        var pluginsRoot = SettingsPaths.GetUserPluginsFolder();
+        var result = PluginZipInstaller.ExtractToStaging(dialog.FileName, pluginsRoot);
+        if (!result.IsValid)
+        {
+            MessageBox.Show(this, string.Join("\n", result.Errors), "Couldn't install plugin",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+
+        var manifest = result.Manifest!;
+        var productionFolder = Path.Combine(pluginsRoot, manifest.Id);
+        if (!Directory.Exists(productionFolder))
+        {
+            PluginZipInstaller.Promote(pluginsRoot, manifest.Id);
+            _app.Plugins.Rescan();
+            RefreshWidgets(select: null);
+            MessageBox.Show(this, $"\"{manifest.Name}\" is installed and ready to add.", "Plugin installed",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var existing = _app.Plugins.Available.FirstOrDefault(p =>
+            string.Equals(p.Manifest.Id, manifest.Id, StringComparison.OrdinalIgnoreCase));
+        var existingVersion = existing?.Manifest.Version ?? "unknown";
+        var answer = MessageBox.Show(
+            this,
+            $"\"{manifest.Name}\" is already installed (version {existingVersion}). Replace it with version {manifest.Version}?",
+            "Replace plugin",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (answer != MessageBoxResult.Yes)
+        {
+            PluginZipInstaller.CancelStaged(pluginsRoot, manifest.Id);
+            return;
+        }
+
+        MessageBox.Show(this, "GlassLedge needs to restart to finish installing this update.", "Restart required",
+            MessageBoxButton.OK, MessageBoxImage.Information);
+        _app.RestartToApplyPluginUpdate();
     }
 
     private void RoundnessSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
