@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using GlassLedge.Core.Models;
@@ -72,6 +73,15 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // Relaunched by RestartToApplyPluginUpdate(): the old process still holds the single-instance
+        // mutex below until it fully exits, so wait for it first or this new process would just see
+        // "already running" and quit immediately.
+        if (RestartCoordinator.TryParseWaitPid(e.Args, out var waitPid))
+        {
+            try { Process.GetProcessById(waitPid).WaitForExit(TimeSpan.FromSeconds(10)); }
+            catch (ArgumentException) { /* already gone */ }
+        }
+
         // Started at sign-in and again from the Start menu would otherwise show every widget twice.
         _singleInstanceMutex = new Mutex(initiallyOwned: true, SingleInstanceMutexName, out var isFirstInstance);
         if (!isFirstInstance)
@@ -102,6 +112,10 @@ public partial class App : Application
         {
             CreateWidget(widgetSettings);
         }
+
+        // A plugin update staged by the manager (see PluginZipInstaller) is promoted into place now,
+        // before any plugin assembly loads, since a loaded plugin's files can't be replaced on disk.
+        PluginZipInstaller.ApplyPending(SettingsPaths.GetUserPluginsFolder());
 
         // Plugin widgets come back only when General > Allow plugins is on.
         Plugins.Start(_settings.AllowPlugins);
@@ -237,6 +251,18 @@ public partial class App : Application
         _settings.AllowPlugins = enabled;
         SaveSettings();
         Plugins.SetEnabled(enabled);
+    }
+
+    /// <summary>Relaunches GlassLedge so a staged plugin update can be applied once this process has exited.</summary>
+    internal void RestartToApplyPluginUpdate()
+    {
+        var args = RestartCoordinator.BuildRestartArgs(Environment.ProcessId);
+        Process.Start(new ProcessStartInfo(Environment.ProcessPath!)
+        {
+            Arguments = string.Join(" ", args),
+            UseShellExecute = true,
+        });
+        Shutdown();
     }
 
     /// <summary>General > Pane roundness. Applies at once to every open pane, no restart.</summary>
