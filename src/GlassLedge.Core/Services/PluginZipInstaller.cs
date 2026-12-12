@@ -42,6 +42,64 @@ public static class PluginZipInstaller
         }
     }
 
+    /// <summary>
+    /// Moves the staged <paramref name="id"/> folder into <c>pluginsRoot\id</c>, replacing any existing production
+    /// copy. Throws <see cref="DirectoryNotFoundException"/> when nothing is staged for that id.
+    /// </summary>
+    public static void Promote(string pluginsRoot, string id)
+    {
+        var staged = Path.Combine(pluginsRoot, StagingFolderName, id);
+        if (!Directory.Exists(staged))
+        {
+            throw new DirectoryNotFoundException($"Nothing is staged for plugin \"{id}\".");
+        }
+
+        var production = Path.Combine(pluginsRoot, id);
+        if (Directory.Exists(production))
+        {
+            Directory.Delete(production, recursive: true);
+        }
+
+        Directory.Move(staged, production);
+    }
+
+    /// <summary>
+    /// Promotes every plugin waiting in the staging folder. A plugin whose files are still locked (typically because
+    /// it is loaded in the running app) stays staged and is skipped, so the others still get installed and nothing
+    /// throws out of here; the next launch tries again.
+    /// </summary>
+    public static void ApplyPending(string pluginsRoot)
+    {
+        var stagingRoot = Path.Combine(pluginsRoot, StagingFolderName);
+        if (!Directory.Exists(stagingRoot))
+        {
+            return;
+        }
+
+        // Materialize the list first: Promote moves folders out of stagingRoot while we iterate.
+        foreach (var folder in Directory.GetDirectories(stagingRoot).ToList())
+        {
+            try
+            {
+                Promote(pluginsRoot, Path.GetFileName(folder));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Still locked: leave this one staged and carry on with the rest.
+            }
+        }
+    }
+
+    /// <summary>Discards a staged plugin that was never promoted. A no-op when nothing is staged for <paramref name="id"/>.</summary>
+    public static void CancelStaged(string pluginsRoot, string id)
+    {
+        var staged = Path.Combine(pluginsRoot, StagingFolderName, id);
+        if (Directory.Exists(staged))
+        {
+            Directory.Delete(staged, recursive: true);
+        }
+    }
+
     private static PluginInstallResult ExtractFromArchive(ZipArchive archive, string pluginsRoot)
     {
         var prefix = FindPluginFolderPrefix(archive, out var findError);

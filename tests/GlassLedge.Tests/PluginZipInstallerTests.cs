@@ -137,4 +137,104 @@ public sealed class PluginZipInstallerTests
 
         Assert.False(result.IsValid);
     }
+
+    [Fact]
+    public void Promote_MovesStagedFolderIntoProduction()
+    {
+        using var temp = new TempDirectory();
+        var pluginsRoot = temp.Combine("plugins");
+        Directory.CreateDirectory(Path.Combine(pluginsRoot, PluginZipInstaller.StagingFolderName, "alpha"));
+        File.WriteAllText(Path.Combine(pluginsRoot, PluginZipInstaller.StagingFolderName, "alpha", "P.dll"), "");
+
+        PluginZipInstaller.Promote(pluginsRoot, "alpha");
+
+        Assert.True(File.Exists(Path.Combine(pluginsRoot, "alpha", "P.dll")));
+        Assert.False(Directory.Exists(Path.Combine(pluginsRoot, PluginZipInstaller.StagingFolderName, "alpha")));
+    }
+
+    [Fact]
+    public void Promote_ReplacesAnExistingProductionFolder()
+    {
+        using var temp = new TempDirectory();
+        var pluginsRoot = temp.Combine("plugins");
+        Directory.CreateDirectory(Path.Combine(pluginsRoot, "alpha"));
+        File.WriteAllText(Path.Combine(pluginsRoot, "alpha", "old.txt"), "");
+        Directory.CreateDirectory(Path.Combine(pluginsRoot, PluginZipInstaller.StagingFolderName, "alpha"));
+        File.WriteAllText(Path.Combine(pluginsRoot, PluginZipInstaller.StagingFolderName, "alpha", "new.txt"), "");
+
+        PluginZipInstaller.Promote(pluginsRoot, "alpha");
+
+        Assert.False(File.Exists(Path.Combine(pluginsRoot, "alpha", "old.txt")));
+        Assert.True(File.Exists(Path.Combine(pluginsRoot, "alpha", "new.txt")));
+    }
+
+    [Fact]
+    public void Promote_ThrowsWhenNothingIsStaged()
+    {
+        using var temp = new TempDirectory();
+
+        Assert.Throws<DirectoryNotFoundException>(() => PluginZipInstaller.Promote(temp.Combine("plugins"), "ghost"));
+    }
+
+    [Fact]
+    public void ApplyPending_DoesNothingWhenThereIsNoStagingFolder()
+    {
+        using var temp = new TempDirectory();
+
+        PluginZipInstaller.ApplyPending(temp.Combine("plugins")); // must not throw
+    }
+
+    [Fact]
+    public void ApplyPending_PromotesEveryStagedPlugin()
+    {
+        using var temp = new TempDirectory();
+        var pluginsRoot = temp.Combine("plugins");
+        foreach (var id in new[] { "alpha", "beta" })
+        {
+            Directory.CreateDirectory(Path.Combine(pluginsRoot, PluginZipInstaller.StagingFolderName, id));
+            File.WriteAllText(Path.Combine(pluginsRoot, PluginZipInstaller.StagingFolderName, id, "P.dll"), "");
+        }
+
+        PluginZipInstaller.ApplyPending(pluginsRoot);
+
+        Assert.True(File.Exists(Path.Combine(pluginsRoot, "alpha", "P.dll")));
+        Assert.True(File.Exists(Path.Combine(pluginsRoot, "beta", "P.dll")));
+    }
+
+    [Fact]
+    public void ApplyPending_LeavesAPluginStagedIfItsFilesAreStillLocked()
+    {
+        using var temp = new TempDirectory();
+        var pluginsRoot = temp.Combine("plugins");
+        var production = Path.Combine(pluginsRoot, "alpha");
+        Directory.CreateDirectory(production);
+        var lockedFile = Path.Combine(production, "P.dll");
+        File.WriteAllText(lockedFile, "");
+        Directory.CreateDirectory(Path.Combine(pluginsRoot, PluginZipInstaller.StagingFolderName, "alpha"));
+        File.WriteAllText(Path.Combine(pluginsRoot, PluginZipInstaller.StagingFolderName, "alpha", "P.dll"), "");
+
+        using (var stream = new FileStream(lockedFile, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            PluginZipInstaller.ApplyPending(pluginsRoot); // must not throw
+        }
+
+        Assert.True(Directory.Exists(Path.Combine(pluginsRoot, PluginZipInstaller.StagingFolderName, "alpha")));
+    }
+
+    [Fact]
+    public void CancelStaged_RemovesOnlyTheNamedStagingFolder()
+    {
+        using var temp = new TempDirectory();
+        var pluginsRoot = temp.Combine("plugins");
+        foreach (var id in new[] { "alpha", "beta" })
+        {
+            Directory.CreateDirectory(Path.Combine(pluginsRoot, PluginZipInstaller.StagingFolderName, id));
+        }
+
+        PluginZipInstaller.CancelStaged(pluginsRoot, "alpha");
+
+        Assert.False(Directory.Exists(Path.Combine(pluginsRoot, PluginZipInstaller.StagingFolderName, "alpha")));
+        Assert.True(Directory.Exists(Path.Combine(pluginsRoot, PluginZipInstaller.StagingFolderName, "beta")));
+        Assert.False(Directory.Exists(Path.Combine(pluginsRoot, "alpha")));
+    }
 }
