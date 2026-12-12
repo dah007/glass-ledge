@@ -70,6 +70,7 @@ public sealed class PluginZipInstallerTests
         var result = PluginZipInstaller.ExtractToStaging(zip, temp.Combine("plugins"));
 
         Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, e => e.Contains("plugin.json") && e.Contains("root"));
     }
 
     [Fact]

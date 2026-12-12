@@ -125,7 +125,7 @@ public static class PluginZipInstaller
 
         error = folders.Count == 0
             ? $"\"{PluginManifestReader.FileName}\" wasn't found at the root of the package or inside one top-level folder."
-            : $"More than one top-level folder in the package contains \"{PluginManifestReader.FileName}\". A package must hold exactly one plugin.";
+            : $"More than one top-level folder in the package contains \"{PluginManifestReader.FileName}\". A package must hold exactly one {PluginManifestReader.FileName}, at the package's root or in one top-level folder.";
         return null;
     }
 
