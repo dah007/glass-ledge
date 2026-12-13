@@ -560,6 +560,45 @@
 
                 <Border Margin="0,12,0,0" Style="{StaticResource CardStyle}" Padding="16,14">
                     <StackPanel>
+                        <TextBlock Text="Plugins" Style="{StaticResource RowTitleStyle}" />
+                        <TextBlock Margin="0,2,0,12"
+                                   Style="{StaticResource RowDetailStyle}"
+                                   Text="Install a plugin from a .zip package, or rescan the plugins folder for ones you copied in by hand." />
+                        <WrapPanel>
+                            <Button x:Name="InstallPluginButton"
+                                    Content="_Install plugin…"
+                                    Margin="0,0,8,0"
+                                    Style="{StaticResource BrandSecondaryButtonStyle}"
+                                    Click="InstallPluginButton_Click" />
+                            <Button x:Name="RescanPluginsButton"
+                                    Content="_Rescan"
+                                    Style="{StaticResource BrandSecondaryButtonStyle}"
+                                    Click="RescanPluginsButton_Click" />
+                        </WrapPanel>
+
+                        <Rectangle Height="1" Margin="0,14,0,0" Fill="{DynamicResource BrandHairlineBrush}" />
+
+                        <CheckBox x:Name="WarnBeforeInstallSwitch"
+                                  Style="{StaticResource BrandSwitchRowStyle}"
+                                  AutomationProperties.Name="Warn before installing a plugin"
+                                  Click="WarnBeforeInstallSwitch_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Style="{StaticResource IconTileStyle}">
+                                    <Path Style="{StaticResource IconPathStyle}"
+                                          Data="M12,3 L21,19 L3,19 Z M12,9 L12,14 M12,16.5 L12,17" />
+                                </Border>
+                                <StackPanel Width="440" VerticalAlignment="Center">
+                                    <TextBlock Text="Warn before installing a plugin" Style="{StaticResource RowTitleStyle}" />
+                                    <TextBlock Style="{StaticResource RowDetailStyle}"
+                                               Text="Show the trust warning every time you install a plugin from a zip." />
+                                </StackPanel>
+                            </StackPanel>
+                        </CheckBox>
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,12,0,0" Style="{StaticResource CardStyle}" Padding="16,14">
+                    <StackPanel>
                         <TextBlock Text="Pane roundness" Style="{StaticResource RowTitleStyle}" />
                         <TextBlock Margin="0,2,0,12"
                                    Style="{StaticResource RowDetailStyle}"

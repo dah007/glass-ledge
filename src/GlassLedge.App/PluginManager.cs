@@ -72,6 +72,9 @@ internal sealed class PluginManager(App app)
         }
     }
 
+    /// <summary>Re-reads every plugin folder, so one dropped in or installed while running shows up in Add pane.</summary>
+    internal void Rescan() => _discovery = PluginDiscovery.Find(SearchFolders);
+
     private void Enable()
     {
         Enabled = true;

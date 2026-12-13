@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    GlassLedge plugin: Orbit clock. Copied from plugins/clock (itself copied from plugins/search-box, the
+    reference example; see that project file for what each setting does). Like Clock, plugin.json sets
+    "chrome": "none", so the orbits sit on the desktop with no glass card outside Windows High Contrast.
+
+    Full guide: docs/plugins/getting-started.md
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <AssemblyName>OrbitClock</AssemblyName>
+    <RootNamespace>GlassLedge.Plugins.OrbitClock</RootNamespace>
+    <Description>A transparent clock drawn as three orbits: seconds, minutes and hours.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\GlassLedge.PluginApi\GlassLedge.PluginApi.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Lets tests/GlassLedge.Plugins.Tests reach the plugin's internal classes. -->
+    <InternalsVisibleTo Include="GlassLedge.Plugins.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Staging for plugins that ship with GlassLedge; see plugins/clock/Clock.csproj. -->
+  <Target Name="StageForGlassLedge" AfterTargets="Build">
+    <ItemGroup>
+      <_PluginFile Include="$(OutDir)OrbitClock.dll;$(OutDir)OrbitClock.deps.json;$(OutDir)OrbitClock.xml;$(OutDir)plugin.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PluginFile)"
+          DestinationFolder="$(MSBuildThisFileDirectory)..\..\artifacts\plugins\$(Configuration)\orbit-clock\"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

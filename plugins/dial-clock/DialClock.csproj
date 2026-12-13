@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    GlassLedge plugin: Dial clock. Copied from plugins/dial-clock (see plugins/search-box, the reference
+    example, for what each setting does). plugin.json sets "chrome": "none", so the face sits on the
+    desktop with no glass card outside Windows High Contrast.
+
+    Full guide: docs/plugins/getting-started.md
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <AssemblyName>DialClock</AssemblyName>
+    <RootNamespace>GlassLedge.Plugins.DialClock</RootNamespace>
+    <Description>An analog clock face with a coral second hand, on a transparent background.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\GlassLedge.PluginApi\GlassLedge.PluginApi.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Lets tests/GlassLedge.Plugins.Tests reach the plugin's internal classes. -->
+    <InternalsVisibleTo Include="GlassLedge.Plugins.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Staging for plugins that ship with GlassLedge; see plugins/clock/Clock.csproj. -->
+  <Target Name="StageForGlassLedge" AfterTargets="Build">
+    <ItemGroup>
+      <_PluginFile Include="$(OutDir)DialClock.dll;$(OutDir)DialClock.deps.json;$(OutDir)DialClock.xml;$(OutDir)plugin.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PluginFile)"
+          DestinationFolder="$(MSBuildThisFileDirectory)..\..\artifacts\plugins\$(Configuration)\dial-clock\"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>
