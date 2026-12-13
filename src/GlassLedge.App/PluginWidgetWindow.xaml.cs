@@ -35,6 +35,10 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
 
     private readonly App _host;
     private readonly PluginWidgetContext _context;
+    private readonly FrameworkElement _body;
+
+    /// <summary>The items the plugin added to the top of the menu the last time it opened (see <see cref="GlassLedge.PluginApi.IWidgetMenu"/>).</summary>
+    private readonly List<Control> _pluginMenuItems = [];
 
     /// <summary>
     /// Whether this widget was built with no card at all. Decided once, from <see cref="IsChromeless"/> at
@@ -70,6 +74,7 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
 
         Title = manifest.Name;
         ApplySize();
+        _body = body;
         BodyHost.Child = body;
 
         KeepOnScreen();
@@ -465,6 +470,52 @@ internal partial class PluginWidgetWindow : Window, ILayeredWidget
         SizeExtraLargeItem.IsChecked = _context.HostSize == WidgetSize.ExtraLarge;
         PluginMenu.Fill(AddPaneMenu, _host);
         LayerMenu.Fill(LayerItem, _host, this);
+        if (sender is ContextMenu menu)
+        {
+            FillPluginMenuItems(menu);
+        }
+    }
+
+    /// <summary>
+    /// Replaces the plugin's own items at the top of the menu with fresh ones, when its body implements
+    /// <see cref="GlassLedge.PluginApi.IWidgetMenu"/>. A plugin that throws just gets no items: its menu must
+    /// never take the app's items (Remove pane, Exit) away with it.
+    /// </summary>
+    private void FillPluginMenuItems(ContextMenu menu)
+    {
+        foreach (var old in _pluginMenuItems)
+        {
+            menu.Items.Remove(old);
+        }
+
+        _pluginMenuItems.Clear();
+        if (_body is not GlassLedge.PluginApi.IWidgetMenu provider)
+        {
+            return;
+        }
+
+        List<MenuItem> items;
+        try
+        {
+            items = provider.CreateMenuItems()?.Where(item => item is not null && item.Parent is null).ToList() ?? [];
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Plugin {Manifest.Id} failed to build its menu items: {ex}");
+            return;
+        }
+
+        if (items.Count == 0)
+        {
+            return;
+        }
+
+        _pluginMenuItems.AddRange(items);
+        _pluginMenuItems.Add(new Separator());
+        for (var i = 0; i < _pluginMenuItems.Count; i++)
+        {
+            menu.Items.Insert(i, _pluginMenuItems[i]);
+        }
     }
 
     private void Remove_Click(object sender, RoutedEventArgs e) => _host.Plugins.Remove(this);

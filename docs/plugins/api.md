@@ -34,6 +34,10 @@ What one pane may ask of GlassLedge.
 | `event EventHandler? Closed` | Raised when the pane is removed or plugins are switched off. Stop timers and unsubscribe from events here. |
 | `event EventHandler? SizeChanged` | Raised when the person picks a different size from the right-click **Size** menu. Re-read `Size` when it fires. A plugin that doesn't declare `sizes` never sees this fire. |
 
+## `IWidgetMenu` (optional)
+
+Implement it on the element `CreateBody` returns to add your own items to the top of the pane's right-click menu. `CreateMenuItems()` is called every time the menu opens; return new `MenuItem`s each time and handle their `Click` yourself. GlassLedge puts a separator under them, above its own items. If it throws, the menu opens without your items. See the [Orbit clock plugin](../../plugins/orbit-clock), whose **Orbit colors…** item opens its own colour window.
+
 ## `PluginTheme`
 
 Constants naming the colours the glass provides, and `Bind(element, property, key)`. See [theming.md](theming.md).
@@ -44,7 +48,7 @@ Constants naming the colours the glass provides, and `Bind(element, property, ke
 
 ## What the plugin does not get
 
-The glass window, its colour and gloss, dragging, the saved position, the right-click menu and keyboard hand-over are all handled by GlassLedge. Plugins don't draw their own window or reach the window object. (Plugins *are* ordinary .NET code and can call any .NET API, which is why they are [trusted code](security.md).)
+The glass window, its colour and gloss, dragging, the saved position, the right-click menu (apart from your own items, through `IWidgetMenu`) and keyboard hand-over are all handled by GlassLedge. Plugins don't draw their own window or reach the window object. (Plugins *are* ordinary .NET code and can call any .NET API, which is why they are [trusted code](security.md).)
 
 ## Behaviour to know about
 
