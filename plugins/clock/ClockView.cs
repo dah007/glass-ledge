@@ -2,94 +2,145 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using GlassLedge.PluginApi;
 
 namespace GlassLedge.Plugins.Clock;
 
 /// <summary>
-/// The time and date, stacked and centred. Ships with <c>chrome: "none"</c> in plugin.json, so GlassLedge
-/// draws no card around it outside Windows High Contrast — see docs/plugins/manifest.md. The drop shadow
-/// behind the text is what keeps it readable over a light wallpaper with no card behind it, the same reason
-/// a desktop icon's caption has one.
+/// One Clock pane: a <see cref="ClockDisplay"/> in a <see cref="Viewbox"/>, so it scales with the pane's Size
+/// (plugin.json's "sizes" are square), ticking on every second. Ships with <c>chrome: "none"</c>, so there is
+/// no glass card outside Windows High Contrast; a soft shadow keeps it readable over light wallpaper.
+/// <para>
+/// The pane's right-click menu (through <see cref="IWidgetMenu"/>) offers <b>Clock type</b> (Digital, Orbit,
+/// Dial or Fill) for a quick switch, saved as soon as it's picked, and <b>Clock settings…</b> for that plus the
+/// caption, 12/24-hour time, seconds, the date and the colours. All of it is saved per pane.
+/// </para>
 /// </summary>
-internal sealed class ClockView : StackPanel
+internal sealed class ClockView : Viewbox, IWidgetMenu
 {
+    private readonly IWidgetContext _context;
+    private readonly ClockStore _store;
     private readonly DispatcherTimer _timer;
+    private ClockSettingsWindow? _settingsWindow;
 
-    internal ClockView(IWidgetContext context)
+    internal ClockView(IWidgetContext context, ClockStore? store = null)
     {
         ArgumentNullException.ThrowIfNull(context);
+        _context = context;
+        _store = store ?? ClockStore.ForCurrentUser();
+        Settings = _store.Load(context.WidgetId, context.PreviousPluginId);
 
-        HorizontalAlignment = HorizontalAlignment.Center;
-        VerticalAlignment = VerticalAlignment.Center;
-        Effect = new DropShadowEffect { Color = Colors.Black, Opacity = 0.6, BlurRadius = 6, ShadowDepth = 1 };
+        Stretch = Stretch.Uniform;
+        Display = new ClockDisplay();
+        Child = Display;
+        Display.Apply(Settings, SystemParameters.HighContrast);
+        SystemParameters.StaticPropertyChanged += OnSystemParameterChanged;
 
-        TimeText = new TextBlock { HorizontalAlignment = HorizontalAlignment.Center };
-        PluginTheme.Bind(TimeText, TextBlock.ForegroundProperty, PluginTheme.Text);
-        Children.Add(TimeText);
-
-        DateText = new TextBlock { HorizontalAlignment = HorizontalAlignment.Center };
-        PluginTheme.Bind(DateText, TextBlock.ForegroundProperty, PluginTheme.SecondaryText);
-        Children.Add(DateText);
-
-        ApplyFontSizes(context.Size);
         Refresh();
-
-        _timer = new DispatcherTimer { Interval = TimeUntilNextMinute(DateTime.Now) };
+        _timer = new DispatcherTimer { Interval = TimeUntilNextSecond(DateTime.Now) };
         _timer.Tick += (_, _) => Tick();
         _timer.Start();
-        context.Closed += (_, _) => _timer.Stop();
-        context.SizeChanged += (_, _) => ApplyFontSizes(context.Size);
+        context.Closed += (_, _) =>
+        {
+            _timer.Stop();
+            SystemParameters.StaticPropertyChanged -= OnSystemParameterChanged;
+            _settingsWindow?.Close();
+        };
     }
 
-    internal TextBlock TimeText { get; }
-
-    internal TextBlock DateText { get; }
+    internal ClockDisplay Display { get; }
 
     internal DispatcherTimer Timer => _timer;
 
-    /// <summary>Re-reads the current time and date. Called on every tick, and once up front.</summary>
+    /// <summary>The settings showing now (the saved ones, or a preview while the settings window is open).</summary>
+    internal ClockSettings Settings { get; private set; }
+
+    /// <inheritdoc />
+    public IEnumerable<MenuItem> CreateMenuItems()
+    {
+        var typeMenu = new MenuItem { Header = "Clock type" };
+        foreach (var kind in Enum.GetValues<ClockFaceKind>())
+        {
+            var typeItem = new MenuItem { Header = kind.ToString(), IsCheckable = true, IsChecked = Settings.Face == kind };
+            typeItem.Click += (_, _) => Save(Settings with { Face = kind });
+            typeMenu.Items.Add(typeItem);
+        }
+
+        yield return typeMenu;
+
+        var item = new MenuItem { Header = "Clock settings…" };
+        item.Click += (_, _) => OpenSettings();
+        yield return item;
+    }
+
+    /// <summary>Opens the settings window, or brings it forward if it's already open.</summary>
+    internal void OpenSettings()
+    {
+        if (_settingsWindow is not null)
+        {
+            _settingsWindow.Activate();
+            return;
+        }
+
+        var saved = Settings;
+        var window = new ClockSettingsWindow(saved, Preview);
+        _settingsWindow = window;
+        window.Closed += (_, _) =>
+        {
+            if (window.Accepted)
+            {
+                Save(window.Result);
+            }
+            else
+            {
+                Preview(saved); // Cancel: put the saved settings back
+            }
+
+            _settingsWindow = null;
+        };
+        window.Show();
+    }
+
+    /// <summary>Shows and saves new settings for this pane.</summary>
+    internal void Save(ClockSettings settings)
+    {
+        Preview(settings);
+        _store.Save(_context.WidgetId, settings);
+    }
+
+    /// <summary>Shows settings without saving them: the settings window's live preview.</summary>
+    internal void Preview(ClockSettings settings)
+    {
+        Settings = settings;
+        Display.Apply(settings, SystemParameters.HighContrast);
+        Refresh();
+    }
+
+    /// <summary>Re-reads the time and redraws. Called on every tick, and once up front.</summary>
     internal void Refresh()
     {
         var now = DateTime.Now;
-        TimeText.Text = now.ToString("t");
-        DateText.Text = now.ToString("d");
-        AutomationProperties.SetName(this, $"Clock, {TimeText.Text}, {DateText.Text}");
+        Display.Show(now);
+        var spoken = Settings.HourMinute(now) + (Settings.AmPm(now) is { Length: > 0 } amPm ? " " + amPm : "");
+        var caption = Settings.Caption.Trim();
+        AutomationProperties.SetName(this, caption.Length > 0 ? $"Clock, {caption}, {spoken}" : $"Clock, {spoken}");
     }
 
-    /// <summary>
-    /// Refreshes, then re-aims the timer at the next minute boundary. A fixed one-minute interval would
-    /// drift by however many seconds were left on the clock when the widget was created (and again after
-    /// any delay, such as the machine sleeping), showing the previous minute for up to 59 seconds. Re-aiming
-    /// on every tick keeps it aligned regardless of how it got here.
-    /// </summary>
+    /// <summary>The gap from <paramref name="now"/> to the next whole second (never zero, so the timer always waits).</summary>
+    internal static TimeSpan TimeUntilNextSecond(DateTime now) => TimeSpan.FromMilliseconds(Math.Max(1, 1000 - now.Millisecond));
+
     private void Tick()
     {
         Refresh();
-        _timer.Interval = TimeUntilNextMinute(DateTime.Now);
+        _timer.Interval = TimeUntilNextSecond(DateTime.Now);
     }
 
-    /// <summary>The gap from <paramref name="now"/> to the next minute boundary.</summary>
-    internal static TimeSpan TimeUntilNextMinute(DateTime now) =>
-        TimeSpan.FromSeconds(60 - (now.Second + now.Millisecond / 1000.0));
-
-    /// <summary>Sets the time/date font sizes for the given size tier, falling back to Medium when null.</summary>
-    private void ApplyFontSizes(WidgetSize? size)
+    private void OnSystemParameterChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        var (time, date) = FontSizesFor(size ?? WidgetSize.Medium);
-        TimeText.FontSize = time;
-        DateText.FontSize = date;
+        if (e.PropertyName == nameof(SystemParameters.HighContrast))
+        {
+            Display.Apply(Settings, SystemParameters.HighContrast);
+        }
     }
-
-    /// <summary>The time/date font sizes for each widget size tier. Tune here, alongside plugin.json's "sizes".</summary>
-    internal static (double Time, double Date) FontSizesFor(WidgetSize size) => size switch
-    {
-        WidgetSize.Small => (60, 24),
-        WidgetSize.Medium => (120, 48),
-        WidgetSize.Large => (160, 64),
-        WidgetSize.ExtraLarge => (200, 80),
-        _ => throw new ArgumentOutOfRangeException(nameof(size), size, "Unknown widget size."),
-    };
 }

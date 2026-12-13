@@ -14,7 +14,7 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <AssemblyName>Clock</AssemblyName>
     <RootNamespace>GlassLedge.Plugins.Clock</RootNamespace>
-    <Description>A transparent clock and date widget, with no glass card.</Description>
+    <Description>A transparent clock with four faces (Digital, Orbit, Dial, Fill), a caption and per-pane colours.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 

@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    GlassLedge plugin: Orbit clock. Copied from plugins/clock (itself copied from plugins/search-box, the
-    reference example; see that project file for what each setting does). Like Clock, plugin.json sets
-    "chrome": "none", so the orbits sit on the desktop with no glass card outside Windows High Contrast.
+    GlassLedge plugin: Weather. Copied from plugins/search-box, the reference example (see that project file
+    for what each setting does). Unlike the clocks it keeps GlassLedge's glass card, so Color… and Glossy work.
+    The icons are Lucide's (ISC licence); LICENSE-lucide.txt ships beside the plugin.
 
     Full guide: docs/plugins/getting-started.md
   -->
@@ -11,9 +11,9 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <EnableDynamicLoading>true</EnableDynamicLoading>
-    <AssemblyName>OrbitClock</AssemblyName>
-    <RootNamespace>GlassLedge.Plugins.OrbitClock</RootNamespace>
-    <Description>A transparent clock drawn as three orbits: seconds, minutes and hours.</Description>
+    <AssemblyName>Weather</AssemblyName>
+    <RootNamespace>GlassLedge.Plugins.Weather</RootNamespace>
+    <Description>Current weather and forecast for a place, in four pane sizes.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
@@ -30,15 +30,16 @@
 
   <ItemGroup>
     <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="LICENSE-lucide.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Staging for plugins that ship with GlassLedge; see plugins/clock/Clock.csproj. -->
   <Target Name="StageForGlassLedge" AfterTargets="Build">
     <ItemGroup>
-      <_PluginFile Include="$(OutDir)OrbitClock.dll;$(OutDir)OrbitClock.deps.json;$(OutDir)OrbitClock.xml;$(OutDir)plugin.json" />
+      <_PluginFile Include="$(OutDir)Weather.dll;$(OutDir)Weather.deps.json;$(OutDir)Weather.xml;$(OutDir)plugin.json;$(OutDir)LICENSE-lucide.txt" />
     </ItemGroup>
     <Copy SourceFiles="@(_PluginFile)"
-          DestinationFolder="$(MSBuildThisFileDirectory)..\..\artifacts\plugins\$(Configuration)\orbit-clock\"
+          DestinationFolder="$(MSBuildThisFileDirectory)..\..\artifacts\plugins\$(Configuration)\weather\"
           SkipUnchangedFiles="true" />
   </Target>
 

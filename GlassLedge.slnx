@@ -7,8 +7,8 @@
   <Folder Name="/plugins/">
     <Project Path="plugins/search-box/SearchBox.csproj" />
     <Project Path="plugins/clock/Clock.csproj" />
-    <Project Path="plugins/orbit-clock/OrbitClock.csproj" />
-    <Project Path="plugins/dial-clock/DialClock.csproj" />
+    <Project Path="plugins/fill-gauge/FillGauge.csproj" />
+    <Project Path="plugins/weather/Weather.csproj" />
     <Project Path="plugins/google-tasks/GoogleTasks.csproj" />
   </Folder>
   <Folder Name="/tests/">

@@ -3,20 +3,20 @@
 // Every field is explained in docs/plugins/manifest.md.
 {
   // Lower-case letters, digits and single hyphens. Must be the same as this folder's name.
-  "id": "dial-clock",
+  "id": "fill-gauge",
 
   // What GlassLedge's "Add pane" menu calls it.
-  "name": "Dial clock",
+  "name": "Fill gauge",
 
   "version": "1.0.0",
-  "description": "An analog clock face with a coral second hand.",
+  "description": "A glass circle that fills like liquid with CPU or memory use.",
   "author": "dah007",
   "apiVersion": 1,
 
-  "entry": "DialClock.dll",
-  "entryType": "GlassLedge.Plugins.DialClock.DialClockPlugin",
+  "entry": "FillGauge.dll",
+  "entryType": "GlassLedge.Plugins.FillGauge.FillGaugePlugin",
 
-  // Square size tiers, so the face stays round. Turns on the right-click Size menu.
+  // Square size tiers, so the circle stays round. Turns on the right-click Size menu.
   "sizes": {
     "small":      { "width": 160, "height": 160 },
     "medium":     { "width": 240, "height": 240 },
@@ -24,6 +24,6 @@
     "extraLarge": { "width": 420, "height": 420 },
   },
 
-  // No glass card: the face sits straight on the desktop (Windows High Contrast still gets the card).
+  // No glass card: the circle sits straight on the desktop (Windows High Contrast still gets the card).
   "chrome": "none",
 }

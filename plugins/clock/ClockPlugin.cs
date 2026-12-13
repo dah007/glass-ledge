@@ -3,7 +3,7 @@ using GlassLedge.PluginApi;
 
 namespace GlassLedge.Plugins.Clock;
 
-/// <summary>The plugin's entry point. See <see cref="ClockView"/> for the widget's contents.</summary>
+/// <summary>The plugin's entry point. See <see cref="ClockView"/> for the pane's contents.</summary>
 public sealed class ClockPlugin : IWidgetPlugin
 {
     /// <inheritdoc />

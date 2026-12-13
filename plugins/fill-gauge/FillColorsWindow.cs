@@ -4,16 +4,16 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
-namespace GlassLedge.Plugins.OrbitClock;
+namespace GlassLedge.Plugins.FillGauge;
 
 /// <summary>
-/// Picks the colour of each ring and of the centre. A live preview sits on the left; on the right, one row
-/// per part (Seconds, Minutes, Hours, Center) with its swatch and hex code. Click a row to choose which part
+/// Picks the colour of the liquid, the liquid at 75% and up, and the glass. A live preview sits on the left;
+/// on the right, one row per part with its swatch and hex code. Click a row to choose which part
 /// to change, then click a swatch or type a hex code (#RRGGBB, or #AARRGGBB for see-through). The pane itself
 /// previews every change too; Cancel puts the saved colours back. Built in code, in the Orbit 3a dark style,
 /// so the plugin needs no XAML or resources from GlassLedge.
 /// </summary>
-internal sealed class OrbitColorsWindow : Window
+internal sealed class FillColorsWindow : Window
 {
     private static readonly Color Dusk = Color.FromRgb(0x1B, 0x1E, 0x36);
     private static readonly Color Row = Color.FromRgb(0x23, 0x27, 0x4A);
@@ -33,20 +33,20 @@ internal sealed class OrbitColorsWindow : Window
         ("None", Color.FromArgb(0, 0, 0, 0)),
     ];
 
-    private enum Part { Seconds, Minutes, Hours, Center }
+    private enum Part { Liquid, Hot, Face }
 
-    private readonly Action<OrbitColors> _preview;
-    private readonly OrbitFace _face = new();
+    private readonly Action<FillColors> _preview;
+    private readonly FillFace _face = new();
     private readonly Dictionary<Part, (Border Row, Border Swatch, TextBox Hex)> _rows = [];
-    private Part _selected = Part.Seconds;
+    private Part _selected = Part.Liquid;
     private bool _updatingHex;
 
-    internal OrbitColorsWindow(OrbitColors start, Action<OrbitColors> preview)
+    internal FillColorsWindow(FillColors start, Action<FillColors> preview)
     {
         Result = start;
         _preview = preview;
 
-        Title = "Orbit clock colors";
+        Title = "Fill gauge colors";
         SizeToContent = SizeToContent.WidthAndHeight;
         ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -69,7 +69,7 @@ internal sealed class OrbitColorsWindow : Window
             Background = new LinearGradientBrush(Color.FromRgb(0x2B, 0x30, 0x80), Color.FromRgb(0xC9, 0xCF, 0xF0), 45),
             Child = new Viewbox { Width = 208, Height = 208, Child = _face },
         };
-        _face.ShowTime(new DateTime(2026, 1, 1, 10, 8, 42));
+        _face.Show(0.62, "62%", "CPU", animate: false);
         body.Children.Add(previewBox);
 
         var right = new StackPanel { Width = 300 };
@@ -94,7 +94,7 @@ internal sealed class OrbitColorsWindow : Window
     }
 
     /// <summary>The colours chosen so far; the pane keeps them if the window closes with OK.</summary>
-    internal OrbitColors Result { get; private set; }
+    internal FillColors Result { get; private set; }
 
     /// <summary>True once OK is pressed. The window is not modal, so this stands in for DialogResult.</summary>
     internal bool Accepted { get; private set; }
@@ -111,7 +111,7 @@ internal sealed class OrbitColorsWindow : Window
         hex.GotKeyboardFocus += (_, _) => Select(part);
         hex.TextChanged += (_, _) =>
         {
-            if (!_updatingHex && OrbitColors.TryParseHex(hex.Text, out var color))
+            if (!_updatingHex && FillColors.TryParseHex(hex.Text, out var color))
             {
                 Set(part, color, updateHex: false);
             }
@@ -156,7 +156,7 @@ internal sealed class OrbitColorsWindow : Window
         DockPanel.SetDock(panel, Dock.Bottom);
 
         var reset = MakeButton("Reset", primary: false);
-        reset.Click += (_, _) => { Result = OrbitColors.Default; Refresh(); };
+        reset.Click += (_, _) => { Result = FillColors.Default; Refresh(); };
         var cancel = MakeButton("Cancel", primary: false);
         cancel.IsCancel = true;
         cancel.Click += (_, _) => Close();
@@ -190,10 +190,9 @@ internal sealed class OrbitColorsWindow : Window
     {
         Result = part switch
         {
-            Part.Seconds => Result with { Seconds = color },
-            Part.Minutes => Result with { Minutes = color },
-            Part.Hours => Result with { Hours = color },
-            _ => Result with { Center = color },
+            Part.Liquid => Result with { Liquid = color },
+            Part.Hot => Result with { Hot = color },
+            _ => Result with { Face = color },
         };
         Refresh(updateHex);
     }
@@ -201,7 +200,7 @@ internal sealed class OrbitColorsWindow : Window
     /// <summary>Redraws the preview, the rows and the pane itself from <see cref="Result"/>.</summary>
     private void Refresh(bool updateHex = true)
     {
-        _face.Paint(Result);
+        _face.Paint(Result, hot: _selected == Part.Hot);
         _preview(Result);
         foreach (var (part, (row, swatch, hex)) in _rows)
         {
@@ -213,7 +212,7 @@ internal sealed class OrbitColorsWindow : Window
             if (updateHex)
             {
                 _updatingHex = true;
-                hex.Text = OrbitColors.ToHex(color);
+                hex.Text = FillColors.ToHex(color);
                 _updatingHex = false;
             }
         }
@@ -221,18 +220,16 @@ internal sealed class OrbitColorsWindow : Window
 
     private Color Get(Part part) => part switch
     {
-        Part.Seconds => Result.Seconds,
-        Part.Minutes => Result.Minutes,
-        Part.Hours => Result.Hours,
-        _ => Result.Center,
+        Part.Liquid => Result.Liquid,
+        Part.Hot => Result.Hot,
+        _ => Result.Face,
     };
 
     private static string Label(Part part) => part switch
     {
-        Part.Seconds => "Seconds ring",
-        Part.Minutes => "Minutes ring",
-        Part.Hours => "Hours ring",
-        _ => "Center",
+        Part.Liquid => "Liquid",
+        Part.Hot => "Liquid at 75% and up",
+        _ => "Glass",
     };
 
     /// <summary>"None": a white disc with a coral slash, the usual sign for no colour.</summary>

@@ -2,25 +2,35 @@ using System.IO;
 using System.Text.Json;
 using System.Windows.Media;
 
-namespace GlassLedge.Plugins.OrbitClock;
+namespace GlassLedge.Plugins.FillGauge;
 
-/// <summary>The four colours a person can pick for one Orbit clock pane: the three rings and the centre.</summary>
-internal sealed record OrbitColors(Color Seconds, Color Minutes, Color Hours, Color Center)
+/// <summary>What one pane measures.</summary>
+internal enum FillMetric
 {
-    /// <summary>Orbit 3a: coral seconds and centre, periwinkle minutes and hours.</summary>
-    internal static readonly OrbitColors Default = new(
-        Color.FromRgb(0xFF, 0x6F, 0x5E), Color.FromRgb(0x94, 0x9F, 0xE3), Color.FromRgb(0x94, 0x9F, 0xE3), Color.FromRgb(0xFF, 0x6F, 0x5E));
+    /// <summary>CPU use across all cores, 0 to 100%.</summary>
+    Cpu,
 
-    /// <summary>The colour of a ring's faint track: the ring's own colour at a quarter strength.</summary>
-    internal static Color TrackFor(Color ring) => Color.FromArgb((byte)(ring.A / 4), ring.R, ring.G, ring.B);
+    /// <summary>Physical memory in use, 0 to 100%.</summary>
+    Memory,
+}
+
+/// <summary>The three colours a person can pick for one pane: the liquid, the liquid at 75% and up, and the glass.</summary>
+internal sealed record FillColors(Color Liquid, Color Hot, Color Face)
+{
+    /// <summary>Orbit 3a: periwinkle liquid, coral when hot, a see-through night glass.</summary>
+    internal static readonly FillColors Default = new(
+        Color.FromRgb(0x94, 0x9F, 0xE3), Color.FromRgb(0xFF, 0x6F, 0x5E), Color.FromArgb(0x99, 0x13, 0x15, 0x3D));
+
+    /// <summary>At or above this percentage the liquid switches to <see cref="Hot"/>, so a busy CPU stands out.</summary>
+    internal const double HotAt = 75;
 
     /// <summary>
-    /// The time text on the centre: night or white, whichever contrasts more with the centre (night on coral, white on indigo). A centre
+    /// Text over a colour: night or white, whichever contrasts more (night on coral, white on indigo). A colour
     /// that is mostly see-through counts as dark, since the text then sits on the wallpaper with a shadow.
     /// </summary>
-    internal static Color TextOn(Color center)
+    internal static Color TextOn(Color background)
     {
-        if (center.A < 0x80)
+        if (background.A < 0x80)
         {
             return Colors.White;
         }
@@ -31,7 +41,7 @@ internal sealed record OrbitColors(Color Seconds, Color Minutes, Color Hours, Co
             return v <= 0.03928 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4);
         }
 
-        var luminance = 0.2126 * Channel(center.R) + 0.7152 * Channel(center.G) + 0.0722 * Channel(center.B);
+        var luminance = 0.2126 * Channel(background.R) + 0.7152 * Channel(background.G) + 0.0722 * Channel(background.B);
         // Whichever of night and white contrasts more (WCAG ratio). Night's own luminance is about 0.0099.
         const double nightLuminance = 0.0099;
         var againstWhite = 1.05 / (luminance + 0.05);
@@ -62,19 +72,19 @@ internal sealed record OrbitColors(Color Seconds, Color Minutes, Color Hours, Co
 }
 
 /// <summary>
-/// Saves each pane's colours as a small JSON file named by the pane's id, in
-/// %APPDATA%\GlassLedge\plugin-data\orbit-clock (beside GlassLedge's settings, which GLASSLEDGE_SETTINGS_DIR
-/// moves for tests). A missing or unreadable file just means the default colours.
+/// Saves each pane's metric and colours as a small JSON file named by the pane's id, in
+/// %APPDATA%\GlassLedge\plugin-data\fill-gauge (GLASSLEDGE_SETTINGS_DIR moves it for tests). A missing or
+/// unreadable file just means CPU in the default colours.
 /// </summary>
-internal sealed class OrbitColorStore(string directory)
+internal sealed class FillStore(string directory)
 {
-    private sealed record Saved(string Seconds, string Minutes, string Hours, string Center);
+    private sealed record Saved(string Metric, string Liquid, string Hot, string Face);
 
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
     internal string Directory { get; } = directory;
 
-    internal static OrbitColorStore ForCurrentUser()
+    internal static FillStore ForCurrentUser()
     {
         var root = Environment.GetEnvironmentVariable("GLASSLEDGE_SETTINGS_DIR");
         if (string.IsNullOrWhiteSpace(root))
@@ -82,21 +92,23 @@ internal sealed class OrbitColorStore(string directory)
             root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GlassLedge");
         }
 
-        return new OrbitColorStore(Path.Combine(root, "plugin-data", "orbit-clock"));
+        return new FillStore(Path.Combine(root, "plugin-data", "fill-gauge"));
     }
 
     private string FileFor(Guid paneId) => Path.Combine(Directory, $"{paneId:N}.json");
 
-    internal OrbitColors Load(Guid paneId)
+    internal (FillMetric Metric, FillColors Colors) Load(Guid paneId)
     {
         try
         {
             var saved = JsonSerializer.Deserialize<Saved>(File.ReadAllText(FileFor(paneId)));
             if (saved is not null
-                && OrbitColors.TryParseHex(saved.Seconds, out var s) && OrbitColors.TryParseHex(saved.Minutes, out var m)
-                && OrbitColors.TryParseHex(saved.Hours, out var h) && OrbitColors.TryParseHex(saved.Center, out var c))
+                && FillColors.TryParseHex(saved.Liquid, out var l) && FillColors.TryParseHex(saved.Hot, out var h)
+                && FillColors.TryParseHex(saved.Face, out var f))
             {
-                return new OrbitColors(s, m, h, c);
+                // A pane saved on "TimeOfDay" (now the Clock's Fill face) keeps its colours and shows CPU.
+                var metric = Enum.TryParse<FillMetric>(saved.Metric, out var m) && Enum.IsDefined(m) ? m : FillMetric.Cpu;
+                return (metric, new FillColors(l, h, f));
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
@@ -104,20 +116,20 @@ internal sealed class OrbitColorStore(string directory)
             // No file yet, or a damaged one: fall back to the defaults below.
         }
 
-        return OrbitColors.Default;
+        return (FillMetric.Cpu, FillColors.Default);
     }
 
-    internal void Save(Guid paneId, OrbitColors colors)
+    internal void Save(Guid paneId, FillMetric metric, FillColors colors)
     {
         try
         {
             System.IO.Directory.CreateDirectory(Directory);
-            var saved = new Saved(OrbitColors.ToHex(colors.Seconds), OrbitColors.ToHex(colors.Minutes), OrbitColors.ToHex(colors.Hours), OrbitColors.ToHex(colors.Center));
+            var saved = new Saved(metric.ToString(), FillColors.ToHex(colors.Liquid), FillColors.ToHex(colors.Hot), FillColors.ToHex(colors.Face));
             File.WriteAllText(FileFor(paneId), JsonSerializer.Serialize(saved, Json));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // The colours still show for this session; they just won't survive a restart.
+            // The choice still shows for this session; it just won't survive a restart.
         }
     }
 }

@@ -27,7 +27,10 @@ internal sealed class PluginWidgetContext : IWidgetContext
         PluginId = pluginId;
         WidgetId = widgetId;
         HostSize = manifest?.Sizes is not null ? settings?.Size ?? CoreWidgetSize.Medium : null;
+        PreviousPluginId = settings?.RenamedFrom;
     }
+
+    public string? PreviousPluginId { get; }
 
     public string PluginId { get; }
 

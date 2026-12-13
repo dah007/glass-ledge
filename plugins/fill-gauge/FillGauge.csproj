@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    GlassLedge plugin: Dial clock. Copied from plugins/dial-clock (see plugins/search-box, the reference
-    example, for what each setting does). plugin.json sets "chrome": "none", so the face sits on the
+    GlassLedge plugin: Fill gauge. Copied from plugins/fill-gauge (see plugins/search-box, the reference
+    example, for what each setting does). plugin.json sets "chrome": "none", so the circle sits on the
     desktop with no glass card outside Windows High Contrast.
 
     Full guide: docs/plugins/getting-started.md
@@ -11,9 +11,9 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <EnableDynamicLoading>true</EnableDynamicLoading>
-    <AssemblyName>DialClock</AssemblyName>
-    <RootNamespace>GlassLedge.Plugins.DialClock</RootNamespace>
-    <Description>An analog clock face with a coral second hand, on a transparent background.</Description>
+    <AssemblyName>FillGauge</AssemblyName>
+    <RootNamespace>GlassLedge.Plugins.FillGauge</RootNamespace>
+    <Description>A glass circle that fills like liquid with CPU or memory use.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
@@ -35,10 +35,10 @@
   <!-- Staging for plugins that ship with GlassLedge; see plugins/clock/Clock.csproj. -->
   <Target Name="StageForGlassLedge" AfterTargets="Build">
     <ItemGroup>
-      <_PluginFile Include="$(OutDir)DialClock.dll;$(OutDir)DialClock.deps.json;$(OutDir)DialClock.xml;$(OutDir)plugin.json" />
+      <_PluginFile Include="$(OutDir)FillGauge.dll;$(OutDir)FillGauge.deps.json;$(OutDir)FillGauge.xml;$(OutDir)plugin.json" />
     </ItemGroup>
     <Copy SourceFiles="@(_PluginFile)"
-          DestinationFolder="$(MSBuildThisFileDirectory)..\..\artifacts\plugins\$(Configuration)\dial-clock\"
+          DestinationFolder="$(MSBuildThisFileDirectory)..\..\artifacts\plugins\$(Configuration)\fill-gauge\"
           SkipUnchangedFiles="true" />
   </Target>
 

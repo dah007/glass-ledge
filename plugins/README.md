@@ -5,7 +5,9 @@ Every GlassLedge plugin lives here, in its own folder: **`plugins/<plugin-id>/`*
 | Plugin | What it does |
 | --- | --- |
 | [`search-box`](search-box/README.md) | A text box and a Search button; opens the web search in your browser. **The reference example.** |
-| [`clock`](clock/README.md) | A transparent clock and date, with no glass card. |
+| [`clock`](clock/README.md) | A transparent clock with four faces (Digital, Orbit, Dial, Fill), a caption and your own colours. |
+| [`fill-gauge`](fill-gauge/README.md) | A glass circle that fills like liquid with CPU or memory use. |
+| [`weather`](weather/README.md) | Current weather and forecast for a place you pick, in four sizes, from Open-Meteo, the National Weather Service or OpenWeatherMap. |
 | [`google-tasks`](google-tasks/README.md) | Your Google Tasks lists: add, edit, check off and organise tasks. Signs in with your own Google OAuth client. |
 
 ## What a plugin folder holds

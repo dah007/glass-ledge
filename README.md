@@ -16,6 +16,13 @@ right from the desktop instead of digging through File Explorer.
 Folders are just the start. **Plugins** put other things on the desktop, beginning with a web **Search box**
 and a **Clock**, and anyone can write one: GlassLedge draws the pane, the plugin supplies what's inside.
 
+## What's new
+
+- **One Clock, four faces** — Digital, Orbit, Dial and Fill, with a caption, 12/24-hour time, seconds,
+  the date and your own colours, all from right-click > **Clock settings…**. The Orbit clock and Dial clock
+  plugins are now faces of Clock; their panes move over on their own.
+- **Fill gauge** — a glass circle that fills with CPU or memory use, and turns coral when it's busy.
+
 ## What's new in 0.9.1
 
 - **Clock** — a second built-in plugin: the time and date, right on the desktop with no glass card
@@ -136,7 +143,7 @@ copied over automatically on first launch (the old settings folder is left untou
 | Give a pane its own color | Right-click > **Color…**: pick a hue, shade and opacity (or type a hex value, or click a preset). **Default** returns to the Windows light/dark color. Text turns black or white automatically to stay readable against the color and your wallpaper, and the border takes a shade of the color. |
 | Turn the glossy look on or off | Right-click > **Glossy** (on by default) |
 | Search the web from the desktop | Turn on **Open GlassLedge… > General > Allow plugins**, then right-click a pane or the tray icon > **Add pane** > **Search box**. Type, then press **Search** or Enter; the results open in your browser. It takes **Color…** and **Glossy** like any pane |
-| See the time and date, right on the desktop | Turn on **Open GlassLedge… > General > Allow plugins**, then right-click a pane or the tray icon > **Add pane** > **Clock**. It has no card behind it (so no **Color…** or **Glossy**), but right-click it for **Size** — the same Small/Medium/Large/Extra large choice folder panes have; 120px by default |
+| See the time and date, right on the desktop | Turn on **Open GlassLedge… > General > Allow plugins**, then right-click a pane or the tray icon > **Add pane** > **Clock**. It has no card behind it (so no **Color…** or **Glossy**). Right-click it for **Clock settings…** (face, caption, 12/24-hour, seconds, date, colours) and **Size** (Small/Medium/Large/Extra large, square; 240px by default) |
 | Start with Windows, open folders in GlassLedge (double-click a folder tile; Back and Up inside the folder view), allow plugins | Right-click a pane or the tray icon > **Open GlassLedge…** > **General**. Each switch applies as soon as you flip it |
 | See the version, or find the author's GitHub, LinkedIn and Buy Me a Coffee pages | Right-click a pane or the tray icon > **About** |
 | Change folder, size (Small / Medium / Large / Extra large), add, remove, exit | Right-click the pane |
