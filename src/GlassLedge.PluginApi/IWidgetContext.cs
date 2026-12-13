@@ -26,4 +26,11 @@ public interface IWidgetContext
 
     /// <summary>Raised when the person changes the widget's size from the right-click menu.</summary>
     event EventHandler? SizeChanged;
+
+    /// <summary>
+    /// The id of the plugin this pane belonged to before GlassLedge moved it to this one, because that plugin
+    /// was merged into this one; null otherwise. Lets a plugin give a moved pane its old look on first load.
+    /// Added within contract version 1, with a default, so older hosts and test fakes simply return null.
+    /// </summary>
+    string? PreviousPluginId => null;
 }

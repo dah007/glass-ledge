@@ -6,12 +6,11 @@ This is the first GlassLedge plugin and the **reference example**: it is small e
 
 ## Using it
 
-1. Preferences > **Allow plugins** > OK.
-2. Right-click a widget or the tray icon > **Add plugin widget** > **Search box**.
+1. Right-click a pane or the tray icon > **Options** > **General** > **Allow plugins**.
+2. Right-click a pane or the tray icon > **Add pane** > **Search box**.
 3. Click the box and type; **Enter** or **Search** opens the results; **Esc** gives the keyboard back to the window you were in.
-4. Right-click it for **Color…**, **Glossy** and **Remove widget**.
-
-The search engine is DuckDuckGo. To change it, edit `Template` in [`SearchUrl.cs`](SearchUrl.cs) and rebuild.
+4. Right-click > **Search with** to pick the search engine: **Google**, **Bing**, **Yahoo!** or **DuckDuckGo** (the default). The hint names whichever is chosen, and the pick is saved for this pane as soon as you make it.
+5. Right-click it for **Color…**, **Glossy** and **Remove pane**.
 
 ## The files
 
@@ -20,9 +19,10 @@ The search engine is DuckDuckGo. To change it, edit `Template` in [`SearchUrl.cs
 | [`plugin.json`](plugin.json) | The manifest: id `search-box`, the entry assembly and class, and the contents size (320 x 40). |
 | [`SearchBox.csproj`](SearchBox.csproj) | The project. Commented line by line: why `EnableDynamicLoading`, why `Private=false`, how it is staged for the app. |
 | [`SearchBoxPlugin.cs`](SearchBoxPlugin.cs) | The entry point (`IWidgetPlugin`). One line: it returns the view. |
-| [`SearchBoxView.cs`](SearchBoxView.cs) | The contents: a text box, a hint, a button. Enter and the button call `Search()`, which asks GlassLedge to open the address. |
+| [`SearchBoxView.cs`](SearchBoxView.cs) | The contents: a text box, a hint, a button, and the **Search with** menu item (`IWidgetMenu`). Enter and the button call `Search()`, which asks GlassLedge to open the address. |
 | [`SearchBoxStyles.cs`](SearchBoxStyles.cs) | The look of the box and button, in XAML text using the widget's colour names, so they follow the widget's colour, light/dark and High Contrast. |
-| [`SearchUrl.cs`](SearchUrl.cs) | Pure logic: trims, limits and escapes the text and builds the address. Tested without any UI. |
+| [`SearchUrl.cs`](SearchUrl.cs) | Pure logic: the `SearchProvider` enum, each one's engine address, and trimming/limiting/escaping the query. Tested without any UI. |
+| [`SearchBoxSettings.cs`](SearchBoxSettings.cs) | The chosen provider and its per-pane JSON store, `%APPDATA%\GlassLedge\plugin-data\search-box\<pane id>.json`. |
 
 ## How it maps to the contract
 
@@ -33,7 +33,7 @@ The search engine is DuckDuckGo. To change it, edit `Template` in [`SearchUrl.cs
 
 ## Tests
 
-[`tests/GlassLedge.Plugins.Tests`](../../tests/GlassLedge.Plugins.Tests): `SearchUrlTests` (escaping, trimming, length) and `SearchBoxViewTests` (searching opens the right address, an empty box opens nothing, the hint shows only while empty), run against a fake context so no app is needed.
+[`tests/GlassLedge.Plugins.Tests`](../../tests/GlassLedge.Plugins.Tests): `SearchUrlTests` (escaping, trimming, length, each provider's engine address) and `SearchBoxViewTests` (searching opens the right address, an empty box opens nothing, the hint shows only while empty and names the chosen provider, picking one from the menu switches and saves it), run against a fake context so no app is needed.
 
 ```powershell
 dotnet test tests/GlassLedge.Plugins.Tests

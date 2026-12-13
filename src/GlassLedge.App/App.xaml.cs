@@ -109,6 +109,10 @@ public partial class App : Application
         var isFirstRun = !File.Exists(settingsPath);
         _store = new JsonSettingsStore(settingsPath);
         _settings = _store.Load();
+        if (RenamedPlugins.Apply(_settings))
+        {
+            _store.Save(_settings); // panes of a plugin that was merged into another now point at the new one
+        }
 
         // The app now lives in the tray, so it keeps running even with no widgets.
         _tray = new TrayIcon(this);

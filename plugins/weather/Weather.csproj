@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    GlassLedge plugin: Weather. Copied from plugins/search-box, the reference example (see that project file
+    for what each setting does). Unlike the clocks it keeps GlassLedge's glass card, so Color… and Glossy work.
+    The icons are Lucide's (ISC licence); LICENSE-lucide.txt ships beside the plugin.
+
+    Full guide: docs/plugins/getting-started.md
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <AssemblyName>Weather</AssemblyName>
+    <RootNamespace>GlassLedge.Plugins.Weather</RootNamespace>
+    <Description>Current weather and forecast for a place, in four pane sizes.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\GlassLedge.PluginApi\GlassLedge.PluginApi.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Lets tests/GlassLedge.Plugins.Tests reach the plugin's internal classes. -->
+    <InternalsVisibleTo Include="GlassLedge.Plugins.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="LICENSE-lucide.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Staging for plugins that ship with GlassLedge; see plugins/clock/Clock.csproj. -->
+  <Target Name="StageForGlassLedge" AfterTargets="Build">
+    <ItemGroup>
+      <_PluginFile Include="$(OutDir)Weather.dll;$(OutDir)Weather.deps.json;$(OutDir)Weather.xml;$(OutDir)plugin.json;$(OutDir)LICENSE-lucide.txt" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PluginFile)"
+          DestinationFolder="$(MSBuildThisFileDirectory)..\..\artifacts\plugins\$(Configuration)\weather\"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

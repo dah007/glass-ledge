@@ -5,13 +5,13 @@
   // Lower-case letters, digits and single hyphens. Must be the same as this folder's name.
   "id": "clock",
 
-  // What GlassLedge's "Add plugin widget" menu calls it.
+  // What GlassLedge's "Add pane" menu calls it.
   "name": "Clock",
 
-  // The plugin's own version.
-  "version": "1.0.0",
+  // 2.0: one clock with four faces (Digital, Orbit, Dial, Fill); Orbit clock and Dial clock merged into it.
+  "version": "2.0.0",
 
-  "description": "The time and date, right on the desktop.",
+  "description": "The time as text, orbits, a dial or a filling glass, with a caption and your colours.",
   "author": "dah007",
 
   // The plugin contract this plugin was written for. GlassLedge refuses newer ones than it knows.
@@ -21,15 +21,14 @@
   "entry": "Clock.dll",
   "entryType": "GlassLedge.Plugins.Clock.ClockPlugin",
 
-  // The widget's size tiers — turns on the right-click Size menu. "size" below is unused while this
-  // is present; kept only as a record of the fixed size Clock had before it became resizable.
+  // Square size tiers, so the round faces stay round; Digital is laid out to fit a square too.
+  // Turns on the right-click Size menu.
   "sizes": {
-    "small":      { "width": 300, "height": 110 },
-    "medium":     { "width": 600, "height": 230 },
-    "large":      { "width": 800, "height": 310 },
-    "extraLarge": { "width": 980, "height": 390 },
+    "small":      { "width": 160, "height": 160 },
+    "medium":     { "width": 240, "height": 240 },
+    "large":      { "width": 320, "height": 320 },
+    "extraLarge": { "width": 420, "height": 420 },
   },
-  "size": { "width": 220, "height": 70 },
 
   // No glass card at all, outside Windows High Contrast (which always wins). See docs/plugins/manifest.md.
   "chrome": "none",

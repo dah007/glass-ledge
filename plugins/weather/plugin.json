@@ -1,0 +1,26 @@
+// The plugin's manifest. GlassLedge reads this file (and only this file) to learn about the plugin
+// before running any of its code. Comments and trailing commas are allowed.
+// Every field is explained in docs/plugins/manifest.md.
+{
+  // Lower-case letters, digits and single hyphens. Must be the same as this folder's name.
+  "id": "weather",
+
+  // What GlassLedge's "Add pane" menu calls it.
+  "name": "Weather",
+
+  "version": "1.0.0",
+  "description": "Current weather and forecast for a place you pick, from Open-Meteo, the National Weather Service or OpenWeatherMap.",
+  "author": "dah007",
+  "apiVersion": 1,
+
+  "entry": "Weather.dll",
+  "entryType": "GlassLedge.Plugins.Weather.WeatherPlugin",
+
+  // The same four sizes as a folder pane; each shows a little more (see README.md).
+  "sizes": {
+    "small":      { "width": 170, "height": 170 },
+    "medium":     { "width": 364, "height": 170 },
+    "large":      { "width": 364, "height": 382 },
+    "extraLarge": { "width": 448, "height": 420 },
+  },
+}
