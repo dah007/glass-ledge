@@ -54,6 +54,9 @@ internal sealed class FillGaugeView : Viewbox, IWidgetMenu
 
     internal DispatcherTimer Timer => _timer;
 
+    /// <summary>Whether the gauge is currently painted in the hot colour. Test-only.</summary>
+    internal bool IsHot => _painted is { Hot: true };
+
     internal FillMetric Metric { get; private set; }
 
     /// <summary>The colours showing now (the saved ones, or a preview while the colour window is open).</summary>
@@ -77,7 +80,13 @@ internal sealed class FillGaugeView : Viewbox, IWidgetMenu
         yield return colors;
     }
 
-    internal static string NameOf(FillMetric metric) => metric == FillMetric.Cpu ? "CPU" : "Memory";
+    internal static string NameOf(FillMetric metric) => metric switch
+    {
+        FillMetric.Cpu => "CPU",
+        FillMetric.Memory => "Memory",
+        FillMetric.Temperature => "Temperature",
+        _ => throw new ArgumentOutOfRangeException(nameof(metric)),
+    };
 
     /// <summary>Switches what the pane measures, and saves it.</summary>
     internal void SetMetric(FillMetric metric)
@@ -132,9 +141,13 @@ internal sealed class FillGaugeView : Viewbox, IWidgetMenu
     /// <summary>Takes a reading and shows it. Called once a second, and once up front.</summary>
     internal void Refresh(bool animate)
     {
-        var (percent, value, label) = Metric == FillMetric.Cpu
-            ? Percent(_readings.Cpu(), "CPU")
-            : Percent(SystemReadings.Memory(), "Memory");
+        var (percent, value, label) = Metric switch
+        {
+            FillMetric.Cpu => Percent(_readings.Cpu(), "CPU"),
+            FillMetric.Memory => Percent(SystemReadings.Memory(), "Memory"),
+            FillMetric.Temperature => TemperatureReading(),
+            _ => throw new ArgumentOutOfRangeException(),
+        };
 
         _percent = percent;
         Face.Show(percent / 100, value, label, animate);
@@ -144,6 +157,14 @@ internal sealed class FillGaugeView : Viewbox, IWidgetMenu
 
     private static (double Percent, string Value, string Label) Percent(double percent, string label) =>
         (percent, $"{Math.Round(percent):0}%", label);
+
+    private static (double Percent, string Value, string Label) TemperatureReading()
+    {
+        var reading = SystemReadings.Temperature();
+        return reading is null
+            ? (0, "n/a", "Temp")
+            : (Math.Clamp(reading.Value, 0, 100), $"{Math.Round(reading.Value):0}°C", "Temp");
+    }
 
     private void OnSystemParameterChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {

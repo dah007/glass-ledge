@@ -67,6 +67,9 @@ internal sealed class FillFace : Canvas
     /// <summary>The level's top edge, in canvas units, for a fill of 0 to 1: the glass's bottom at 0, its top at 1.</summary>
     internal static double LevelFor(double fraction) => Bottom - (Bottom - Top) * Math.Clamp(fraction, 0, 1);
 
+    /// <summary>The value text currently shown (e.g. "62%" or "n/a"). Test-only.</summary>
+    internal string ValueText => _value.Text;
+
     /// <summary>Shows a reading: <paramref name="fraction"/> sets the level; the two texts go in the middle.</summary>
     internal void Show(double fraction, string value, string label, bool animate)
     {

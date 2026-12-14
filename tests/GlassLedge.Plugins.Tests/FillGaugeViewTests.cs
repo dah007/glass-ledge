@@ -1,4 +1,5 @@
 using System.IO;
+using System.Windows.Controls;
 using System.Windows.Media;
 using GlassLedge.Plugins.FillGauge;
 
@@ -72,7 +73,24 @@ public sealed class FillGaugeViewTests
             var items = view.CreateMenuItems().ToList();
 
             Assert.Equal(["Show", "Fill colors…"], items.Select(item => (string)item.Header));
-            Assert.Equal(2, items[0].Items.Count);
+            Assert.Equal(["CPU", "Memory", "Temperature"], items[0].Items.Cast<MenuItem>().Select(i => (string)i.Header));
+        });
+    }
+
+    [Fact]
+    public void Temperature_ShowsNaWhenUnavailable()
+    {
+        Sta.Run(() =>
+        {
+            var view = new FillGaugeView(new FakeWidgetContext());
+
+            view.SetMetric(FillMetric.Temperature);
+
+            if (SystemReadings.Temperature() is null)
+            {
+                Assert.Equal("n/a", view.Face.ValueText);
+                Assert.False(view.IsHot);
+            }
         });
     }
 

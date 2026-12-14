@@ -5,6 +5,8 @@ choose what it shows:
 
 - **CPU**: use across all cores, from Windows' own counters (no extra software, no admin rights).
 - **Memory**: physical memory in use.
+- **Temperature**: the first ACPI thermal zone's reading, best-effort. Many PCs don't expose
+  this, or report it unreliably; when that's the case the gauge reads "n/a" instead of a number.
 
 For the time of day, use the [Clock](../clock) plugin's **Fill** face.
 

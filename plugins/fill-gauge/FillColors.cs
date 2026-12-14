@@ -12,6 +12,9 @@ internal enum FillMetric
 
     /// <summary>Physical memory in use, 0 to 100%.</summary>
     Memory,
+
+    /// <summary>The first ACPI thermal zone's reading, in Celsius, or unavailable on many PCs.</summary>
+    Temperature,
 }
 
 /// <summary>The three colours a person can pick for one pane: the liquid, the liquid at 75% and up, and the glass.</summary>
