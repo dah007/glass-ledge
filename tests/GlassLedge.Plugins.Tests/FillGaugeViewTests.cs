@@ -1,4 +1,6 @@
 using System.IO;
+using System.Reflection;
+using System.Runtime.Loader;
 using System.Windows.Controls;
 using System.Windows.Media;
 using GlassLedge.Plugins.FillGauge;
@@ -7,6 +9,38 @@ namespace GlassLedge.Plugins.Tests;
 
 public sealed class FillGaugeViewTests
 {
+    private static string RepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "GlassLedge.slnx")))
+        {
+            dir = dir.Parent;
+        }
+
+        return dir?.FullName ?? throw new InvalidOperationException("GlassLedge.slnx not found above the test binaries.");
+    }
+
+    /// <summary>
+    /// FillGauge.csproj's StageForGlassLedge target lists the exact files GlassLedge ships with the plugin;
+    /// a PackageReference's runtime assembly (here, System.Management) has to be added to that list by hand,
+    /// or the shipped app never sees it and the plugin throws the first time Temperature is read.
+    /// </summary>
+    [Fact]
+    public void StagedPlugin_IncludesEveryRuntimeDependency()
+    {
+        var root = RepoRoot();
+        var pluginDll = Path.Combine(root, "plugins", "fill-gauge", "bin", "Debug", "net10.0-windows", "FillGauge.dll");
+        var stagedDir = Path.Combine(root, "artifacts", "plugins", "Debug", "fill-gauge");
+
+        var resolver = new AssemblyDependencyResolver(pluginDll);
+        var managementPath = resolver.ResolveAssemblyToPath(new AssemblyName("System.Management"));
+
+        Assert.NotNull(managementPath);
+        var relative = Path.GetRelativePath(Path.GetDirectoryName(pluginDll)!, managementPath);
+
+        Assert.True(File.Exists(Path.Combine(stagedDir, relative)), $"Staged plugin is missing {relative}; StageForGlassLedge must copy it.");
+    }
+
     [Fact]
     public void Level_RunsFromTheBottomOfTheGlassToTheTop()
     {

@@ -24,7 +24,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- For SystemReadings.Temperature(): queries WMI's root\WMI namespace. No admin rights, no driver. -->
+    <!-- For SystemReadings.Temperature(): queries WMI's root\WMI namespace. No vendor driver, but the query
+         itself is denied unless GlassLedge runs elevated on most PCs (see Temperature()'s doc comment). -->
     <PackageReference Include="System.Management" Version="9.0.0" />
   </ItemGroup>
 
@@ -37,13 +38,22 @@
     <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <!-- Staging for plugins that ship with GlassLedge; see plugins/clock/Clock.csproj. -->
+  <!--
+    Staging for plugins that ship with GlassLedge; see plugins/clock/Clock.csproj. System.Management's
+    runtime asset is staged separately, under its own "runtimes\win\lib\..." subfolder, because that's
+    where AssemblyDependencyResolver (used by PluginLoadContext) actually looks for it on this RID — a
+    package reference's DLL does not land next to FillGauge.dll the way a ProjectReference's does.
+  -->
   <Target Name="StageForGlassLedge" AfterTargets="Build">
     <ItemGroup>
       <_PluginFile Include="$(OutDir)FillGauge.dll;$(OutDir)FillGauge.deps.json;$(OutDir)FillGauge.xml;$(OutDir)plugin.json" />
+      <_PluginRuntimeFile Include="$(OutDir)runtimes\win\lib\net9.0\System.Management.dll" />
     </ItemGroup>
     <Copy SourceFiles="@(_PluginFile)"
           DestinationFolder="$(MSBuildThisFileDirectory)..\..\artifacts\plugins\$(Configuration)\fill-gauge\"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_PluginRuntimeFile)"
+          DestinationFolder="$(MSBuildThisFileDirectory)..\..\artifacts\plugins\$(Configuration)\fill-gauge\runtimes\win\lib\net9.0\"
           SkipUnchangedFiles="true" />
   </Target>
 

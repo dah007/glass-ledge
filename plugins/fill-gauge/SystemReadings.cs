@@ -4,9 +4,10 @@ using System.Runtime.InteropServices;
 namespace GlassLedge.Plugins.FillGauge;
 
 /// <summary>
-/// Reads CPU and memory use straight from Windows (GetSystemTimes and GlobalMemoryStatusEx), so the plugin
-/// needs no extra packages and no elevated rights. CPU use is the share of time not idle since the previous
-/// reading, so the first reading after the pane opens is 0 until a second one has been taken.
+/// Reads CPU and memory use straight from Windows (GetSystemTimes and GlobalMemoryStatusEx) with no extra
+/// packages and no elevated rights. CPU use is the share of time not idle since the previous reading, so
+/// the first reading after the pane opens is 0 until a second one has been taken. <see cref="Temperature"/>
+/// is the exception to "no elevated rights": see its own doc comment.
 /// </summary>
 internal sealed class SystemReadings
 {
@@ -52,7 +53,9 @@ internal sealed class SystemReadings
 
     /// <summary>The first ACPI thermal zone's temperature in Celsius, or null if the system doesn't
     /// expose one, the WMI query fails, or the zone reports an implausible value (outside -40..150°C,
-    /// which a frozen or unsupported sensor sometimes does).</summary>
+    /// which a frozen or unsupported sensor sometimes does). On most PCs, Windows denies this query to a
+    /// process that isn't running elevated, which this method can't tell apart from "unsupported" — both
+    /// come back as null, so a non-elevated GlassLedge always reads "n/a" here.</summary>
     internal static double? Temperature()
     {
         try
