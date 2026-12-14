@@ -15,7 +15,8 @@ namespace GlassLedge.E2E;
 
 /// <summary>
 /// Retakes the pictures in <c>screenshots\</c> (and the copies the website uses in <c>docs\assets\</c>) from the
-/// real app, on a sample desktop: four folder panes over sample folders, plus the Search box and Clock plugins.
+/// real app, on a sample desktop: four folder panes over sample folders, plus the Search box, Clock, Fill gauge
+/// and Weather plugins.
 /// <para>
 /// This is a tool, not a test. It does nothing unless <c>GLASSLEDGE_SCREENSHOTS=1</c>, so CI and everyday
 /// E2E runs pass straight through it. <c>build\take-screenshots.ps1</c> sets that and runs only this class.
@@ -81,7 +82,7 @@ public sealed class ScreenshotTests
         _process = process;
         using var automation = new UIA3Automation();
         WaitForPanes(process, PaneTitles);
-        WaitForPanes(process, ["Fill gauge", "Weather", "Google Tasks"]);
+        WaitForPanes(process, ["Fill gauge", "Weather"]);
         Thread.Sleep(5000); // Weather's first Open-Meteo fetch finishing, so it isn't still showing "Loading…"
 
         // Everything else out of the way; panes stay on the desktop through Win+D.
@@ -108,7 +109,6 @@ public sealed class ScreenshotTests
         Shot("clock-fill.png", () => ShootClockFace(process, automation, clock, "Fill", "clock-fill.png"));
         Shot("fill-gauge.png", () => Save(Pane(process, automation, "Fill gauge").BoundingRectangle.Inflated(12), "fill-gauge.png"));
         Shot("weather.png", () => Save(Pane(process, automation, "Weather").BoundingRectangle.Inflated(12), "weather.png"));
-        Shot("google-tasks.png", () => Save(Pane(process, automation, "Google Tasks").BoundingRectangle.Inflated(12), "google-tasks.png"));
         Shot("tray-menu.png", () => ShootTray(process, automation));
 
         foreach (var name in WebsiteCopies.Where(name => _saved.Contains(name)))

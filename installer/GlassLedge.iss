@@ -8,7 +8,7 @@
 #define AppExeName "GlassLedge.exe"
 
 #ifndef AppVersion
-  #define AppVersion "0.9.52"
+  #define AppVersion "0.9.5"
 #endif
 
 #ifndef PublishDir

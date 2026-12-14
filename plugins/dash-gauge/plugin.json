@@ -1,0 +1,29 @@
+// The plugin's manifest. GlassLedge reads this file (and only this file) to learn about the plugin
+// before running any of its code. Comments and trailing commas are allowed.
+// Every field is explained in docs/plugins/manifest.md.
+{
+  // Lower-case letters, digits and single hyphens. Must be the same as this folder's name.
+  "id": "dash-gauge",
+
+  // What GlassLedge's "Add pane" menu calls it.
+  "name": "Dashboard gauge",
+
+  "version": "1.0.0",
+  "description": "Two car-dashboard dials: CPU in the big one, memory in the small one set into its edge.",
+  "author": "dah007",
+  "apiVersion": 1,
+
+  "entry": "DashGauge.dll",
+  "entryType": "GlassLedge.Plugins.DashGauge.DashGaugePlugin",
+
+  // Wide size tiers in the cluster's own 17:10 shape, so the dials stay round. Turns on the right-click Size menu.
+  "sizes": {
+    "small":      { "width": 255, "height": 150 },
+    "medium":     { "width": 340, "height": 200 },
+    "large":      { "width": 425, "height": 250 },
+    "extraLarge": { "width": 510, "height": 300 },
+  },
+
+  // No glass card: the dials sit straight on the desktop (Windows High Contrast still gets the card).
+  "chrome": "none",
+}

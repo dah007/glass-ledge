@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    GlassLedge plugin: Dashboard gauge. Copied from plugins/fill-gauge (see plugins/search-box, the reference
+    example, for what each setting does). plugin.json sets "chrome": "none", so the dials sit on the desktop
+    with no glass card outside Windows High Contrast.
+
+    Full guide: docs/plugins/getting-started.md
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <AssemblyName>DashGauge</AssemblyName>
+    <RootNamespace>GlassLedge.Plugins.DashGauge</RootNamespace>
+    <Description>Two car-dashboard dials: CPU in the big one, memory in the small one set into its edge.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\GlassLedge.PluginApi\GlassLedge.PluginApi.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Lets tests/GlassLedge.Plugins.Tests reach the plugin's internal classes. -->
+    <InternalsVisibleTo Include="GlassLedge.Plugins.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Staging for plugins that ship with GlassLedge; see plugins/clock/Clock.csproj. -->
+  <Target Name="StageForGlassLedge" AfterTargets="Build">
+    <ItemGroup>
+      <_PluginFile Include="$(OutDir)DashGauge.dll;$(OutDir)DashGauge.deps.json;$(OutDir)DashGauge.xml;$(OutDir)plugin.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PluginFile)"
+          DestinationFolder="$(MSBuildThisFileDirectory)..\..\artifacts\plugins\$(Configuration)\dash-gauge\"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

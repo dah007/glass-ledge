@@ -65,8 +65,9 @@ dialog used by "Add pane > Folder…" and "Change folder".
 ```
 
 This builds the solution and runs `ScreenshotTests` (`tests/GlassLedge.E2E`, category `Screenshots`). It launches
-the app on a sample desktop (four folder panes over sample folders, plus the Search box and Clock plugins), opens
-each menu and window, and saves the pictures to `screenshots/`, copying the ones the website uses to `docs/assets/`.
+the app on a sample desktop (four folder panes over sample folders, plus the Search box, Clock, Fill gauge
+and Weather plugins), opens each menu and window, and saves the pictures to `screenshots/`, copying
+the ones the website uses to `docs/assets/`.
 It drives the real mouse and keyboard and presses Win+D first, so leave the PC alone while it runs. It uses a
 throwaway settings folder, so your own panes aren't touched. The test does nothing unless `GLASSLEDGE_SCREENSHOTS=1`
 (the script sets it), so CI and ordinary test runs pass straight through it. `installer-startup.png` isn't covered.

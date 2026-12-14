@@ -25,8 +25,14 @@
     <ProjectReference Include="..\..\plugins\search-box\SearchBox.csproj" />
     <ProjectReference Include="..\..\plugins\clock\Clock.csproj" />
     <ProjectReference Include="..\..\plugins\fill-gauge\FillGauge.csproj" />
+    <ProjectReference Include="..\..\plugins\dash-gauge\DashGauge.csproj" />
     <ProjectReference Include="..\..\plugins\weather\Weather.csproj" />
-    <ProjectReference Include="..\..\plugins\google-tasks\GoogleTasks.csproj" />
+  </ItemGroup>
+
+  <!-- Google Tasks is excluded from the solution and build (see plugins/google-tasks/NOT_SHIPPED.md);
+       its tests stay on disk, unbuilt, rather than being deleted. -->
+  <ItemGroup>
+    <Compile Remove="GoogleTasks\**\*.cs" />
   </ItemGroup>
 
 </Project>

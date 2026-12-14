@@ -1,23 +1,42 @@
 <h1 align="center"><img src="media/readme-banner.png" alt="GlassLedge" width="800"></h1>
 
-**Your favorite folders, and more, always on your desktop.** Glass panes for Windows 11: folder
-panes, plus plugin panes — a web **Search box**, a **Clock**, **Weather**, a **Fill gauge** and
+I've always wanted a quick-access folder that's always there, in the same spot on my desktop — so I built this small app (with the help of Claude). Each pane is a glossy glass card showing the contents of a folder you choose as a grid of icons. Pin your Games, your Downloads, that project folder you open twenty times a day, and glance at it
+right from the desktop instead of digging through File Explorer. They are "attached" directly to the desktop. You don't have to hunt for them after you click Win+D.
+
+Folders are just the start. **Plugins** put other things on the desktop — a web **Search box**, a **Clock**, **Weather**, and a **Fill gauge** — and anyone can write one: GlassLedge draws
+the pane, the plugin supplies what's inside. There is a sample pane (search-box) for adding additional panes.
+
+## Your favorite folders, and more, always on your desktop
+
+Glass panes for Windows 11: folder panes, plus plugin panes — a web **Search box**, a **Clock**, **Weather**, a **Fill gauge** and more.
 
 <p align="center">
   <img src="screenshots/4-windows.png" alt="GlassLedge panes on the desktop: a Documents pane of files and folders, a large indigo Projects pane, a collapsed Downloads pane, a Photos pane of thumbnails, a Search box plugin pane and a Clock plugin pane" width="790">
 </p>
 
-I've always wanted a quick-access folder that's always there, in the same spot on my
-desktop — so I built this small app (with the help of Claude). Each pane is a
-glossy glass card showing the contents of a folder you choose as a grid of icons. Pin your
-Games, your Downloads, that project folder you open twenty times a day, and glance at it
-right from the desktop instead of digging through File Explorer.
+<p align="center">
+  <img src="screenshots/search-box.png" alt="The Search box plugin pane: a glass bar with a Search DuckDuckGo text box and a Search button" width="424">
+</p>
 
-Folders are just the start. **Plugins** put other things on the desktop — a web **Search box**, a
-**Clock**, **Weather**, and a **Fill gauge** — and anyone can write one: GlassLedge draws
-the pane, the plugin supplies what's inside.
+Clock's four faces, switched from the same **Clock type** menu:
 
-## What's new
+<p align="center">
+  <img src="screenshots/clock.png" alt="Clock's Digital face: the time and date as text, no card behind it" height="180">
+  &nbsp;&nbsp;
+  <img src="screenshots/clock-orbit.png" alt="Clock's Orbit face: the time at the centre of three rings, for the hour, minute and second" height="180">
+  &nbsp;&nbsp;
+  <img src="screenshots/clock-dial.png" alt="Clock's Dial face: an analog clock face with hour, minute and second hands" height="180">
+  &nbsp;&nbsp;
+  <img src="screenshots/clock-fill.png" alt="Clock's Fill face: a glass that fills as the day goes from midnight to midnight, with the date beneath it" height="180">
+</p>
+
+<p align="center">
+  <img src="screenshots/fill-gauge.png" alt="The Fill gauge plugin pane: a glass circle showing 12% CPU use, with a thin periwinkle fill along the bottom" height="220">
+  &nbsp;&nbsp;
+  <img src="screenshots/weather.png" alt="The Weather plugin pane: Portland's current temperature and conditions, an hourly strip and a four-day forecast" height="220">
+</p>
+
+## What's new in 0.9.51
 
 - **One Clock, four faces** — Digital, Orbit, Dial and Fill, with a caption, 12/24-hour time, seconds,
   the date and your own colours, all from right-click > **Clock settings…**; **Clock type** on the same
@@ -29,14 +48,6 @@ the pane, the plugin supplies what's inside.
 - **Search box: pick your engine** — right-click > **Search with** for Google, Bing, Yahoo! or
   DuckDuckGo (the default). The hint names whichever you choose, and the pick is saved per pane.
 - **Options**, not "Open GlassLedge…" — that's what the pane and tray menus call it now.
-
-## What's new in 0.9.51
-
-- **Clock** — a second built-in plugin: the time and date, right on the desktop with no glass card
-  at all. Resizable like a folder pane, 120px by default. Turn on **Options > General > Allow plugins**,
-  then **Add pane > Clock**.
-- **Resizable plugin panes** — a plugin can now offer the same **Size** menu (Small / Medium /
-  Large / Extra large) folder panes already have. Clock is the first to use it.
 
 ## Earlier (0.7.0 – 0.8.0)
 
@@ -91,9 +102,7 @@ the pane, the plugin supplies what's inside.
   you pick *and* the wallpaper behind it, and pale colors over dark wallpapers (or the reverse)
   get a little more opaque so the text never sinks into the background.
 
-<p align="center">
-  <img src="screenshots/folder-right-click.png" alt="A pane's right-click menu: Refresh, Collapse, Open in File Explorer, Change folder, Rename, Color, Glossy, Size, Layer, Add pane, Remove pane, Options, About, Exit" height="420">
-  &nbsp;&nbsp;
+<p align="center">  
   <img src="screenshots/colorpicker.png" alt="The Pane color dialog with a saturation/brightness square, hue and opacity sliders, a preview swatch, hex field and presets" height="420">
 </p>
 
@@ -194,28 +203,7 @@ with it:
 | [**Clock**](plugins/clock/README.md) | Digital, Orbit, Dial or Fill, with a caption, 12/24-hour time, seconds, the date and your own colours. No glass card, and resizable — the example for both. |
 | [**Weather**](plugins/weather/README.md) | Current conditions and a forecast for a place you pick, from Open-Meteo, the National Weather Service or OpenWeatherMap. |
 | [**Fill gauge**](plugins/fill-gauge/README.md) | A glass circle that fills with CPU or memory use, turning coral when it's busy. |
-
-<p align="center">
-  <img src="screenshots/search-box.png" alt="The Search box plugin pane: a glass bar with a Search DuckDuckGo text box and a Search button" width="424">
-</p>
-
-Clock's four faces, switched from the same **Clock type** menu:
-
-<p align="center">
-  <img src="screenshots/clock.png" alt="Clock's Digital face: the time and date as text, no card behind it" height="180">
-  &nbsp;&nbsp;
-  <img src="screenshots/clock-orbit.png" alt="Clock's Orbit face: the time at the centre of three rings, for the hour, minute and second" height="180">
-  &nbsp;&nbsp;
-  <img src="screenshots/clock-dial.png" alt="Clock's Dial face: an analog clock face with hour, minute and second hands" height="180">
-  &nbsp;&nbsp;
-  <img src="screenshots/clock-fill.png" alt="Clock's Fill face: a glass that fills as the day goes from midnight to midnight, with the date beneath it" height="180">
-</p>
-
-<p align="center">
-  <img src="screenshots/fill-gauge.png" alt="The Fill gauge plugin pane: a glass circle showing 12% CPU use, with a thin periwinkle fill along the bottom" height="220">
-  &nbsp;&nbsp;
-  <img src="screenshots/weather.png" alt="The Weather plugin pane: Portland's current temperature and conditions, an hourly strip and a four-day forecast" height="220">
-</p>
+| [**Dashboard gauge**](plugins/dash-gauge/README.md) | Two car-dashboard needle dials, CPU in the big one and memory in the small one, with a red-line from 75%. |
 
 - **Use them:** **Options** > General > **Allow plugins** (off by default; a plugin is a program, so only add ones you trust), then **Add pane**.
 - **Where they live:** every plugin is in [`plugins/<plugin-name>`](plugins/README.md) in this repository, ships to `plugins\` beside the app, and your own go in `%APPDATA%\GlassLedge\plugins`.
