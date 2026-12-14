@@ -55,6 +55,9 @@ public sealed class ScreenshotTests
         var documents = SampleFolders.Create(samples.Path);
 
         using var env = new IsolatedAppEnvironment();
+        var weatherPaneId = Guid.NewGuid();
+        SeedWeatherSettings(env, weatherPaneId);
+
         var process = env.Launch(
             widgets:
             [
@@ -68,27 +71,44 @@ public sealed class ScreenshotTests
                 settings.AllowPlugins = true;
                 settings.PluginWidgets.Add(new PluginWidgetSettings { PluginId = "search-box", Left = 80, Top = 460 });
                 settings.PluginWidgets.Add(new PluginWidgetSettings { PluginId = "clock", Left = 464, Top = 482, Size = WidgetSize.Small });
+                // Below and well clear of where Projects' context menu can reach (see menuPane below):
+                // keeps add-pane-menu.png and friends from showing these panes' icons behind the menu.
+                settings.PluginWidgets.Add(new PluginWidgetSettings { PluginId = "fill-gauge", Left = 80, Top = 900, Size = WidgetSize.Medium });
+                settings.PluginWidgets.Add(new PluginWidgetSettings { Id = weatherPaneId, PluginId = "weather", Left = 360, Top = 900, Size = WidgetSize.Large });
+                settings.PluginWidgets.Add(new PluginWidgetSettings { PluginId = "google-tasks", Left = 760, Top = 900, Size = WidgetSize.Medium });
             });
 
         _process = process;
         using var automation = new UIA3Automation();
         WaitForPanes(process, PaneTitles);
+        WaitForPanes(process, ["Fill gauge", "Weather", "Google Tasks"]);
+        Thread.Sleep(5000); // Weather's first Open-Meteo fetch finishing, so it isn't still showing "Loading…"
 
         // Everything else out of the way; panes stay on the desktop through Win+D.
         Keyboard.TypeSimultaneously(VirtualKeyShort.LWIN, VirtualKeyShort.KEY_D);
         Thread.Sleep(1200);
 
+        // Projects, not Documents: nothing else is placed near it, so a floating menu (or the
+        // "Add pane" flyout) never reaches far enough to catch a neighboring pane's icons.
+        var menuPane = Pane(process, automation, "Projects");
         var docs = Pane(process, automation, "Documents");
+        var clock = Pane(process, automation, "Clock");
 
         Shot("4-windows.png", () => Save(Union(AllPanes(process, automation)).Inflated(24), "4-windows.png"));
-        Shot("folder-right-click.png", () => ShootMenu(process, automation, docs, submenu: null, "folder-right-click.png"));
-        Shot("layer-menu.png", () => ShootMenu(process, automation, docs, submenu: "Layer", "layer-menu.png"));
-        Shot("add-pane-menu.png", () => ShootMenu(process, automation, docs, submenu: "Add pane", "add-pane-menu.png"));
+        Shot("folder-right-click.png", () => ShootMenu(process, automation, menuPane, submenu: null, "folder-right-click.png"));
+        Shot("layer-menu.png", () => ShootMenu(process, automation, menuPane, submenu: "Layer", "layer-menu.png"));
+        Shot("add-pane-menu.png", () => ShootMenu(process, automation, menuPane, submenu: "Add pane", "add-pane-menu.png"));
         Shot("folder-rename.png", () => ShootRename(automation, docs));
-        Shot("colorpicker.png", () => ShootColorPicker(process, automation, docs));
-        Shot("manager.png", () => ShootManager(process, automation, docs));
+        Shot("colorpicker.png", () => ShootColorPicker(process, automation, menuPane));
+        Shot("manager.png", () => ShootManager(process, automation, menuPane));
         Shot("search-box.png", () => Save(Pane(process, automation, "Search box").BoundingRectangle.Inflated(12), "search-box.png"));
-        Shot("clock.png", () => Save(Pane(process, automation, "Clock").BoundingRectangle.Inflated(24), "clock.png"));
+        Shot("clock.png", () => Save(clock.BoundingRectangle.Inflated(24), "clock.png"));
+        Shot("clock-orbit.png", () => ShootClockFace(process, automation, clock, "Orbit", "clock-orbit.png"));
+        Shot("clock-dial.png", () => ShootClockFace(process, automation, clock, "Dial", "clock-dial.png"));
+        Shot("clock-fill.png", () => ShootClockFace(process, automation, clock, "Fill", "clock-fill.png"));
+        Shot("fill-gauge.png", () => Save(Pane(process, automation, "Fill gauge").BoundingRectangle.Inflated(12), "fill-gauge.png"));
+        Shot("weather.png", () => Save(Pane(process, automation, "Weather").BoundingRectangle.Inflated(12), "weather.png"));
+        Shot("google-tasks.png", () => Save(Pane(process, automation, "Google Tasks").BoundingRectangle.Inflated(12), "google-tasks.png"));
         Shot("tray-menu.png", () => ShootTray(process, automation));
 
         foreach (var name in WebsiteCopies.Where(name => _saved.Contains(name)))
@@ -187,6 +207,55 @@ public sealed class ScreenshotTests
 
         opening.Wait(TimeSpan.FromSeconds(5));
         Thread.Sleep(300);
+    }
+
+    /// <summary>
+    /// Opens the Clock's "Clock type" submenu and picks <paramref name="face"/>, then saves the pane.
+    /// Mirrors ShootMenu's submenu handling, but ends on the pane alone rather than the menu too,
+    /// since by then the menu has already closed and the pane shows the newly chosen face.
+    /// </summary>
+    private void ShootClockFace(Process process, UIA3Automation automation, Window clock, string face, string name)
+    {
+        var before = Handles(process);
+        AppAutomation.RaiseForInput(clock);
+        clock.RightClick();
+        var menu = WaitForNewWindows(process, automation, before, 1);
+
+        var typeItem = menu[0].FindFirstDescendant(cf => cf.ByControlType(ControlType.MenuItem).And(cf.ByName("Clock type")))
+            ?? throw new InvalidOperationException("No \"Clock type\" item in the Clock's menu.");
+        var withMenu = Handles(process);
+        typeItem.Patterns.ExpandCollapse.Pattern.Expand();
+        var submenu = WaitForNewWindows(process, automation, withMenu, 1);
+
+        var faceItem = submenu[0].FindFirstDescendant(cf => cf.ByControlType(ControlType.MenuItem).And(cf.ByName(face)))
+            ?? throw new InvalidOperationException($"No \"{face}\" item in the Clock type submenu.");
+        faceItem.Patterns.Invoke.Pattern.Invoke(); // picking a face closes the menu and repaints the pane
+
+        Thread.Sleep(500);
+        Save(clock.BoundingRectangle.Inflated(24), name);
+    }
+
+    /// <summary>
+    /// Writes a Weather pane's settings file directly, before the app ever launches, so the pane shows
+    /// real fetched data (a real place, Open-Meteo, already has hours and days) instead of "Loading…" or
+    /// the first-run "no place chosen yet" state that would otherwise need interactive city search.
+    /// </summary>
+    private static void SeedWeatherSettings(IsolatedAppEnvironment env, Guid paneId)
+    {
+        var dir = Path.Combine(Path.GetDirectoryName(env.SettingsFilePath)!, "plugin-data", "weather");
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, $"{paneId:N}.json"), """
+            {
+              "Provider": "OpenMeteo",
+              "Units": "Fahrenheit",
+              "Name": "Portland",
+              "Region": "Oregon",
+              "Country": "United States",
+              "Latitude": 45.5152,
+              "Longitude": -122.6784,
+              "ProtectedKey": null
+            }
+            """);
     }
 
     /// <summary>The manager window on its Panes page, then on General.</summary>

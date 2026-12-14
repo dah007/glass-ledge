@@ -123,9 +123,10 @@ internal sealed record ClockSettings(ClockFaceKind Face, string Caption, HourFor
 
 /// <summary>
 /// Saves each pane's settings as a small JSON file named by the pane's id, in
-/// %APPDATA%\GlassLedge\plugin-data\clock (GLASSLEDGE_SETTINGS_DIR moves it for tests). A pane with no file
-/// gets the defaults, except one GlassLedge moved over from the old Orbit clock or Dial clock plugins: that
-/// one keeps its face, and its colours if it had saved any.
+/// %APPDATA%\GlassLedge\plugin-data\clock (GLASSLEDGE_SETTINGS_DIR moves it for tests). A brand-new pane gets
+/// the defaults and that face is written immediately, so what each pane shows is always on disk rather than
+/// implied by a constant that could change later; a pane GlassLedge moved over from the old Orbit clock or
+/// Dial clock plugins keeps its face instead, and its colours if it had saved any, written the same way.
 /// </summary>
 internal sealed class ClockStore(string root)
 {
@@ -173,6 +174,7 @@ internal sealed class ClockStore(string root)
             return moved;
         }
 
+        Save(paneId, ClockSettings.Default); // record the new pane's face now, not just while it's only in memory
         return ClockSettings.Default;
     }
 

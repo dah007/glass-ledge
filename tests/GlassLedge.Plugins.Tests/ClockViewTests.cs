@@ -69,6 +69,19 @@ public sealed class ClockViewTests
     }
 
     [Fact]
+    public void AddingAClock_RecordsItsFaceImmediately()
+    {
+        using var dir = new TempFolder();
+        var pane = Guid.NewGuid();
+
+        var settings = new ClockStore(dir.Path).Load(pane); // a brand-new pane, never saved before
+
+        Assert.Equal(ClockSettings.Default, settings);
+        Assert.True(File.Exists(Path.Combine(dir.Path, "clock", $"{pane:N}.json")), "a new pane's face should be written, not just held in memory");
+        Assert.Equal(ClockFaceKind.Digital, new ClockStore(dir.Path).Load(pane).Face); // reload reads the file, not a fresh default
+    }
+
+    [Fact]
     public void APaneMovedFromOrbitClock_KeepsItsFaceAndColours()
     {
         using var dir = new TempFolder();
