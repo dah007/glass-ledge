@@ -9,6 +9,12 @@ namespace GlassLedge.Plugins.Tests;
 
 public sealed class FillGaugeViewTests
 {
+#if DEBUG
+    private const string Configuration = "Debug";
+#else
+    private const string Configuration = "Release";
+#endif
+
     private static string RepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
@@ -29,8 +35,8 @@ public sealed class FillGaugeViewTests
     public void StagedPlugin_IncludesEveryRuntimeDependency()
     {
         var root = RepoRoot();
-        var pluginDll = Path.Combine(root, "plugins", "fill-gauge", "bin", "Debug", "net10.0-windows", "FillGauge.dll");
-        var stagedDir = Path.Combine(root, "artifacts", "plugins", "Debug", "fill-gauge");
+        var pluginDll = Path.Combine(root, "plugins", "fill-gauge", "bin", Configuration, "net10.0-windows", "FillGauge.dll");
+        var stagedDir = Path.Combine(root, "artifacts", "plugins", Configuration, "fill-gauge");
 
         var resolver = new AssemblyDependencyResolver(pluginDll);
         var managementPath = resolver.ResolveAssemblyToPath(new AssemblyName("System.Management"));
