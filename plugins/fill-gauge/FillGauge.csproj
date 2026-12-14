@@ -24,6 +24,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- For SystemReadings.Temperature(): queries WMI's root\WMI namespace. No admin rights, no driver. -->
+    <PackageReference Include="System.Management" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Lets tests/GlassLedge.Plugins.Tests reach the plugin's internal classes. -->
     <InternalsVisibleTo Include="GlassLedge.Plugins.Tests" />
   </ItemGroup>

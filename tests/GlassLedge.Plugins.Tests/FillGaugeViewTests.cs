@@ -33,6 +33,14 @@ public sealed class FillGaugeViewTests
     }
 
     [Fact]
+    public void Temperature_IsPlausibleOrUnavailable()
+    {
+        var temperature = SystemReadings.Temperature();
+
+        Assert.True(temperature is null || temperature is >= -40 and <= 150);
+    }
+
+    [Fact]
     public void MetricAndColors_SurviveARestart()
     {
         var dir = Path.Combine(Path.GetTempPath(), "fill-gauge-" + Guid.NewGuid().ToString("N"));

@@ -1,3 +1,4 @@
+using System.Management;
 using System.Runtime.InteropServices;
 
 namespace GlassLedge.Plugins.FillGauge;
@@ -47,6 +48,30 @@ internal sealed class SystemReadings
     {
         var status = new MemoryStatusEx { Length = (uint)Marshal.SizeOf<MemoryStatusEx>() };
         return GlobalMemoryStatusEx(ref status) ? status.MemoryLoad : 0;
+    }
+
+    /// <summary>The first ACPI thermal zone's temperature in Celsius, or null if the system doesn't
+    /// expose one, the WMI query fails, or the zone reports an implausible value (outside -40..150°C,
+    /// which a frozen or unsupported sensor sometimes does).</summary>
+    internal static double? Temperature()
+    {
+        try
+        {
+            using var searcher = new ManagementObjectSearcher(@"root\WMI", "SELECT CurrentTemperature FROM MSAcpi_ThermalZoneTemperature");
+            using var zone = searcher.Get().Cast<ManagementBaseObject>().FirstOrDefault();
+            if (zone is null)
+            {
+                return null;
+            }
+
+            var raw = Convert.ToDouble(zone["CurrentTemperature"]);
+            var celsius = raw / 10.0 - 273.15;
+            return celsius is >= -40 and <= 150 ? celsius : null;
+        }
+        catch (Exception ex) when (ex is ManagementException or COMException or InvalidCastException or NullReferenceException)
+        {
+            return null;
+        }
     }
 
     private static ulong ToUInt64(FileTime time) => ((ulong)time.High << 32) | time.Low;
