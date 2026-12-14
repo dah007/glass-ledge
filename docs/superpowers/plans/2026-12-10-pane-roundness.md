@@ -491,11 +491,11 @@ git commit -m "feat: add a pane roundness slider and box to the Manager's Genera
 
 - [ ] **Step 1: Bump the version**
 
-Change `<Version>0.9.2</Version>` to `<Version>0.9.3</Version>`.
+Change `<Version>0.9.52</Version>` to `<Version>0.9.5</Version>`.
 
 - [ ] **Step 2: Commit**
 
 ```bash
 git add Directory.Build.props
-git commit -m "chore: bump version to 0.9.3"
+git commit -m "chore: bump version to 0.9.5"
 ```

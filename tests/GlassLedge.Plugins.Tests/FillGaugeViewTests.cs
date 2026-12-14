@@ -1,4 +1,7 @@
 using System.IO;
+using System.Reflection;
+using System.Runtime.Loader;
+using System.Windows.Controls;
 using System.Windows.Media;
 using GlassLedge.Plugins.FillGauge;
 
@@ -6,6 +9,44 @@ namespace GlassLedge.Plugins.Tests;
 
 public sealed class FillGaugeViewTests
 {
+#if DEBUG
+    private const string Configuration = "Debug";
+#else
+    private const string Configuration = "Release";
+#endif
+
+    private static string RepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "GlassLedge.slnx")))
+        {
+            dir = dir.Parent;
+        }
+
+        return dir?.FullName ?? throw new InvalidOperationException("GlassLedge.slnx not found above the test binaries.");
+    }
+
+    /// <summary>
+    /// FillGauge.csproj's StageForGlassLedge target lists the exact files GlassLedge ships with the plugin;
+    /// a PackageReference's runtime assembly (here, System.Management) has to be added to that list by hand,
+    /// or the shipped app never sees it and the plugin throws the first time Temperature is read.
+    /// </summary>
+    [Fact]
+    public void StagedPlugin_IncludesEveryRuntimeDependency()
+    {
+        var root = RepoRoot();
+        var pluginDll = Path.Combine(root, "plugins", "fill-gauge", "bin", Configuration, "net10.0-windows", "FillGauge.dll");
+        var stagedDir = Path.Combine(root, "artifacts", "plugins", Configuration, "fill-gauge");
+
+        var resolver = new AssemblyDependencyResolver(pluginDll);
+        var managementPath = resolver.ResolveAssemblyToPath(new AssemblyName("System.Management"));
+
+        Assert.NotNull(managementPath);
+        var relative = Path.GetRelativePath(Path.GetDirectoryName(pluginDll)!, managementPath);
+
+        Assert.True(File.Exists(Path.Combine(stagedDir, relative)), $"Staged plugin is missing {relative}; StageForGlassLedge must copy it.");
+    }
+
     [Fact]
     public void Level_RunsFromTheBottomOfTheGlassToTheTop()
     {
@@ -30,6 +71,14 @@ public sealed class FillGaugeViewTests
         var memory = SystemReadings.Memory();
 
         Assert.InRange(memory, 0, 100);
+    }
+
+    [Fact]
+    public void Temperature_IsPlausibleOrUnavailable()
+    {
+        var temperature = SystemReadings.Temperature();
+
+        Assert.True(temperature is null || temperature is >= -40 and <= 150);
     }
 
     [Fact]
@@ -64,7 +113,24 @@ public sealed class FillGaugeViewTests
             var items = view.CreateMenuItems().ToList();
 
             Assert.Equal(["Show", "Fill colors…"], items.Select(item => (string)item.Header));
-            Assert.Equal(2, items[0].Items.Count);
+            Assert.Equal(["CPU", "Memory", "Temperature"], items[0].Items.Cast<MenuItem>().Select(i => (string)i.Header));
+        });
+    }
+
+    [Fact]
+    public void Temperature_ShowsNaWhenUnavailable()
+    {
+        Sta.Run(() =>
+        {
+            var view = new FillGaugeView(new FakeWidgetContext());
+
+            view.SetMetric(FillMetric.Temperature);
+
+            if (SystemReadings.Temperature() is null)
+            {
+                Assert.Equal("n/a", view.Face.ValueText);
+                Assert.False(view.IsHot);
+            }
         });
     }
 
