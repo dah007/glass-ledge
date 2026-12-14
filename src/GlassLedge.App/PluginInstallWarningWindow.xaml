@@ -1,0 +1,43 @@
+<Window x:Class="GlassLedge.App.PluginInstallWarningWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:ClassModifier="internal"
+        Title="Install plugin"
+        SizeToContent="WidthAndHeight"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        ShowInTaskbar="False"
+        Topmost="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        Background="{DynamicResource BrandPageBrush}"
+        Foreground="{DynamicResource BrandTextBrush}">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="BrandStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <StackPanel Margin="20" Width="360">
+        <TextBlock Text="Install plugin"
+                   FontSize="18"
+                   FontWeight="SemiBold"
+                   Margin="0,0,0,12" />
+
+        <TextBlock Text="Only install plugins from sources you trust. Plugins run as part of GlassLedge with no sandbox."
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource BrandSecondaryTextBrush}" />
+
+        <CheckBox x:Name="DontShowAgainCheckBox"
+                  Content="Don't show this again"
+                  Margin="0,16,0,0" />
+
+        <DockPanel Margin="0,16,0,0" LastChildFill="False">
+            <Button DockPanel.Dock="Right" Content="Cancel" MinWidth="80" IsCancel="True" />
+            <Button DockPanel.Dock="Right" Content="Install" MinWidth="80" Margin="0,0,8,0" IsDefault="True" Click="Install_Click"
+                    Style="{StaticResource BrandPrimaryButtonStyle}" />
+        </DockPanel>
+    </StackPanel>
+</Window>

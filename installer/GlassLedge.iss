@@ -8,7 +8,7 @@
 #define AppExeName "GlassLedge.exe"
 
 #ifndef AppVersion
-  #define AppVersion "0.9.2"
+  #define AppVersion "0.9.52"
 #endif
 
 #ifndef PublishDir
@@ -91,6 +91,7 @@ const
   ColorFocus = $00538A;         // deep amber
   ColorCard = $F7F5F4;          // faint tile on the white page
   ColorTile = $E9E5E2;          // icon tile
+  ColorBackground = $DCEBF5;    // light tint of ColorFocus, for the wizard's own background
 
 var
   StartCheck: TNewCheckBox;
@@ -125,6 +126,7 @@ begin
   WizardForm.WelcomeLabel1.Font.Style := [];
   WizardForm.FinishedHeadingLabel.Font.Name := 'Segoe UI Semibold';
   WizardForm.FinishedHeadingLabel.Font.Style := [];
+  WizardForm.Color := ColorBackground;
 
   // Startup option, laid out like a Preferences row: icon tile, title, then detail text beneath.
   Page := CreateCustomPage(wpSelectDir, 'Startup', 'Choose whether GlassLedge opens when you sign in.');

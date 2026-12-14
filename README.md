@@ -36,7 +36,7 @@ Clock's four faces, switched from the same **Clock type** menu:
   <img src="screenshots/weather.png" alt="The Weather plugin pane: Portland's current temperature and conditions, an hourly strip and a four-day forecast" height="220">
 </p>
 
-## What's new
+## What's new in 0.9.51
 
 - **One Clock, four faces** — Digital, Orbit, Dial and Fill, with a caption, 12/24-hour time, seconds,
   the date and your own colours, all from right-click > **Clock settings…**; **Clock type** on the same
@@ -48,14 +48,6 @@ Clock's four faces, switched from the same **Clock type** menu:
 - **Search box: pick your engine** — right-click > **Search with** for Google, Bing, Yahoo! or
   DuckDuckGo (the default). The hint names whichever you choose, and the pick is saved per pane.
 - **Options**, not "Open GlassLedge…" — that's what the pane and tray menus call it now.
-
-## What's new in 0.9.51
-
-- **Clock** — a second built-in plugin: the time and date, right on the desktop with no glass card
-  at all. Resizable like a folder pane, 120px by default. Turn on **Options > General > Allow plugins**,
-  then **Add pane > Clock**.
-- **Resizable plugin panes** — a plugin can now offer the same **Size** menu (Small / Medium /
-  Large / Extra large) folder panes already have. Clock is the first to use it.
 
 ## Earlier (0.7.0 – 0.8.0)
 

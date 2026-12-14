@@ -9,9 +9,9 @@
   "name": "Search box",
 
   // The plugin's own version.
-  "version": "1.0.0",
+  "version": "1.1.0",
 
-  "description": "Type, press Search, and the web search opens in your browser.",
+  "description": "Type, press Search, and the web search opens in your browser. Pick Google, Bing, Yahoo! or DuckDuckGo.",
   "author": "dah007",
 
   // The plugin contract this plugin was written for. GlassLedge refuses newer ones than it knows.

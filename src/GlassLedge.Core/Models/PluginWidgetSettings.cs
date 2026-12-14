@@ -12,6 +12,13 @@ public sealed class PluginWidgetSettings
     /// <summary>The <c>id</c> from the plugin's plugin.json.</summary>
     public string PluginId { get; set; } = "";
 
+    /// <summary>
+    /// The plugin id this widget had before GlassLedge moved it to <see cref="PluginId"/> because that plugin was
+    /// merged into another (see <c>RenamedPlugins</c>), or null. Passed to the plugin as
+    /// <c>IWidgetContext.PreviousPluginId</c> so it can carry the widget's old look over.
+    /// </summary>
+    public string? RenamedFrom { get; set; }
+
     public double Left { get; set; }
 
     public double Top { get; set; }

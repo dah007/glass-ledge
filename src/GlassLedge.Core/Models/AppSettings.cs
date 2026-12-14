@@ -30,6 +30,9 @@ public sealed class AppSettings
     /// <summary>General page: how rounded every pane's corners are, 0–40.</summary>
     public double PaneCornerRadius { get; set; } = 22;
 
+    /// <summary>General page: ask for confirmation before installing a plugin zip. On by default.</summary>
+    public bool WarnBeforePluginInstall { get; set; } = true;
+
     /// <summary>The plugin widgets the person added (position, colour, gloss). Kept even while plugins are off.</summary>
     public List<PluginWidgetSettings> PluginWidgets { get; set; } = [];
 }

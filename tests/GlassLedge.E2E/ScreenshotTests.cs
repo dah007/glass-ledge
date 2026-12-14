@@ -76,6 +76,7 @@ public sealed class ScreenshotTests
                 // keeps add-pane-menu.png and friends from showing these panes' icons behind the menu.
                 settings.PluginWidgets.Add(new PluginWidgetSettings { PluginId = "fill-gauge", Left = 80, Top = 900, Size = WidgetSize.Medium });
                 settings.PluginWidgets.Add(new PluginWidgetSettings { Id = weatherPaneId, PluginId = "weather", Left = 360, Top = 900, Size = WidgetSize.Large });
+                settings.PluginWidgets.Add(new PluginWidgetSettings { PluginId = "google-tasks", Left = 760, Top = 900, Size = WidgetSize.Medium });
             });
 
         _process = process;

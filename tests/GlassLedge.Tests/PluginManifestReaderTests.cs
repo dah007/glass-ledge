@@ -232,4 +232,43 @@ public sealed class PluginManifestReaderTests
 
         Assert.True(result.Errors.Count >= 4);
     }
+
+    /// <summary>
+    /// Every plugin.json this repo ships must actually pass its own rules (width/height bounds and the rest).
+    /// A manifest that fails this check is silently dropped from "Add pane" at runtime with no error shown, so
+    /// this is the only thing that catches it before release (see plugins/weather/plugin.json's extraLarge,
+    /// which once declared height 465 against a documented 420 ceiling).
+    /// </summary>
+    [Fact]
+    public void EveryShippedPluginManifest_IsValid()
+    {
+        var pluginsDir = Path.Combine(RepoRoot(), "plugins");
+        var checkedAny = false;
+
+        foreach (var folder in Directory.EnumerateDirectories(pluginsDir))
+        {
+            var manifestPath = Path.Combine(folder, "plugin.json");
+            if (!File.Exists(manifestPath))
+            {
+                continue;
+            }
+
+            checkedAny = true;
+            var result = PluginManifestReader.Parse(File.ReadAllText(manifestPath));
+            Assert.True(result.IsValid, $"{manifestPath}: {string.Join(" ", result.Errors)}");
+        }
+
+        Assert.True(checkedAny, $"No plugin.json files were found under {pluginsDir}.");
+    }
+
+    private static string RepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "GlassLedge.slnx")))
+        {
+            dir = dir.Parent;
+        }
+
+        return dir?.FullName ?? throw new InvalidOperationException("GlassLedge.slnx not found above the test binaries.");
+    }
 }

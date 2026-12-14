@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using GlassLedge.Core.Models;
@@ -72,6 +74,19 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // Relaunched by RestartToApplyPluginUpdate(): the old process still holds the single-instance
+        // mutex below until it fully exits, so wait for it first or this new process would just see
+        // "already running" and quit immediately.
+        if (RestartCoordinator.TryParseWaitPid(e.Args, out var waitPid))
+        {
+            try
+            {
+                using var oldProcess = Process.GetProcessById(waitPid);
+                oldProcess.WaitForExit(TimeSpan.FromSeconds(10));
+            }
+            catch (ArgumentException) { /* already gone */ }
+        }
+
         // Started at sign-in and again from the Start menu would otherwise show every widget twice.
         _singleInstanceMutex = new Mutex(initiallyOwned: true, SingleInstanceMutexName, out var isFirstInstance);
         if (!isFirstInstance)
@@ -94,6 +109,10 @@ public partial class App : Application
         var isFirstRun = !File.Exists(settingsPath);
         _store = new JsonSettingsStore(settingsPath);
         _settings = _store.Load();
+        if (RenamedPlugins.Apply(_settings))
+        {
+            _store.Save(_settings); // panes of a plugin that was merged into another now point at the new one
+        }
 
         // The app now lives in the tray, so it keeps running even with no widgets.
         _tray = new TrayIcon(this);
@@ -102,6 +121,10 @@ public partial class App : Application
         {
             CreateWidget(widgetSettings);
         }
+
+        // A plugin update staged by the manager (see PluginZipInstaller) is promoted into place now,
+        // before any plugin assembly loads, since a loaded plugin's files can't be replaced on disk.
+        PluginZipInstaller.ApplyPending(SettingsPaths.GetUserPluginsFolder());
 
         // Plugin widgets come back only when General > Allow plugins is on.
         Plugins.Start(_settings.AllowPlugins);
@@ -237,6 +260,31 @@ public partial class App : Application
         _settings.AllowPlugins = enabled;
         SaveSettings();
         Plugins.SetEnabled(enabled);
+    }
+
+    /// <summary>
+    /// Relaunches GlassLedge so a staged plugin update can be applied once this process has exited. Returns false,
+    /// without shutting down, if the relaunch itself couldn't start (blocked by antivirus or policy, say) — the
+    /// update stays staged either way, so the caller can tell the person it will still apply next launch.
+    /// </summary>
+    internal bool RestartToApplyPluginUpdate()
+    {
+        var args = RestartCoordinator.BuildRestartArgs(Environment.ProcessId);
+        try
+        {
+            Process.Start(new ProcessStartInfo(Environment.ProcessPath!)
+            {
+                Arguments = string.Join(" ", args),
+                UseShellExecute = true,
+            });
+        }
+        catch (Exception ex) when (ex is IOException or Win32Exception)
+        {
+            return false;
+        }
+
+        Shutdown();
+        return true;
     }
 
     /// <summary>General > Pane roundness. Applies at once to every open pane, no restart.</summary>

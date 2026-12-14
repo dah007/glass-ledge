@@ -60,4 +60,16 @@ public sealed class PluginSettingsTests
 
         Assert.Equal(Path.Combine("C:\\App", "plugins"), SettingsPaths.GetInstalledPluginsFolder("C:\\App"));
     }
+
+    [Fact]
+    public void AppSettings_WarnBeforePluginInstall_DefaultsToTrueAndRoundTrips()
+    {
+        Assert.True(new AppSettings().WarnBeforePluginInstall);
+
+        using var temp = new TempDirectory();
+        var store = new JsonSettingsStore(temp.Combine("settings.json"));
+        store.Save(new AppSettings { WarnBeforePluginInstall = false });
+
+        Assert.False(store.Load().WarnBeforePluginInstall);
+    }
 }

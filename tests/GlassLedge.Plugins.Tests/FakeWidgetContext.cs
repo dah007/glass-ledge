@@ -11,6 +11,8 @@ internal sealed class FakeWidgetContext : IWidgetContext
 
     public WidgetSize? Size { get; set; }
 
+    public string? PreviousPluginId { get; init; }
+
     /// <summary>What the plugin asked to open, in order.</summary>
     public List<Uri> Opened { get; } = [];
 
